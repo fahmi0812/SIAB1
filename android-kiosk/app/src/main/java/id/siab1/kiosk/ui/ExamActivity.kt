@@ -7,11 +7,14 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Bundle
+import android.os.CountDownTimer
 import android.view.KeyEvent
 import android.view.View
+import android.view.WindowManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
+import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.ImageView
@@ -35,11 +38,19 @@ import org.json.JSONObject
 import java.util.concurrent.Executors
 
 class ExamActivity : AppCompatActivity() {
+    private companion object {
+        const val EXAM_SUBMITTED_EXIT_DELAY_MS = 30_000L
+        const val COUNTDOWN_TICK_MS = 1_000L
+        const val BLANK_PAGE_URL = "about:blank"
+    }
+
     private lateinit var binding: ActivityExamBinding
     private lateinit var kiosk: KioskController
     private val io = Executors.newSingleThreadExecutor()
     private var kioskWarningAcknowledged = false
     private var kioskWarningDialog: AlertDialog? = null
+    private var examSubmittedDialog: AlertDialog? = null
+    private var examExitTimer: CountDownTimer? = null
     private var lockActivationInProgress = false
     private var examClosed = false
 
@@ -98,7 +109,11 @@ class ExamActivity : AppCompatActivity() {
         webView.webViewClient = object : WebViewClient() {
             override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
                 if (examClosed) {
-                    view?.stopLoading()
+                    // Let the post-submit purge blank the page. Anything else is
+                    // still refused while the countdown is on screen.
+                    if (url != BLANK_PAGE_URL) {
+                        view?.stopLoading()
+                    }
                     return
                 }
                 val mainUrl = view?.url
@@ -239,9 +254,73 @@ class ExamActivity : AppCompatActivity() {
         if (examClosed || isFinishing || isDestroyed) return
         examClosed = true
         kiosk.stopExamLock()
+        // stopExamLock() drops FLAG_SECURE. The countdown keeps this activity
+        // visible for another 30s, so re-arm it here and only release it in
+        // closeAfterExamSubmitted() to keep capture blocked the whole time.
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         binding.examWebView.stopLoading()
         Prefs.clearAuth()
-        Toast.makeText(this, R.string.exam_submitted, Toast.LENGTH_LONG).show()
+        showExamSubmittedCountdown()
+    }
+
+    private fun purgeExamWebContent() {
+        // Prefs.clearAuth() only clears native storage. The rendered exam page
+        // and its localStorage token stay in the WebView, so drop both before
+        // the countdown dialog holds the activity open.
+        val webView = binding.examWebView
+        webView.loadUrl(BLANK_PAGE_URL)
+        webView.clearHistory()
+        webView.clearCache(true)
+        WebStorage.getInstance().deleteAllData()
+    }
+
+    private fun showExamSubmittedCountdown() {
+        purgeExamWebContent()
+        val initialSeconds = (EXAM_SUBMITTED_EXIT_DELAY_MS / COUNTDOWN_TICK_MS).toInt()
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.exam_submitted_title)
+            .setMessage(
+                resources.getQuantityString(
+                    R.plurals.exam_submitted_countdown,
+                    initialSeconds,
+                    initialSeconds,
+                ),
+            )
+            .setCancelable(false)
+            .setPositiveButton(R.string.close_now) { _, _ -> closeAfterExamSubmitted() }
+            .create()
+        examSubmittedDialog = dialog
+        dialog.show()
+
+        examExitTimer = object : CountDownTimer(
+            EXAM_SUBMITTED_EXIT_DELAY_MS,
+            COUNTDOWN_TICK_MS,
+        ) {
+            override fun onTick(millisUntilFinished: Long) {
+                val secondsRemaining = ((millisUntilFinished + 999L) / 1_000L).toInt()
+                examSubmittedDialog?.setMessage(
+                    resources.getQuantityString(
+                        R.plurals.exam_submitted_countdown,
+                        secondsRemaining,
+                        secondsRemaining,
+                    ),
+                )
+            }
+
+            override fun onFinish() {
+                closeAfterExamSubmitted()
+            }
+        }.start()
+    }
+
+    private fun closeAfterExamSubmitted() {
+        examExitTimer?.cancel()
+        examExitTimer = null
+        examSubmittedDialog?.dismiss()
+        examSubmittedDialog = null
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         finishAndRemoveTask()
     }
 
@@ -414,6 +493,11 @@ class ExamActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         kioskWarningDialog?.dismiss()
+        examExitTimer?.cancel()
+        examExitTimer = null
+        examSubmittedDialog?.dismiss()
+        examSubmittedDialog = null
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (kiosk.examActive) {
             kiosk.stopExamLock()
         }

@@ -148,7 +148,7 @@ The production stack is deployed on the target VPS. Topology below matches the 2
   an approved maintenance window.
 - The deployment directory is a file-based release rather than a Git checkout; generate a
   checksum release manifest after each synchronization.
-- Android `2.0.2+4` still requires release signing material and physical-device smoke.
+- Android `2.0.3+5` still requires release signing material and physical-device smoke.
 - Never release a client that still uses the `siab1.invalid` placeholder.
 - Never use `docker compose ... down -v` on production without explicit, verified backup and approval. It removes persistent volumes.
 

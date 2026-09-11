@@ -13,7 +13,11 @@
     <string name="username_required">Username wajib diisi</string>
     <string name="password_required">Password wajib diisi</string>
     <string name="captcha_required">Jawaban verifikasi wajib diisi</string>
-    <string name="exam_submitted">Ujian berhasil dikumpulkan! Anda dapat menutup aplikasi.</string>
+    <string name="exam_submitted_title">UJIAN SELESAI</string>
+    <plurals name="exam_submitted_countdown">
+        <item quantity="other">Ujian berhasil dikumpulkan.\n\nJawaban Anda sudah tersimpan. Aplikasi akan ditutup otomatis dalam %1$d detik.</item>
+    </plurals>
+    <string name="close_now">TUTUP SEKARANG</string>
     <string name="force_kicked_title">ANDA DIKELUARKAN</string>
     <string name="force_kicked_body">Anda telah dikeluarkan dari ujian oleh pengawas.\nSilakan hubungi pengawas untuk informasi lebih lanjut.</string>
     <string name="exam_cancelled_title">UJIAN DITUNDA</string>

@@ -26,6 +26,8 @@ if str(TOOLS_DIR) not in sys.path:
 
 DEFAULT_APP_NAME = "SIAB1"
 DEFAULT_APP_SUBTITLE = "Sistem Informasi Asesmen Berintegritas"
+DEFAULT_NATIVE_VERSION_NAME = "2.0.3"
+DEFAULT_NATIVE_VERSION_CODE = "5"
 
 
 def normalize_apk_display_name(app_name: str | None) -> str:
@@ -271,8 +273,8 @@ class APKBuilderGUI:
         # App Configuration Variables
         self.app_name_var = tk.StringVar(value=DEFAULT_APP_NAME)
         self.package_var = tk.StringVar(value=NATIVE_KIOSK_PACKAGE)
-        self.version_name_var = tk.StringVar(value="2.0.2")
-        self.version_code_var = tk.StringVar(value="4")
+        self.version_name_var = tk.StringVar(value=DEFAULT_NATIVE_VERSION_NAME)
+        self.version_code_var = tk.StringVar(value=DEFAULT_NATIVE_VERSION_CODE)
         self.icon_path_var = tk.StringVar(value="")
 
         # Server Configuration Variables

@@ -69,7 +69,7 @@ def test_kiosk_persists_autosave_state_and_enforces_exam_lock() -> None:
     assert "WindowManager.LayoutParams.FLAG_SECURE" in kiosk
 
 
-def test_kiosk_exits_to_home_after_exam_submit() -> None:
+def test_kiosk_shows_success_countdown_before_exit_after_exam_submit() -> None:
     activity = _source(
         "android-kiosk/app/src/main/java/id/siab1/kiosk/ui/ExamActivity.kt"
     )
@@ -83,12 +83,54 @@ def test_kiosk_exits_to_home_after_exam_submit() -> None:
     assert "if (examClosed) {" in activity
     assert "examClosed = true" in submitted
     assert "kiosk.stopExamLock()" in submitted
+    assert "FLAG_KEEP_SCREEN_ON" in submitted
     assert "stopLoading()" in submitted
     assert "Prefs.clearAuth()" in submitted
-    assert "finishAndRemoveTask()" in submitted
+    assert "showExamSubmittedCountdown()" in submitted
+    assert "finishAndRemoveTask()" not in submitted
     assert "goLogin()" not in submitted
     assert "loadDashboard()" not in submitted
     assert "loadUrl(" not in submitted
+    assert "EXAM_SUBMITTED_EXIT_DELAY_MS = 30_000L" in activity
+    assert "CountDownTimer(" in activity
+    assert "R.plurals.exam_submitted_countdown" in activity
+    assert "R.string.close_now" in activity
+    assert "finishAndRemoveTask()" in activity
+
+
+def test_kiosk_keeps_capture_blocked_and_purges_content_during_countdown() -> None:
+    activity = _source(
+        "android-kiosk/app/src/main/java/id/siab1/kiosk/ui/ExamActivity.kt"
+    )
+    submitted = activity.split("private fun handleExamSubmitted()")[1].split(
+        "private fun ",
+        1,
+    )[0]
+    purge = activity.split("private fun purgeExamWebContent()")[1].split(
+        "private fun ",
+        1,
+    )[0]
+    closing = activity.split("private fun closeAfterExamSubmitted()")[1].split(
+        "private fun ",
+        1,
+    )[0]
+
+    # stopExamLock() clears FLAG_SECURE, but the countdown holds the activity
+    # visible for 30s. Re-arm it on submit and only release it at exit.
+    assert "window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)" in submitted
+    assert "window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)" in closing
+    assert "window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)" not in submitted
+
+    # Prefs.clearAuth() leaves the rendered page and its localStorage token in
+    # the WebView, so both must be dropped before the dialog is shown.
+    assert "purgeExamWebContent()" in activity
+    assert "loadUrl(BLANK_PAGE_URL)" in purge
+    assert "WebStorage.getInstance().deleteAllData()" in purge
+    assert "import android.webkit.WebStorage" in activity
+
+    # The examClosed guard must not abort the purge navigation itself.
+    assert 'BLANK_PAGE_URL = "about:blank"' in activity
+    assert "if (url != BLANK_PAGE_URL)" in activity
 
 
 def test_release_build_never_uses_debug_signing() -> None:
@@ -118,6 +160,6 @@ def test_release_build_requires_a_safe_https_server_and_versioned_token() -> Non
     assert "uri.userInfo == null" in build
     assert "uri.query == null" in build
     assert "uri.fragment == null" in build
-    assert 'versionCode = 4' in build
-    assert 'versionName = "2.0.2"' in build
+    assert 'versionCode = 5' in build
+    assert 'versionName = "2.0.3"' in build
     assert re.search(r'buildToken: String = "BUILD-\d{14}-[A-Z0-9]{6}"', config)

@@ -175,7 +175,7 @@ Update ini memperkeras boundary yang sudah ada tanpa mengubah topologi produksi:
 - SEB Legacy tidak memuat bundle/API saat feature flag dimatikan.
 - Modal zoom gambar memiliki lifecycle accessibility yang benar.
 - Android kiosk menangani kegagalan lock task dan fallback BYOD secara eksplisit.
-- Versi Android dinaikkan menjadi `2.0.2+4`; artifact signed belum diterbitkan karena signing
+- Versi Android dinaikkan menjadi `2.0.3+5`; artifact signed belum diterbitkan karena signing
   material belum tersedia.
 
 Validasi update: 495 test Python lulus, targeted security/UI/native tests lulus, Kotlin compile
@@ -190,7 +190,7 @@ restart. Bukti ini menunjukkan regression health, bukan peak capacity.
   restart memiliki horizon terbatas dan harus diperpanjang sebelum habis.
 - Public exam flow, upload, dan violation/WebSocket smoke lulus. Heavy export tetap sengaja
   dinonaktifkan pada peak mode; success-path memerlukan maintenance window.
-- Android `2.0.2+4` masih menunggu signing material dan physical-device smoke.
+- Android `2.0.3+5` masih menunggu signing material dan physical-device smoke.
 - Perubahan ownership atau runtime tidak boleh dilakukan saat ujian aktif.
 
 Bukti agregat tersedia di

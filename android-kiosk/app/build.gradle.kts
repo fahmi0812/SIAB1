@@ -38,8 +38,8 @@ android {
         applicationId = "id.siab1.kiosk"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "2.0.2"
+        versionCode = 5
+        versionName = "2.0.3"
         buildConfigField("String", "SIAB1_SERVER_URL", "\"$escapedServerUrl\"")
     }
 

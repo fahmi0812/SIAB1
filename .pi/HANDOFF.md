@@ -26,7 +26,7 @@ None. Student hot-path closeout is complete. Do not reopen Go routing, START/JOI
 
 ## Remaining Decisions
 
-- Android `2.0.2+4` still needs signing material and physical-device smoke. Never ship `siab1.invalid`.
+- Android `2.0.3+5` still needs signing material and physical-device smoke. Never ship `siab1.invalid`.
 - Synchronized-burst p95 stays a watch item on real exam waves.
 - Heavy export success-path only in an approved maintenance window.
 - Repo Compose still marks `go_server` as profile `native-lean`; live routing is the canary maps, not that comment.

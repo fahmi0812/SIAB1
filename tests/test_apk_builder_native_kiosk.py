@@ -85,6 +85,8 @@ def test_gui_defaults_target_native_kiosk() -> None:
 
     assert gui.NATIVE_KIOSK_PACKAGE == NATIVE_KIOSK_PACKAGE
     assert gui.DEFAULT_PRODUCTION_URL == DEFAULT_PRODUCTION_URL
+    assert gui.DEFAULT_NATIVE_VERSION_NAME == "2.0.3"
+    assert gui.DEFAULT_NATIVE_VERSION_CODE == "5"
     assert not is_placeholder_server_url(gui.DEFAULT_PRODUCTION_URL)
 
 
