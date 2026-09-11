@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from types import SimpleNamespace
 
 from app.api.monitoring import (
@@ -156,3 +157,38 @@ def test_coerce_violations_date_range_naive_treated_as_wib_and_normalized_utc():
     assert effective_to.tzinfo == timezone.utc
     assert effective_from.isoformat() == "2026-03-11T17:00:00+00:00"
     assert effective_to.isoformat() == "2026-03-12T16:59:59+00:00"
+
+
+def test_every_pdf_class_resolves_logo_from_both_candidates(tmp_path, monkeypatch):
+    """Every logo-bearing PDF class must accept either logo location.
+
+    Production bind-mounts static/ but not tools/, so a tools-only lookup
+    silently drops the logo from that report. CertificatePDF is excluded on
+    purpose: it draws no logo.
+    """
+    if not REPORTLAB_AVAILABLE:
+        return
+
+    from app.core import pdf_generator
+
+    classes = [
+        pdf_generator.ExamResultPDF,
+        pdf_generator.ViolationsReportPDF,
+        pdf_generator.ExamAnalyticsPDF,
+    ]
+    relative_candidates = [
+        Path("static") / "uploads" / "logo-man1.jpeg",
+        Path("tools") / "logoman1.jpeg",
+    ]
+
+    for relative in relative_candidates:
+        base_dir = tmp_path / relative.parts[0] / "root"
+        fake_module = base_dir / "app" / "core" / "pdf_generator.py"
+        logo = base_dir / relative
+        logo.parent.mkdir(parents=True, exist_ok=True)
+        logo.write_bytes(b"not-a-real-jpeg")
+        monkeypatch.setattr(pdf_generator, "__file__", str(fake_module))
+
+        for cls in classes:
+            resolved = cls._resolve_logo_path(cls.__new__(cls))
+            assert resolved == str(logo), f"{cls.__name__} missed {relative}"

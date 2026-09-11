@@ -495,9 +495,14 @@ class ViolationsReportPDF:
         ))
 
     def _resolve_logo_path(self) -> Optional[str]:
-        candidate = Path(__file__).resolve().parents[2] / "tools" / "logoman1.jpeg"
-        if candidate.exists():
-            return str(candidate)
+        base_dir = Path(__file__).resolve().parents[2]
+        candidates = [
+            base_dir / "static" / "uploads" / "logo-man1.jpeg",
+            base_dir / "tools" / "logoman1.jpeg",
+        ]
+        for candidate in candidates:
+            if candidate.exists():
+                return str(candidate)
         return None
 
     def _clean_text(self, value: Any) -> str:
