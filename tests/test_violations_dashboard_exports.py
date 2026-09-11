@@ -192,3 +192,37 @@ def test_every_pdf_class_resolves_logo_from_both_candidates(tmp_path, monkeypatc
         for cls in classes:
             resolved = cls._resolve_logo_path(cls.__new__(cls))
             assert resolved == str(logo), f"{cls.__name__} missed {relative}"
+
+
+def test_violations_pdf_embeds_the_tracked_logo_image(tmp_path, monkeypatch):
+    """The resolved logo must reach the rendered PDF as an embedded image.
+
+    Resolving a path is not enough; the cover page has to draw it. This
+    renders against tools/logoman1.jpeg because static/uploads/ is
+    gitignored, so tools/ is the only candidate a fresh checkout ships.
+    """
+    if not REPORTLAB_AVAILABLE:
+        return
+
+    from app.core import pdf_generator
+
+    repo_root = Path(pdf_generator.__file__).resolve().parents[2]
+    tracked_logo = repo_root / "tools" / "logoman1.jpeg"
+    assert tracked_logo.exists(), "tools/logoman1.jpeg must stay tracked for fresh checkouts"
+
+    base_dir = tmp_path / "root"
+    staged_logo = base_dir / "tools" / "logoman1.jpeg"
+    staged_logo.parent.mkdir(parents=True, exist_ok=True)
+    staged_logo.write_bytes(tracked_logo.read_bytes())
+    monkeypatch.setattr(
+        pdf_generator, "__file__", str(base_dir / "app" / "core" / "pdf_generator.py")
+    )
+
+    generator = pdf_generator.ViolationsReportPDF()
+    assert generator.logo_path == str(staged_logo)
+
+    pdf_bytes = generator.generate(_build_payload())
+
+    assert pdf_bytes.startswith(b"%PDF")
+    assert b"/Image" in pdf_bytes, "cover page rendered without an image XObject"
+    assert b"DCTDecode" in pdf_bytes, "logo JPEG was not embedded in the PDF"
