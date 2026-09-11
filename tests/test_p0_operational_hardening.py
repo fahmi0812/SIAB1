@@ -85,6 +85,28 @@ def test_production_dockerfile_uses_builder_and_excludes_build_toolchain_from_ru
     assert "pip-audit==" not in runtime_requirements
 
 
+def test_go_test_dockerfile_matches_go_mod_and_workflow_toolchain() -> None:
+    dockerfile = (ROOT / "docker" / "Dockerfile.go-test").read_text(encoding="utf-8")
+    go_mod = (ROOT / "go" / "go.mod").read_text(encoding="utf-8")
+    workflow = (ROOT / ".github" / "workflows" / "production-hardening.yml").read_text(
+        encoding="utf-8"
+    )
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+    go_version = next(
+        line.split(maxsplit=1)[1].strip()
+        for line in go_mod.splitlines()
+        if line.startswith("go ")
+    )
+
+    assert f"FROM golang:{go_version}-alpine" in dockerfile
+    assert f"go-version: '{go_version}'" in workflow
+    assert "go test ./..." in dockerfile
+    assert "go vet ./..." in dockerfile
+    assert "GOTOOLCHAIN=local" in dockerfile
+    assert "docker build --file docker/Dockerfile.go-test" in readme
+
+
 def test_production_hardening_workflow_runs_blocking_checks() -> None:
     source = (ROOT / ".github" / "workflows" / "production-hardening.yml").read_text(
         encoding="utf-8"

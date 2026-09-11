@@ -46,34 +46,35 @@ def mint_token(user_id: int, username: str, secret: str) -> str:
     )
 
 
-def headers(token: str, seb: bool) -> dict[str, str]:
-    out = {
+def headers(token: str) -> dict[str, str]:
+    # SXB/SEB enforcement covers auto-save, auto-save-batch, and submit on both
+    # the Go handlers and the FastAPI fallback, so every call here must present
+    # SEB headers. There is no non-SEB path left to exercise.
+    return {
         "Authorization": f"Bearer {token}",
         "Accept": "application/json",
         "Content-Type": "application/json",
-        "User-Agent": "SEB/3.6 (Safe Exam Browser)" if seb else "Mozilla/5.0",
+        "User-Agent": "SEB/3.6 (Safe Exam Browser)",
+        "X-SafeExamBrowser-ConfigKeyHash": SEB_HASH,
     }
-    if seb:
-        out["X-SafeExamBrowser-ConfigKeyHash"] = SEB_HASH
-    return out
 
 
 def call_one(kind: str, base: str, token: str, session_id: int, question_id: int, option_id: int) -> dict[str, Any]:
     started = datetime.now(timezone.utc)
     if kind == "autosave":
-        path, body, seb = "/api/exams/auto-save", {
+        path, body = "/api/exams/auto-save", {
             "session_id": session_id,
             "answers": {str(question_id): option_id},
             "timestamp": datetime.now(timezone.utc).isoformat(),
-        }, False
+        }
     elif kind == "batch":
-        path, body, seb = "/api/exams/auto-save-batch", {
+        path, body = "/api/exams/auto-save-batch", {
             "session_id": session_id,
             "answers": [{"question_id": question_id, "selected_option_id": option_id}],
-        }, False
+        }
     else:
-        path, body, seb = "/api/exams/submit", {"session_id": session_id}, True
-    response = httpx.post(f"{base.rstrip('/')}{path}", headers=headers(token, seb), json=body, timeout=30.0)
+        path, body = "/api/exams/submit", {"session_id": session_id}
+    response = httpx.post(f"{base.rstrip('/')}{path}", headers=headers(token), json=body, timeout=30.0)
     try:
         payload = response.json()
     except Exception:

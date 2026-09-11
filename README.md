@@ -88,6 +88,13 @@ go vet ./...
 go build ./...
 ```
 
+Tanpa toolchain Go terpasang, jalankan pemeriksaan yang sama di dalam container:
+
+```bash
+docker build --file docker/Dockerfile.go-test --tag siab1-go-test .
+docker run --rm siab1-go-test
+```
+
 Untuk Android kiosk:
 
 ```bash
