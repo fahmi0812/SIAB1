@@ -92,3 +92,10 @@ MT/
 # Generated exam-import artifacts; may contain unpublished questions/answers
 exam_data_*.json
 parsed_soal_*.json
+
+# Local experiments, agent scratch and handoff state (not for publication)
+Experimental/
+.deepeval/
+.tmp/
+.scratch/
+.pi/
