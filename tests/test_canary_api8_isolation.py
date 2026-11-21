@@ -74,6 +74,7 @@ def test_resolved_compose_isolates_api8_app_mount() -> None:
     env = os.environ.copy()
     env.setdefault("SECRET_KEY", "canary-config-placeholder")
     env.setdefault("JWT_SECRET_KEY", "canary-config-jwt-placeholder")
+    env.setdefault("GRAFANA_PASSWORD", "canary-config-grafana-placeholder")
     completed = subprocess.run(
         [
             "docker",

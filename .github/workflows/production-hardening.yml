@@ -23,6 +23,7 @@ jobs:
       APP_ENV: test
       SECRET_KEY: ci-only-placeholder
       JWT_SECRET_KEY: ci-only-jwt-placeholder
+      GRAFANA_PASSWORD: ci-only-grafana-placeholder
       DATABASE_URL: postgresql+asyncpg://examuser:exampassword@localhost:5432/siab1
 
     steps:

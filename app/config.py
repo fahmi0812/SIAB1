@@ -25,7 +25,7 @@ class Settings(BaseSettings):
 
     # Database - Master (Write)
     database_url: str = os.getenv("DATABASE_URL")
-    db_password: str = "exampassword"  # Used by docker-compose
+    db_password: Optional[str] = None  # Read from DB_PASSWORD env; consumed by docker-compose
     db_pool_size: int = int(os.getenv("DB_POOL_SIZE", "8"))
     db_max_overflow: int = int(os.getenv("DB_MAX_OVERFLOW", "16"))
     db_pool_timeout: int = int(os.getenv("DB_POOL_TIMEOUT", "20"))
