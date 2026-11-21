@@ -1,6 +1,7 @@
 # SIAB1
 
-[![Production hardening checks](https://github.com/kuker24/SIAB1/actions/workflows/production-hardening.yml/badge.svg)](https://github.com/kuker24/SIAB1/actions/workflows/production-hardening.yml)
+[![Production hardening checks](https://github.com/fahmi0812/SIAB1/actions/workflows/production-hardening.yml/badge.svg)](https://github.com/fahmi0812/SIAB1/actions/workflows/production-hardening.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-Proprietary-red.svg)](LICENSE)
 
 **Sistem Informasi Asesmen Berintegritas** untuk penyelenggaraan asesmen digital yang terlindungi, terpantau, dan dapat diaudit.
 
@@ -117,4 +118,8 @@ Lihat [DEPLOYMENT.md](DEPLOYMENT.md). Jangan menjalankan rebuild, migrasi, atau 
 
 ## Keamanan
 
-Jangan commit `.env`, keystore, certificate, private key, token, hasil asesmen, upload peserta, atau credential lainnya. Laporkan kerentanan secara privat kepada maintainer, bukan melalui issue publik.
+Jangan commit `.env`, keystore, certificate, private key, token, hasil asesmen, upload peserta, atau credential lainnya. Laporkan kerentanan secara privat sesuai [SECURITY.md](SECURITY.md), bukan melalui issue publik.
+
+## Lisensi
+
+Proprietary. Hak cipta (c) 2026 fahmi0812. Seluruh hak dilindungi. Penyalinan, modifikasi, dan distribusi memerlukan izin tertulis; lihat [LICENSE](LICENSE).

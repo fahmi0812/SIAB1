@@ -6,7 +6,7 @@ SIAB1 (Sistem Informasi Asesmen Berintegritas) provides protected assessment del
 
 ## Project State
 - Status: **ESTABLISHED**. Entry points, production orchestration, test suite, and stable domain boundaries exist.
-- Canonical repository: `https://github.com/kuker24/SIAB1`; it starts from a clean root commit and does not inherit the legacy repository history.
+- Canonical repository: `https://github.com/fahmi0812/SIAB1`; it starts from a clean root commit and does not inherit the legacy repository history.
 - Map state: **CURRENT** after this refresh; VPS facts below are documented snapshots, not live-host evidence.
 - Root map supersedes stale notes from prior AI runs. No child DOX is currently needed.
 - Context contract: this file is the durable project map; `.pi/HANDOFF.md` is the only active session checkpoint. Treat every other AI handoff, save, snapshot, or progress note as historical unless that checkpoint explicitly promotes it.
