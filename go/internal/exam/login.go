@@ -3,15 +3,13 @@ package exam
 import (
 	"net"
 	"net/http"
-	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
 	"siab1/internal/auth"
 	"siab1/internal/persistence"
 )
-
-var buildTokenRe = regexp.MustCompile(`BUILD-\d{14}-[A-Z0-9]{6}`)
 
 func (d deps) loginAny(w http.ResponseWriter, r *http.Request) {
 	d.handleLogin(w, r, nil, "")
@@ -173,21 +171,20 @@ func checkStudentAPK(settings *persistence.APKSettings, clientToken string) map[
 	if settings.Bypass || settings.BrowserTest {
 		return nil
 	}
-	allowed := extractBuildTokens(settings.MinimumToken)
+	allowed := parseTokenProfiles(settings.MinimumToken)
 	if len(allowed) == 0 {
 		return apkFail("APK_NOT_CONFIGURED", "Sistem APK belum dikonfigurasi oleh admin.", "Hubungi admin untuk mengatur APK Token di Pengaturan Sistem.")
 	}
+	clientToken = strings.TrimSpace(clientToken)
 	if clientToken == "" {
 		return apkFail("APK_TOKEN_MISSING", "Aplikasi mobile diperlukan untuk ujian. Silakan gunakan aplikasi resmi.", "Hubungi guru atau admin untuk mendapatkan aplikasi ujian.")
 	}
-	clientToken = strings.ToUpper(strings.TrimSpace(clientToken))
-	if !buildTokenRe.MatchString(clientToken) {
+	clientToken = strings.ToUpper(clientToken)
+	if !buildTokenPattern.MatchString(clientToken) {
 		return apkFail("APK_TOKEN_INVALID_FORMAT", "Token aplikasi tidak valid.", "Silakan install ulang aplikasi dari sumber resmi.")
 	}
-	for _, tok := range allowed {
-		if tok == clientToken {
-			return nil
-		}
+	if _, ok := allowed[clientToken]; ok {
+		return nil
 	}
 	return apkFail("APK_VERSION_MISMATCH", "Versi aplikasi Anda tidak sesuai dengan yang diizinkan.", "Silakan hubungi guru atau admin untuk mendapatkan aplikasi versi yang benar.")
 }
@@ -196,58 +193,27 @@ func checkStudentSignature(settings *persistence.APKSettings, r *http.Request) m
 	if settings == nil {
 		return apkFail("APK_NOT_CONFIGURED", "Sistem APK belum dikonfigurasi. Hubungi admin untuk mengatur App Signatures.", "Hubungi admin.")
 	}
-	allowed := extractSignatures(settings.AllowedSignatures)
+	allowed := parseSignatureProfiles(settings.AllowedSignatures)
 	if len(allowed) == 0 {
 		return apkFail("APK_NOT_CONFIGURED", "Sistem APK belum dikonfigurasi. Hubungi admin untuk mengatur App Signatures.", "Hubungi admin.")
 	}
-	sig := strings.ReplaceAll(strings.ToLower(strings.TrimSpace(r.Header.Get("X-App-Signature"))), ":", "")
+	sig := normalizeSignature(r.Header.Get("X-App-Signature"))
 	ts := strings.TrimSpace(r.Header.Get("X-App-Timestamp"))
 	if sig == "" || ts == "" {
 		return apkFail("SECURITY_HEADERS_MISSING", "Security Headers Missing. Update aplikasi ujian Anda.", "Update aplikasi ujian Anda.")
 	}
-	ok := false
-	for _, want := range allowed {
-		if want == sig {
-			ok = true
-			break
-		}
-	}
-	if !ok {
+	if _, ok := allowed[sig]; !ok {
 		return apkFail("INVALID_APP_SIGNATURE", "Invalid App Signature. Unofficial app detected.", "Gunakan aplikasi resmi.")
 	}
+	clientTs, err := strconv.ParseInt(ts, 10, 64)
+	if err != nil {
+		return apkFail("INVALID_SECURITY_TIMESTAMP", "Invalid security timestamp", "Update aplikasi ujian Anda.")
+	}
+	now := time.Now().Unix()
+	if clientTs < now-3600 || clientTs > now+3600 {
+		return apkFail("REQUEST_EXPIRED", "Request Expired (Check Device Time)", "Periksa jam perangkat Anda.")
+	}
 	return nil
-}
-
-func extractBuildTokens(raw string) []string {
-	found := buildTokenRe.FindAllString(strings.ToUpper(raw), -1)
-	out := make([]string, 0, len(found))
-	seen := map[string]struct{}{}
-	for _, tok := range found {
-		if _, ok := seen[tok]; ok {
-			continue
-		}
-		seen[tok] = struct{}{}
-		out = append(out, tok)
-	}
-	return out
-}
-
-func extractSignatures(raw string) []string {
-	parts := strings.Split(raw, ",")
-	out := make([]string, 0, len(parts))
-	seen := map[string]struct{}{}
-	for _, p := range parts {
-		p = strings.ReplaceAll(strings.ToLower(strings.TrimSpace(p)), ":", "")
-		if p == "" {
-			continue
-		}
-		if _, ok := seen[p]; ok {
-			continue
-		}
-		seen[p] = struct{}{}
-		out = append(out, p)
-	}
-	return out
 }
 
 func apkFail(reason, message, action string) map[string]any {

@@ -4,107 +4,192 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
-        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#0f172a">
+        content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (_) {}
+    </script>
+    <meta name="theme-color" content="#FAF8F5" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <title>Dashboard - SIAB1</title>
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/student.css">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/student.css?v=20261126-ui4">
 </head>
 
 <body>
     <div class="student-container">
         <header class="student-header">
             <div class="logo">
-                <i class="fas fa-graduation-cap"></i>
+                <span class="logo-mark" aria-hidden="true">
+                    <i class="fas fa-graduation-cap"></i>
+                </span>
                 <h1>SIAB1</h1>
             </div>
-            <div style="display: flex; align-items: center; gap: 1rem;">
-                <span id="user-name" style="color: var(--text-secondary);">Siswa</span>
-                <button onclick="logout()" class="btn btn-secondary" style="padding: 0.5rem 1rem;">
-                    <i class="fas fa-right-from-bracket"></i> Logout
+            <div class="header-actions">
+                <span class="user-pill">
+                    <i class="fas fa-user" aria-hidden="true"></i>
+                    <span id="user-name">Siswa</span>
+                </span>
+                <button type="button" id="student-theme-toggle" class="btn btn-secondary btn-sm theme-toggle-btn"
+                    aria-pressed="false" title="Ganti tema terang atau gelap">
+                    <i class="fas fa-lightbulb" aria-hidden="true"></i>
+                    <span>Mode Gelap</span>
+                </button>
+                <button type="button" onclick="logout()" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-right-from-bracket" aria-hidden="true"></i> Logout
                 </button>
             </div>
         </header>
 
-        <div id="alert-container"></div>
+        <div id="alert-container" role="status" aria-live="polite"></div>
 
         <!-- Token Input Card -->
-        <div class="card" style="margin-bottom: 1.5rem; border: 2px solid var(--primary);">
-            <h3 style="margin-bottom: 1rem;"><i class="fas fa-key" style="color: var(--primary);"></i> Masukkan Token
-                Ujian</h3>
-            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-                <input type="text" id="token-input" class="form-control" placeholder="Contoh: ABC123" maxlength="6"
-                    style="flex: 1; min-width: 150px; font-size: 1.25rem; text-transform: uppercase; letter-spacing: 2px; text-align: center;">
-                <button class="btn btn-primary" onclick="joinByToken()" id="join-btn" style="padding: 0.75rem 1.5rem;">
-                    <i class="fas fa-arrow-right-to-bracket"></i> Gabung
+        <section class="card token-card" aria-labelledby="token-card-heading">
+            <h2 id="token-card-heading" class="token-card-title">
+                <i class="fas fa-key" aria-hidden="true"></i> Masukkan Token Ujian
+            </h2>
+            <div class="token-input-row">
+                <input type="text" id="token-input" class="form-control token-input" placeholder="Contoh: ABC123"
+                    maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                    aria-label="Token ujian 6 karakter">
+                <button type="button" class="btn btn-primary token-join-btn" onclick="joinByToken()" id="join-btn">
+                    <i class="fas fa-arrow-right-to-bracket" aria-hidden="true"></i> Gabung
                 </button>
             </div>
-            <p style="margin-top: 0.75rem; font-size: 0.875rem; color: var(--text-secondary);">
-                <i class="fas fa-circle-info"></i> Minta token ujian ke guru/pengawas Anda
+            <p class="token-hint">
+                <i class="fas fa-circle-info" aria-hidden="true"></i> Minta token ujian ke guru/pengawas Anda
             </p>
-        </div>
+        </section>
 
         <!-- Welcome -->
-        <div class="card" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); border: none;">
-            <h2 style="margin-bottom: 0.5rem;">👋 Selamat Datang, <span id="welcome-name">Siswa</span>!</h2>
-            <p style="color: rgba(255,255,255,0.8);">Silakan masukkan token ujian yang diberikan oleh pengawas untuk
-                memulai.</p>
-        </div>
+        <section class="card welcome-card" aria-labelledby="welcome-heading">
+            <h2 id="welcome-heading">Selamat Datang, <span id="welcome-name">Siswa</span>!</h2>
+            <p>Silakan masukkan token ujian yang diberikan oleh pengawas untuk memulai.</p>
+        </section>
     </div>
 
-    <!-- Start Exam Modal -->
-    <div class="modal-overlay" id="start-modal">
-        <div class="modal">
-            <h3 style="margin-bottom: 1rem;"><i class="fas fa-triangle-exclamation" style="color: var(--warning);"></i>
-                Mulai Ujian</h3>
-            <p style="margin-bottom: 1rem;">Anda akan memulai ujian:</p>
-            <div class="card" style="margin-bottom: 1rem;">
-                <h4 id="modal-exam-title">Nama Ujian</h4>
-                <p style="color: var(--text-secondary); font-size: 0.875rem;" id="modal-exam-desc"></p>
-                <div style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
-                    <span><i class="fas fa-clock"></i> <span id="modal-duration">60</span> menit</span>
-                    <span><i class="fas fa-circle-question"></i> <span id="modal-questions">10</span> soal</span>
+    <!-- Start Exam Modal (Native <dialog>) -->
+    <dialog class="student-dialog" id="start-modal" closedby="any" aria-labelledby="start-modal-title">
+        <div class="student-dialog-inner">
+            <div class="student-dialog-header">
+                <h3 id="start-modal-title">
+                    <i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Mulai Ujian
+                </h3>
+                <button type="button" class="dialog-close-btn" onclick="closeModal('start-modal')"
+                    aria-label="Tutup dialog">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="student-dialog-body">
+                <p class="dialog-lead">Anda akan memulai ujian:</p>
+                <div class="exam-summary-box">
+                    <h4 id="modal-exam-title">Nama Ujian</h4>
+                    <p class="exam-summary-desc" id="modal-exam-desc"></p>
+                    <div class="exam-meta-pills">
+                        <span class="badge badge-primary">
+                            <i class="fas fa-clock" aria-hidden="true"></i>
+                            <span id="modal-duration">60</span> menit
+                        </span>
+                        <span class="badge badge-info">
+                            <i class="fas fa-circle-question" aria-hidden="true"></i>
+                            <span id="modal-questions">10</span> soal
+                        </span>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning mb-0">
+                    <i class="fas fa-circle-info" aria-hidden="true"></i>
+                    <span>Pastikan koneksi internet stabil. Ujian tidak dapat dihentikan setelah dimulai.</span>
                 </div>
             </div>
-
-            <div class="alert alert-warning">
-                <i class="fas fa-circle-info"></i>
-                <span>Pastikan koneksi internet stabil. Ujian tidak dapat dihentikan setelah dimulai.</span>
-            </div>
-            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
-                <button class="btn btn-secondary" onclick="closeModal('start-modal')">Batal</button>
-                <button class="btn btn-success" id="confirm-start-btn"><i class="fas fa-circle-play"></i> Mulai
-                    Ujian</button>
+            <div class="student-dialog-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('start-modal')">Batal</button>
+                <button type="button" class="btn btn-success" id="confirm-start-btn">
+                    <i class="fas fa-circle-play" aria-hidden="true"></i> Mulai Ujian
+                </button>
             </div>
         </div>
-    </div>
+    </dialog>
 
-
-    <!-- Logout Confirmation Modal -->
-    <div class="modal-overlay" id="logout-modal">
-        <div class="modal" style="max-width: 400px; text-align: center;">
-            <i class="fas fa-right-from-bracket"
-                style="font-size: 3rem; color: var(--warning); margin-bottom: 1rem;"></i>
-            <h3 style="margin-bottom: 0.5rem;">Konfirmasi Logout</h3>
-            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Apakah Anda yakin ingin keluar dari sistem?
-            </p>
-            <div style="display: flex; gap: 1rem; justify-content: center;">
-                <button class="btn btn-secondary" onclick="closeLogoutModal()">Batal</button>
-                <button class="btn btn-danger" onclick="confirmLogout()"><i class="fas fa-right-from-bracket"></i> Ya,
-                    Logout</button>
+    <!-- Logout Confirmation Modal (Native <dialog>) -->
+    <dialog class="student-dialog student-dialog--sm" id="logout-modal" closedby="any"
+        aria-labelledby="logout-modal-title">
+        <div class="student-dialog-inner student-dialog-center">
+            <div class="dialog-status-icon dialog-status-icon--warning" aria-hidden="true">
+                <i class="fas fa-right-from-bracket"></i>
+            </div>
+            <h3 id="logout-modal-title">Konfirmasi Logout</h3>
+            <p class="dialog-subtitle">Apakah Anda yakin ingin keluar dari sistem?</p>
+            <div class="student-dialog-footer student-dialog-footer--center">
+                <button type="button" class="btn btn-secondary" onclick="closeLogoutModal()">Batal</button>
+                <button type="button" class="btn btn-danger" onclick="confirmLogout()">
+                    <i class="fas fa-right-from-bracket" aria-hidden="true"></i> Ya, Logout
+                </button>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <script src="/static/js/api.js?v=20260306-phase4"></script>
+    <script src="/static/js/api.js?v=20261126-ui4"></script>
     <script src="/static/js/auth.js?v=20260226-hotfix1"></script>
     <script>
         if (!auth.requireAuth(['student', 'guruplus'])) {
             throw new Error('AUTH_REQUIRED');
         }
+
+        // Theme toggle handler (persists to localStorage('siab1_theme'))
+        (function initStudentThemeToggle() {
+            const toggleBtn = document.getElementById('student-theme-toggle');
+            if (!toggleBtn) return;
+
+            function syncThemeUI(isDark) {
+                toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+                const label = toggleBtn.querySelector('span');
+                if (label) {
+                    label.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+                }
+            }
+
+            let isDark = document.documentElement.dataset.theme === 'dark';
+            try {
+                isDark = localStorage.getItem('siab1_theme') === 'dark';
+            } catch (_) { }
+
+            if (isDark) {
+                document.documentElement.dataset.theme = 'dark';
+            } else {
+                delete document.documentElement.dataset.theme;
+            }
+            syncThemeUI(isDark);
+
+            toggleBtn.addEventListener('click', () => {
+                const nextDark = document.documentElement.dataset.theme !== 'dark';
+                if (nextDark) {
+                    document.documentElement.dataset.theme = 'dark';
+                } else {
+                    delete document.documentElement.dataset.theme;
+                }
+                try {
+                    localStorage.setItem('siab1_theme', nextDark ? 'dark' : 'light');
+                } catch (_) { }
+                syncThemeUI(nextDark);
+            });
+
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'siab1_theme') {
+                    const storageDark = e.newValue === 'dark';
+                    if (storageDark) {
+                        document.documentElement.dataset.theme = 'dark';
+                    } else {
+                        delete document.documentElement.dataset.theme;
+                    }
+                    syncThemeUI(storageDark);
+                }
+            });
+        })();
 
         // Alert notification function
         function showAlert(message, type = 'success') {
@@ -121,7 +206,7 @@
             alert.innerHTML = `
                 <i class="fas fa-${icon}"></i>
                 <span>${message}</span>
-                <button class="alert-close" onclick="this.parentElement.remove()">
+                <button type="button" class="alert-close" onclick="this.parentElement.remove()" aria-label="Tutup pesan">
                     <i class="fas fa-xmark"></i>
                 </button>
             `;
@@ -143,18 +228,54 @@
         document.getElementById('user-name').textContent = user?.full_name || 'Peserta';
         document.getElementById('welcome-name').textContent = user?.full_name?.split(' ')[0] || 'Peserta';
 
+        function openDialogElement(dialog) {
+            if (!dialog) return;
+            if (typeof dialog.showModal === 'function') {
+                if (!dialog.open) dialog.showModal();
+            } else {
+                dialog.setAttribute('open', '');
+                dialog.classList.add('active');
+            }
+        }
+
+        function closeDialogElement(dialog) {
+            if (!dialog) return;
+            if (typeof dialog.close === 'function') {
+                if (dialog.open) dialog.close();
+            } else {
+                dialog.removeAttribute('open');
+                dialog.classList.remove('active');
+            }
+        }
+
+        // Light-dismiss fallback for browsers without <dialog closedby="any">
+        if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+            document.querySelectorAll('dialog.student-dialog').forEach((dialog) => {
+                dialog.addEventListener('click', (event) => {
+                    if (event.target !== dialog) return;
+                    const rect = dialog.getBoundingClientRect();
+                    const isDialogContent = (
+                        rect.top <= event.clientY &&
+                        event.clientY <= rect.top + rect.height &&
+                        rect.left <= event.clientX &&
+                        event.clientX <= rect.left + rect.width
+                    );
+                    if (isDialogContent) return;
+                    closeDialogElement(dialog);
+                });
+            });
+        }
+
         function logout() {
             showLogoutConfirm();
         }
 
         function showLogoutConfirm() {
-            const modal = document.getElementById('logout-modal');
-            if (modal) modal.classList.add('active');
+            openDialogElement(document.getElementById('logout-modal'));
         }
 
         function closeLogoutModal() {
-            const modal = document.getElementById('logout-modal');
-            if (modal) modal.classList.remove('active');
+            closeDialogElement(document.getElementById('logout-modal'));
         }
 
         function confirmLogout() {
@@ -204,7 +325,7 @@
                 tokenInput.select();
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-arrow-right"></i> Gabung';
+                btn.innerHTML = '<i class="fas fa-arrow-right-to-bracket"></i> Gabung';
             }
         }
 
@@ -216,9 +337,7 @@
         let selectedExam = null;
 
         function showStartModal(examData) {
-            // Support both old (ID) and new (full data) formats
             if (typeof examData === 'number') {
-                // Backward compatibility: fetch if only ID provided
                 selectedExam = examData;
                 api.getExams(true).then(exams => {
                     const exam = exams.find(e => e.id === examData);
@@ -232,14 +351,12 @@
                     showAlert('Gagal memuat detail ujian', 'danger');
                 });
             } else {
-                // New: use provided exam data directly (from token join)
                 selectedExam = examData.exam_id;
                 populateModalAndShow(examData);
             }
         }
 
         function populateModalAndShow(exam) {
-            // Safely set modal content with null checks
             const modalTitle = document.getElementById('modal-exam-title');
             const modalDesc = document.getElementById('modal-exam-desc');
             const modalDuration = document.getElementById('modal-duration');
@@ -273,7 +390,6 @@
 
             try {
                 const session = await api.startExam(selectedExam);
-                // Store session info
                 sessionStorage.setItem('current_session', JSON.stringify(session));
                 sessionStorage.setItem('current_exam_id', selectedExam);
                 window.location.href = `/student/exam.html?exam_id=${selectedExam}`;
@@ -290,12 +406,11 @@
                 showAlert('Error: Modal tidak ditemukan', 'danger');
                 return;
             }
-            modal.classList.add('active');
+            openDialogElement(modal);
         }
 
         function closeModal(id) {
-            const modal = document.getElementById(id);
-            if (modal) modal.classList.remove('active');
+            closeDialogElement(document.getElementById(id));
         }
     </script>
 </body>

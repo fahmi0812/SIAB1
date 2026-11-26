@@ -23,7 +23,7 @@ class SidebarLoader {
 
         try {
             // Stable versioned cache: avoids a fresh sidebar network request on every admin page.
-            const componentVersion = '20260430-perf1';
+            const componentVersion = '20261126-ui4';
             const cacheKey = `sidebar_html_${componentVersion}`;
             let html = null;
 
@@ -34,7 +34,7 @@ class SidebarLoader {
             }
 
             // Ensure custom-confirm.js is loaded for unified logout UI
-            SidebarLoader.loadScript('/static/js/custom-confirm.js');
+            SidebarLoader.loadScript('/static/js/custom-confirm.js?v=20261126-ui4');
 
             if (!html) {
                 const response = await fetch(`/static/components/sidebar.html?v=${componentVersion}`, {
@@ -81,7 +81,7 @@ class SidebarLoader {
 
     static loadFallback(container) {
         // Ensure custom-confirm.js is loaded for unified logout UI in fallback mode too
-        SidebarLoader.loadScript('/static/js/custom-confirm.js');
+        SidebarLoader.loadScript('/static/js/custom-confirm.js?v=20261126-ui4');
 
         console.warn('%c[SIDEBAR-LOADER] ⚠️ Loading FALLBACK sidebar', 'color: #FF9800; font-weight: bold; font-size: 14px');
         const user = JSON.parse(localStorage.getItem('user') || 'null');
@@ -94,7 +94,7 @@ class SidebarLoader {
         <aside class="sidebar" id="main-sidebar">
             <div class="sidebar-header">
                 <i class="fas fa-graduation-cap"></i>
-                <h1>Ujian Online</h1>
+                <h1>SIAB1</h1>
             </div>
 
             <ul class="nav-menu" id="nav-menu">
@@ -177,6 +177,10 @@ class SidebarLoader {
             </ul>
 
             <div class="sidebar-footer">
+                <button type="button" class="nav-link sidebar-theme-toggle" id="sidebar-theme-toggle" aria-pressed="false">
+                    <i class="fas fa-lightbulb"></i>
+                    <span>Mode Gelap</span>
+                </button>
                 <a href="#" class="nav-link logout-link" id="logout-btn" onclick="auth.confirmLogout(); return false;">
                     <i class="fas fa-right-from-bracket"></i>
                     <span>Logout</span>
@@ -234,7 +238,8 @@ class SidebarLoader {
     }
 
     static loadScript(src) {
-        if (document.querySelector(`script[src="${src}"]`)) return;
+        const baseSrc = src.split('?')[0];
+        if (document.querySelector(`script[src^="${baseSrc}"]`)) return;
         const script = document.createElement('script');
         script.src = src;
         document.head.appendChild(script);
@@ -257,6 +262,45 @@ class SidebarLoader {
         const submenuToggles = document.querySelectorAll('.submenu-toggle');
 
         console.log(`[SIDEBAR-FALLBACK] Found ${submenuToggles.length} submenu toggles`);
+
+        // Theme toggle
+        const themeToggle = document.getElementById('sidebar-theme-toggle');
+        const applyTheme = (theme) => {
+            const isDark = theme === 'dark';
+            if (isDark) {
+                document.documentElement.dataset.theme = 'dark';
+            } else {
+                delete document.documentElement.dataset.theme;
+            }
+            if (themeToggle) {
+                themeToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+                const labelEl = themeToggle.querySelector('span');
+                if (labelEl) {
+                    labelEl.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+                }
+            }
+        };
+
+        let savedTheme = 'light';
+        try {
+            savedTheme = localStorage.getItem('siab1_theme') === 'dark' ? 'dark' : 'light';
+        } catch (_) {
+            savedTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+        }
+        applyTheme(savedTheme);
+
+        if (themeToggle && !themeToggle.dataset.listenerAttached) {
+            themeToggle.dataset.listenerAttached = 'true';
+            themeToggle.addEventListener('click', () => {
+                const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+                try {
+                    localStorage.setItem('siab1_theme', nextTheme);
+                } catch (_) {
+                    // Ignore storage errors in restricted WebViews
+                }
+                applyTheme(nextTheme);
+            });
+        }
 
         // Mobile toggle
         if (mobileToggle) {

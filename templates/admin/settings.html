@@ -4,17 +4,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
+    </script>
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
     <title>Pengaturan - Admin Panel | SIAB1</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Core CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/admin.css">
-    <link rel="stylesheet" href="/static/css/responsive.css">
-    <link rel="stylesheet" href="/static/css/utilities.css">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/utilities.css?v=20261126-ui4">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
     <style>
         /* Backup Card Styles */
@@ -23,20 +26,21 @@
             align-items: center;
             gap: 1rem;
             padding: 1rem;
-            border: 2px solid var(--dark);
+            border: 2px solid var(--border-subtle);
             border-radius: 0.75rem;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
+            background: var(--bg-surface-alt);
         }
 
         .backup-option:hover {
-            border-color: var(--primary);
-            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--cta-primary);
+            background: var(--cta-primary-soft);
         }
 
         .backup-option.selected {
-            border-color: var(--primary);
-            background: rgba(99, 102, 241, 0.15);
+            border-color: var(--cta-primary);
+            background: var(--cta-primary-soft);
         }
 
         .backup-option input[type="radio"] {
@@ -54,39 +58,40 @@
         }
 
         .backup-option .icon.all {
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            color: white;
+            background: var(--cta-primary);
+            color: var(--on-accent);
         }
 
         .backup-option .icon.teachers {
-            background: linear-gradient(135deg, #f59e0b, #d97706);
-            color: white;
+            background: var(--status-amber);
+            color: var(--on-accent);
         }
 
         .backup-option .icon.students {
-            background: linear-gradient(135deg, #22c55e, #16a34a);
-            color: white;
+            background: var(--status-green);
+            color: var(--on-accent);
         }
 
         .backup-option .icon.exams {
-            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-            color: white;
+            background: var(--status-teal);
+            color: var(--on-accent);
         }
 
         /* Upload Zone */
         .upload-zone {
-            border: 2px dashed var(--dark);
+            border: 2px dashed var(--border-strong);
             border-radius: 1rem;
             padding: 2rem;
             text-align: center;
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
             cursor: pointer;
+            background: var(--bg-surface-alt);
         }
 
         .upload-zone:hover,
         .upload-zone.dragover {
-            border-color: var(--primary);
-            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--cta-primary);
+            background: var(--cta-primary-soft);
         }
 
         .upload-zone i {
@@ -99,7 +104,7 @@
         .progress-bar {
             width: 100%;
             height: 8px;
-            background: var(--dark);
+            background: var(--bg-surface-alt);
             border-radius: 4px;
             overflow: hidden;
             margin-top: 1rem;
@@ -107,7 +112,7 @@
 
         .progress-bar .fill {
             height: 100%;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            background: var(--cta-primary);
             transition: width 0.3s ease;
         }
 
@@ -120,23 +125,24 @@
             display: inline-flex;
             align-items: center;
             gap: 0.75rem;
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
+            cursor: pointer;
         }
 
         .action-btn.export {
-            background: linear-gradient(135deg, #22c55e, #16a34a);
-            color: white;
+            background: var(--status-green);
+            color: var(--on-accent);
             border: none;
         }
 
         .action-btn.export:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(34, 197, 94, 0.3);
+            transform: translateY(-1px);
+            opacity: 0.92;
         }
 
         .action-btn.import {
-            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-            color: white;
+            background: var(--cta-primary);
+            color: var(--on-accent);
             border: none;
         }
 
@@ -144,7 +150,7 @@
         .toggle-switch .slider {
             width: 60px;
             height: 30px;
-            background: var(--dark);
+            background: var(--border-strong);
             border-radius: 30px;
             position: relative;
             transition: 0.3s;
@@ -156,16 +162,16 @@
             position: absolute;
             width: 24px;
             height: 24px;
-            background: white;
+            background: var(--on-accent);
             border-radius: 50%;
             top: 3px;
             left: 3px;
             transition: 0.3s;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            box-shadow: var(--shadow-xs);
         }
 
         .toggle-switch input:checked+.slider {
-            background: linear-gradient(135deg, #22c55e, #16a34a);
+            background: var(--status-green);
         }
 
         .toggle-switch input:checked+.slider:before {
@@ -173,16 +179,16 @@
         }
 
         .toggle-switch:hover .slider {
-            box-shadow: 0 0 8px rgba(99, 102, 241, 0.4);
+            box-shadow: var(--focus-ring);
         }
 
         /* Added for text visibility */
         .form-control {
-            color: white !important;
+            color: var(--text-primary) !important;
         }
 
         .form-control::placeholder {
-            color: rgba(255, 255, 255, 0.6) !important;
+            color: var(--text-muted) !important;
         }
     </style>
 </head>
@@ -203,30 +209,30 @@
 
             <!-- 🔥 System Warmup -->
             <div class="card"
-                style="margin-bottom: 1.5rem; border: 2px solid transparent; background-image: linear-gradient(var(--card-bg), var(--card-bg)), linear-gradient(135deg, #f97316, #ef4444, #f97316); background-origin: border-box; background-clip: padding-box, border-box; position: relative; overflow: hidden;">
+                style="margin-bottom: 1.5rem; border: 2px solid var(--cta-primary); position: relative; overflow: hidden;">
                 <div id="warmup-glow"
-                    style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(circle at 50% 50%, rgba(249, 115, 22, 0.08), transparent 70%); pointer-events: none; opacity: 0; transition: opacity 0.5s;">
+                    style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: var(--cta-primary-soft); pointer-events: none; opacity: 0; transition: opacity 0.5s;">
                 </div>
-                <h3 style="margin-bottom: 1rem; color: white; display: flex; align-items: center; gap: 0.75rem;">
+                <h3 style="margin-bottom: 1rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.75rem;">
                     <span
-                        style="width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #f97316, #ef4444); display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">🔥</span>
+                        style="width: 42px; height: 42px; border-radius: 12px; background: var(--cta-primary); color: var(--on-accent); display: flex; align-items: center; justify-content: center; font-size: 1.25rem;"><i class="fas fa-fire" aria-hidden="true"></i></span>
                     Pemanasan Sistem
                     <span
-                        style="font-size: 0.75rem; padding: 4px 10px; background: rgba(249, 115, 22, 0.15); border: 1px solid rgba(249, 115, 22, 0.3); border-radius: 20px; color: #fb923c; font-weight: 600; margin-left: auto;">RECOMMENDED</span>
+                        style="font-size: 0.75rem; padding: 4px 10px; background: var(--cta-primary-soft); border: 1px solid var(--cta-primary-border); border-radius: 20px; color: var(--text-primary); font-weight: 600; margin-left: auto;">RECOMMENDED</span>
                 </h3>
 
                 <p style="color: var(--text-secondary); margin-bottom: 1.25rem; line-height: 1.6;">
                     Seperti memanaskan mesin mobil sebelum jalan — tombol ini membangunkan semua layanan (Redis,
-                    Database, Worker) agar siap menerima murid saat ujian dimulai. <strong style="color: #fb923c;">Wajib
+                    Database, Worker) agar siap menerima murid saat ujian dimulai. <strong style="color: var(--cta-primary);">Wajib
                         klik setelah server idle lebih dari 1 hari.</strong>
                 </p>
 
                 <!-- Warmup Button -->
                 <button id="warmup-btn" onclick="startWarmup()" style="
                     padding: 1rem 2rem; font-size: 1.05rem; font-weight: 700; border: none; border-radius: 12px;
-                    background: linear-gradient(135deg, #f97316, #ef4444);
-                    color: white; cursor: pointer; display: inline-flex; align-items: center; gap: 0.75rem;
-                    transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(249, 115, 22, 0.3);
+                    background: var(--cta-primary);
+                    color: var(--on-accent); cursor: pointer; display: inline-flex; align-items: center; gap: 0.75rem;
+                    transition: all 0.2s ease; box-shadow: var(--shadow-sm);
                 ">
                     <i class="fas fa-fire" style="font-size: 1.1rem;"></i>
                     Mulai Pemanasan
@@ -237,20 +243,20 @@
                     <!-- Progress Bar -->
                     <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
                         <div
-                            style="flex: 1; height: 10px; background: var(--dark); border-radius: 5px; overflow: hidden;">
+                            style="flex: 1; height: 10px; background: var(--bg-surface-alt); border-radius: 5px; overflow: hidden;">
                             <div id="warmup-fill"
-                                style="height: 100%; width: 0%; background: linear-gradient(90deg, #f97316, #22c55e); border-radius: 5px; transition: width 0.5s ease;">
+                                style="height: 100%; width: 0%; background: var(--cta-primary); border-radius: 5px; transition: width 0.5s ease;">
                             </div>
                         </div>
                         <span id="warmup-percent"
-                            style="color: white; font-weight: 700; font-size: 1.1rem; min-width: 48px; text-align: right;">0%</span>
+                            style="color: var(--text-primary); font-weight: 700; font-size: 1.1rem; min-width: 48px; text-align: right;">0%</span>
                     </div>
 
                     <!-- Step Log -->
                     <div id="warmup-log"
-                        style="background: var(--dark); border-radius: 12px; padding: 1rem; max-height: 320px; overflow-y: auto; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.85rem; line-height: 1.8;">
+                        style="background: var(--bg-surface-alt); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1rem; max-height: 320px; overflow-y: auto; font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.8;">
                         <div style="color: var(--text-secondary);"><i class="fas fa-circle-notch fa-spin"
-                                style="color: #f97316;"></i> Memulai pemanasan sistem...</div>
+                                style="color: var(--cta-primary);"></i> Memulai pemanasan sistem...</div>
                     </div>
                 </div>
 
@@ -264,7 +270,7 @@
 
             <!-- General Settings -->
             <div class="card" style="margin-bottom: 1.5rem;">
-                <h3 style="margin-bottom: 1rem; color: white;"><i class="fas fa-sliders" style="color: white;"></i>
+                <h3 style="margin-bottom: 1rem; color: var(--text-primary);"><i class="fas fa-sliders" style="color: var(--cta-primary);"></i>
                     Pengaturan Umum</h3>
 
                 <div class="form-group">
@@ -291,25 +297,25 @@
             <div id="apk-token-section" class="card"
                 style="margin-bottom: 1.5rem; display: none; border: 2px solid var(--danger); position: relative;">
                 <div
-                    style="position: absolute; top: -10px; right: 20px; background: var(--danger); color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">
+                    style="position: absolute; top: -10px; right: 20px; background: var(--danger); color: var(--on-accent); padding: 4px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">
                     <i class="fas fa-lock"></i> MODE KEAMANAN
                 </div>
-                <h3 style="margin-bottom: 1rem; color: white;">
+                <h3 style="margin-bottom: 1rem; color: var(--text-primary);">
                     <i class="fas fa-mobile-screen" style="color: var(--danger);"></i>
                     Pengaturan APK Token
                 </h3>
 
                 <!-- Security Warning -->
                 <div
-                    style="margin-bottom: 1.5rem; padding: 1rem; border-left: 4px solid var(--danger); background: rgba(239, 68, 68, 0.1); border-radius: 0.5rem; display: flex; align-items: flex-start; gap: 0.75rem;">
+                    style="margin-bottom: 1.5rem; padding: 1rem; border-left: 4px solid var(--danger); background: var(--status-red-soft); border-radius: 0.5rem; display: flex; align-items: flex-start; gap: 0.75rem;">
                     <i class="fas fa-shield-alt" style="color: var(--danger); margin-top: 2px; flex-shrink: 0;"></i>
                     <div style="flex: 1;">
-                        <strong style="color: var(--danger); display: block; margin-bottom: 0.5rem;">Pengaturan Keamanan
+                        <strong style="color: var(--status-red-text); display: block; margin-bottom: 0.5rem;">Pengaturan Keamanan
                             Tingkat Tinggi:</strong>
-                        <p style="margin: 0; color: #fca5a5; line-height: 1.6; font-size: 0.9rem;">
+                        <p style="margin: 0; color: var(--status-red-text); line-height: 1.6; font-size: 0.9rem;">
                             Field ini mengontrol versi minimum APK yang diizinkan. Salah konfigurasi dapat membuat
                             seluruh siswa tidak bisa mengakses ujian.
-                            <strong style="color: #fff;">Hanya admin/developer senior yang boleh mengubah!</strong>
+                            <strong style="color: var(--text-primary);">Hanya admin/developer senior yang boleh mengubah!</strong>
                         </p>
                     </div>
                 </div>
@@ -322,33 +328,33 @@
                     <div class="input-group">
                         <input type="text" class="form-control" id="min-apk-token"
                             placeholder="Contoh: BUILD-20260131120000-ABC123"
-                            style="font-family: 'Consolas', monospace; background: rgba(239, 68, 68, 0.05); border-color: var(--danger);">
+                            style="font-family: var(--font-mono); background: var(--status-red-soft); border-color: var(--danger);">
                         <button class="btn btn-outline-danger" type="button"
                             onclick="navigator.clipboard.readText().then(t => document.getElementById('min-apk-token').value = t.trim())"
                             title="Paste dari Clipboard">
                             <i class="fas fa-paste"></i>
                         </button>
                     </div>
-                    <small class="form-text" style="color: #fca5a5;">
+                    <small class="form-text" style="color: var(--status-red-text);">
                         Label: <strong>stable</strong>.
                     </small>
                 </div>
 
                 <div class="form-group" style="margin-top: 0.75rem;">
                     <div
-                        style="display: flex; align-items: center; gap: 1rem; padding: 0.85rem 1rem; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 0.75rem;">
+                        style="display: flex; align-items: center; gap: 1rem; padding: 0.85rem 1rem; background: var(--status-red-soft); border: 1px solid var(--status-red); border-radius: 0.75rem;">
                         <label class="toggle-switch"
                             style="display: flex; align-items: center; cursor: pointer; margin: 0;">
                             <input type="checkbox" id="stable-apk-enabled"
                                 onclick="handleStableProfileToggleClick(event)" style="display: none;">
-                            <span class="slider" style="background: var(--dark);"></span>
+                            <span class="slider"></span>
                         </label>
                         <div style="flex: 1; margin-left: 1.5rem;">
                             <strong id="stable-profile-title"
-                                style="display: block; margin-bottom: 0.15rem; color: #22c55e;">Profil Stable:
+                                style="display: block; margin-bottom: 0.15rem; color: var(--status-green-text);">Profil Stable:
                                 AKTIF</strong>
                             <p id="stable-profile-description"
-                                style="margin: 0; font-size: 0.85rem; color: #86efac;">
+                                style="margin: 0; font-size: 0.85rem; color: var(--status-green-text);">
                                 Token/hash stable diterima saat validasi APK.
                             </p>
                         </div>
@@ -357,20 +363,20 @@
 
                 <div class="form-group" style="margin-top: 1rem;">
                     <label class="form-label" for="new-update-apk-token">
-                        <i class="fas fa-key" style="color: #f59e0b;"></i>
+                        <i class="fas fa-key" style="color: var(--status-amber);"></i>
                         Token APK `new update` (versi terbaru)
                     </label>
                     <div class="input-group">
                         <input type="text" class="form-control" id="new-update-apk-token"
                             placeholder="Contoh: BUILD-20260305103000-XYZ789"
-                            style="font-family: 'Consolas', monospace; background: rgba(245, 158, 11, 0.08); border-color: #f59e0b; color: white;">
+                            style="font-family: var(--font-mono); background: var(--status-amber-soft); border-color: var(--status-amber); color: var(--text-primary);">
                         <button class="btn btn-outline-warning" type="button"
                             onclick="navigator.clipboard.readText().then(t => document.getElementById('new-update-apk-token').value = t.trim())"
                             title="Paste dari Clipboard">
                             <i class="fas fa-paste"></i>
                         </button>
                     </div>
-                    <small class="form-text" style="color: #fcd34d;">
+                    <small class="form-text" style="color: var(--status-amber-text);">
                         Label: <strong>new update</strong>. Boleh kosong jika belum ada rilis baru.
                     </small>
                 </div>
@@ -383,46 +389,46 @@
                     <div class="input-group">
                         <textarea class="form-control" id="allowed-signatures" rows="2"
                             placeholder="Contoh: 297ad1bf..., a1b2c3d4... (pisahkan dengan koma/newline)"
-                            style="font-family: 'Consolas', monospace; background: rgba(239, 68, 68, 0.05); border-color: var(--danger); color: white;"></textarea>
+                            style="font-family: var(--font-mono); background: var(--status-red-soft); border-color: var(--danger); color: var(--text-primary);"></textarea>
                     </div>
-                    <small class="form-text" style="color: #fca5a5;">
+                    <small class="form-text" style="color: var(--status-red-text);">
                         Label: <strong>stable</strong>.
                     </small>
                 </div>
 
                 <div class="form-group" style="margin-top: 1rem;">
                     <label class="form-label" for="new-update-signatures">
-                        <i class="fas fa-fingerprint" style="color: #f59e0b;"></i>
+                        <i class="fas fa-fingerprint" style="color: var(--status-amber);"></i>
                         Hash / Signature `new update`
                     </label>
                     <div class="input-group">
                         <textarea class="form-control" id="new-update-signatures" rows="2"
                             placeholder="Contoh: b7c8d9..., e1f2g3... (pisahkan dengan koma/newline)"
-                            style="font-family: 'Consolas', monospace; background: rgba(245, 158, 11, 0.08); border-color: #f59e0b; color: white;"></textarea>
+                            style="font-family: var(--font-mono); background: var(--status-amber-soft); border-color: var(--status-amber); color: var(--text-primary);"></textarea>
                     </div>
-                    <small class="form-text" style="color: #fcd34d;">
+                    <small class="form-text" style="color: var(--status-amber-text);">
                         Label: <strong>new update</strong>. Boleh kosong jika belum ada rilis baru.
                     </small>
                 </div>
 
                 <!-- Emergency Bypass Toggle -->
                 <div class="form-group"
-                    style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                    style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle);">
                     <div
-                        style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); border-radius: 0.75rem;">
+                        style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--status-red-soft); border: 1px solid var(--danger); border-radius: 0.75rem;">
                         <label class="toggle-switch"
                             style="display: flex; align-items: center; cursor: pointer; margin: 0;">
                             <input type="checkbox" id="token-bypass"
                                 onclick="handleTokenBypassClick(event)"
                                 style="display: none;">
-                            <span class="slider" style="background: var(--dark);"></span>
+                            <span class="slider"></span>
                         </label>
                         <div style="flex: 1; margin-left: 1.5rem;">
                             <strong id="token-bypass-title"
-                                style="display: block; margin-bottom: 0.25rem; color: var(--danger);">🚑 EMERGENCY
+                                style="display: block; margin-bottom: 0.25rem; color: var(--status-red-text);"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> EMERGENCY
                                 BYPASS</strong>
                             <p id="token-bypass-description"
-                                style="margin: 0; font-size: 0.875rem; color: #fca5a5;">
+                                style="margin: 0; font-size: 0.875rem; color: var(--status-red-text);">
                                 Aktifkan jika terjadi masalah massal. Siswa bisa login TANPA pengecekan versi APK.
                             </p>
                         </div>
@@ -431,11 +437,11 @@
 
                 <div id="bypass-status" style="display: none; margin-top: 1rem;">
                     <div
-                        style="padding: 1rem; border-left: 4px solid var(--danger); background: rgba(239, 68, 68, 0.2); border-radius: 0.5rem; display: flex; align-items: center; gap: 0.75rem;">
-                        <i class="fas fa-exclamation-circle fa-beat" style="color: var(--danger); flex-shrink: 0;"></i>
+                        style="padding: 1rem; border-left: 4px solid var(--danger); background: var(--status-red-soft); border-radius: 0.5rem; display: flex; align-items: center; gap: 0.75rem;">
+                        <i class="fas fa-exclamation-circle" style="color: var(--danger); flex-shrink: 0;"></i>
                         <div>
-                            <strong style="color: var(--danger);">BYPASS AKTIF!</strong>
-                            <span style="color: #fca5a5;">- Validasi token dinonaktifkan sementara. Keamanan
+                            <strong style="color: var(--status-red-text);">BYPASS AKTIF!</strong>
+                            <span style="color: var(--status-red-text);">- Validasi token dinonaktifkan sementara. Keamanan
                                 menurun.</span>
                         </div>
                     </div>
@@ -456,21 +462,21 @@
 
             <!-- Developer/Tester Mode Section -->
             <div class="card" style="margin-bottom: 1.5rem;">
-                <h3 style="margin-bottom: 1rem; color: white;">
+                <h3 style="margin-bottom: 1rem; color: var(--text-primary);">
                     <i class="fas fa-code" style="color: var(--warning);"></i> Mode Developer/Tester
                 </h3>
 
                 <!-- Warning Alert -->
                 <div
-                    style="margin-bottom: 1.5rem; padding: 1.25rem; border-left: 4px solid #f59e0b; background: rgba(245, 158, 11, 0.1); border-radius: 0.5rem; display: flex; align-items: flex-start; gap: 0.75rem;">
-                    <i class="fas fa-exclamation-triangle" style="color: #f59e0b; margin-top: 2px; flex-shrink: 0;"></i>
+                    style="margin-bottom: 1.5rem; padding: 1.25rem; border-left: 4px solid var(--status-amber); background: var(--status-amber-soft); border-radius: 0.5rem; display: flex; align-items: flex-start; gap: 0.75rem;">
+                    <i class="fas fa-exclamation-triangle" style="color: var(--status-amber); margin-top: 2px; flex-shrink: 0;"></i>
                     <div style="flex: 1;">
-                        <strong style="color: #f59e0b; display: block; margin-bottom: 0.5rem;">Peringatan
+                        <strong style="color: var(--status-amber-text); display: block; margin-bottom: 0.5rem;">Peringatan
                             Keamanan:</strong>
-                        <p style="margin: 0; color: #f59e0b; line-height: 1.6;">
+                        <p style="margin: 0; color: var(--status-amber-text); line-height: 1.6;">
                             Mode ini menonaktifkan semua security checks SEB/SXB.
                             Siswa bisa mengakses ujian dari browser biasa (Chrome, Firefox, dll).
-                            Hanya untuk testing/development. <strong style="color: #b45309;">Jangan aktifkan saat
+                            Hanya untuk testing/development. <strong style="color: var(--text-primary);">Jangan aktifkan saat
                                 ujian sesungguhnya!</strong>
                         </p>
                     </div>
@@ -479,7 +485,7 @@
                 <!-- Toggle Switch -->
                 <div class="form-group">
                     <div
-                        style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--dark); border-radius: 0.75rem;">
+                        style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-surface-alt); border: 1px solid var(--border-subtle); border-radius: 0.75rem;">
                         <label class="toggle-switch"
                             style="display: flex; align-items: center; cursor: pointer; margin: 0;">
                             <input type="checkbox" id="developer-mode" onclick="handleDeveloperModeClick(event)"
@@ -487,7 +493,7 @@
                             <span class="slider"></span>
                         </label>
                         <div style="flex: 1; margin-left: 1.5rem;">
-                            <strong style="display: block; margin-bottom: 0.25rem; color: white;">Izinkan ujian lewat
+                            <strong style="display: block; margin-bottom: 0.25rem; color: var(--text-primary);">Izinkan ujian lewat
                                 browser
                                 biasa</strong>
                             <p style="margin: 0; font-size: 0.875rem; color: var(--text-secondary);">Untuk testing dan
@@ -498,10 +504,10 @@
 
                 <div id="dev-mode-status" style="display: none; margin-top: 1rem;">
                     <div
-                        style="padding: 1rem; border-left: 4px solid #ef4444; background: rgba(239, 68, 68, 0.1); border-radius: 0.5rem; display: flex; align-items: center; gap: 0.75rem;">
-                        <i class="fas fa-check-circle" style="color: #ef4444; flex-shrink: 0;"></i>
+                        style="padding: 1rem; border-left: 4px solid var(--status-red); background: var(--status-red-soft); border-radius: 0.5rem; display: flex; align-items: center; gap: 0.75rem;">
+                        <i class="fas fa-check-circle" style="color: var(--status-red); flex-shrink: 0;"></i>
                         <div>
-                            <strong style="color: #ef4444;">Mode Developer AKTIF</strong>
+                            <strong style="color: var(--status-red-text);">Mode Developer AKTIF</strong>
                             <span style="color: var(--text-secondary);">- SEB security checks dinonaktifkan. Siswa bisa
                                 login dari browser apapun.</span>
                         </div>
@@ -511,20 +517,20 @@
 
             <!-- Android APK Section -->
             <div class="card" style="margin-bottom: 1.5rem;">
-                <h3 style="margin-bottom: 1rem; color: white;">
-                    <i class="fas fa-mobile-alt" style="color: #3b82f6;"></i> Akses Aplikasi Android
+                <h3 style="margin-bottom: 1rem; color: var(--text-primary);">
+                    <i class="fas fa-mobile-alt" style="color: var(--status-teal);"></i> Akses Aplikasi Android
                 </h3>
 
                 <div
-                    style="margin-bottom: 1.5rem; padding: 1.25rem; border-left: 4px solid #3b82f6; background: rgba(59, 130, 246, 0.1); border-radius: 0.5rem; display: flex; align-items: flex-start; gap: 0.75rem;">
-                    <i class="fas fa-info-circle" style="color: #3b82f6; margin-top: 2px; flex-shrink: 0;"></i>
+                    style="margin-bottom: 1.5rem; padding: 1.25rem; border-left: 4px solid var(--status-teal); background: var(--status-teal-soft); border-radius: 0.5rem; display: flex; align-items: flex-start; gap: 0.75rem;">
+                    <i class="fas fa-info-circle" style="color: var(--status-teal); margin-top: 2px; flex-shrink: 0;"></i>
                     <div style="flex: 1;">
-                        <strong style="color: #3b82f6; display: block; margin-bottom: 0.5rem;">Akses Aplikasi
+                        <strong style="color: var(--status-teal-text); display: block; margin-bottom: 0.5rem;">Akses Aplikasi
                             Mobile</strong>
-                        <p style="margin: 0; color: #3b82f6; line-height: 1.6;">
+                        <p style="margin: 0; color: var(--status-teal-text); line-height: 1.6;">
                             Izinkan aplikasi Android resmi (APK) untuk mengikuti ujian.
                             APK resmi adalah jalur utama production; SEB PC/Laptop hanya legacy opsional/fallback.
-                            <strong style="color: #1e40af;">Recommended: ON untuk production</strong>
+                            <strong style="color: var(--text-primary);">Recommended: ON untuk production</strong>
                         </p>
                     </div>
                 </div>
@@ -532,7 +538,7 @@
                 <!-- Toggle Switch -->
                 <div class="form-group">
                     <div
-                        style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--dark); border-radius: 0.75rem;">
+                        style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-surface-alt); border: 1px solid var(--border-subtle); border-radius: 0.75rem;">
                         <label class="toggle-switch"
                             style="display: flex; align-items: center; cursor: pointer; margin: 0;">
                             <input type="checkbox" id="mobile-apps-mode" onclick="handleMobileAppsClick(event)"
@@ -540,7 +546,7 @@
                             <span class="slider"></span>
                         </label>
                         <div style="flex: 1; margin-left: 1.5rem;">
-                            <strong style="display: block; margin-bottom: 0.25rem; color: white;">Izinkan APK Resmi
+                            <strong style="display: block; margin-bottom: 0.25rem; color: var(--text-primary);">Izinkan APK Resmi
                                 Android</strong>
                             <p style="margin: 0; font-size: 0.875rem; color: var(--text-secondary);">Runtime utama ujian siswa; SEB PC hanya legacy opsional</p>
                         </div>
@@ -549,10 +555,10 @@
 
                 <div id="mobile-apps-status" style="display: none; margin-top: 1rem;">
                     <div
-                        style="padding: 1rem; border-left: 4px solid #10b981; background: rgba(16, 185, 129, 0.1); border-radius: 0.5rem; display: flex; align-items: center; gap: 0.75rem;">
-                        <i class="fas fa-check-circle" style="color: #10b981; flex-shrink: 0;"></i>
+                        style="padding: 1rem; border-left: 4px solid var(--status-green); background: var(--status-green-soft); border-radius: 0.5rem; display: flex; align-items: center; gap: 0.75rem;">
+                        <i class="fas fa-check-circle" style="color: var(--status-green); flex-shrink: 0;"></i>
                         <div>
-                            <strong style="color: #10b981;">APK Resmi AKTIF</strong>
+                            <strong style="color: var(--status-green-text);">APK Resmi AKTIF</strong>
                             <span style="color: var(--text-secondary);">- Siswa diarahkan menggunakan APK Android sebagai runtime utama</span>
                         </div>
                     </div>
@@ -561,19 +567,19 @@
 
             <!-- Server Maintenance Mode Section -->
             <div class="card" style="margin-bottom: 1.5rem;">
-                <h3 style="margin-bottom: 1rem; color: white;">
+                <h3 style="margin-bottom: 1rem; color: var(--text-primary);">
                     <i class="fas fa-tools" style="color: var(--danger);"></i> Mode Pemeliharaan Server
                 </h3>
 
                 <!-- Warning Alert -->
                 <div
-                    style="margin-bottom: 1.5rem; padding: 1.25rem; border-left: 4px solid #ef4444; background: rgba(239, 68, 68, 0.1); border-radius: 0.5rem; display: flex; align-items: flex-start; gap: 0.75rem;">
-                    <i class="fas fa-exclamation-circle" style="color: #ef4444; margin-top: 2px; flex-shrink: 0;"></i>
+                    style="margin-bottom: 1.5rem; padding: 1.25rem; border-left: 4px solid var(--status-red); background: var(--status-red-soft); border-radius: 0.5rem; display: flex; align-items: flex-start; gap: 0.75rem;">
+                    <i class="fas fa-exclamation-circle" style="color: var(--status-red); margin-top: 2px; flex-shrink: 0;"></i>
                     <div style="flex: 1;">
-                        <strong style="color: #ef4444; display: block; margin-bottom: 0.5rem;">Mode Pemeliharaan
+                        <strong style="color: var(--status-red-text); display: block; margin-bottom: 0.5rem;">Mode Pemeliharaan
                             Sistem</strong>
-                        <p style="margin: 0; color: #ef4444; line-height: 1.6;">
-                            Saat diaktifkan, <strong style="color: #b91c1c;">hanya admin/developer yang bisa login</strong>.
+                        <p style="margin: 0; color: var(--status-red-text); line-height: 1.6;">
+                            Saat diaktifkan, <strong style="color: var(--text-primary);">hanya admin/developer yang bisa login</strong>.
                             Guru dan siswa akan diblokir sementara.
                             Gunakan untuk backup database, update sistem, atau perbaikan keamanan data.
                         </p>
@@ -583,7 +589,7 @@
                 <!-- Toggle Switch -->
                 <div class="form-group">
                     <div
-                        style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--dark); border-radius: 0.75rem;">
+                        style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-surface-alt); border: 1px solid var(--border-subtle); border-radius: 0.75rem;">
                         <label class="toggle-switch"
                             style="display: flex; align-items: center; cursor: pointer; margin: 0;">
                             <input type="checkbox" id="maintenance-mode" onclick="handleMaintenanceModeClick(event)"
@@ -591,7 +597,7 @@
                             <span class="slider"></span>
                         </label>
                         <div style="flex: 1; margin-left: 1.5rem;">
-                            <strong style="display: block; margin-bottom: 0.25rem; color: white;">Blokir akses
+                            <strong style="display: block; margin-bottom: 0.25rem; color: var(--text-primary);">Blokir akses
                                 non-admin/developer</strong>
                             <p style="margin: 0; font-size: 0.875rem; color: var(--text-secondary);">Untuk pemeliharaan
                                 dan keamanan sistem</p>
@@ -602,10 +608,10 @@
                 <!-- Status Indicator -->
                 <div id="maintenance-mode-status" style="display: none; margin-top: 1rem;">
                     <div
-                        style="padding: 1rem; border-left: 4px solid #ef4444; background: rgba(239, 68, 68, 0.15); border-radius: 0.5rem; display: flex; align-items: center; gap: 0.75rem;">
-                        <i class="fas fa-tools" style="color: #ef4444; flex-shrink: 0;"></i>
+                        style="padding: 1rem; border-left: 4px solid var(--status-red); background: var(--status-red-soft); border-radius: 0.5rem; display: flex; align-items: center; gap: 0.75rem;">
+                        <i class="fas fa-tools" style="color: var(--status-red); flex-shrink: 0;"></i>
                         <div>
-                            <strong style="color: #ef4444;">Mode Pemeliharaan AKTIF</strong>
+                            <strong style="color: var(--status-red-text);">Mode Pemeliharaan AKTIF</strong>
                             <span style="color: var(--text-secondary);"> - Guru dan siswa tidak bisa login. Hanya admin/developer
                                 yang dapat mengakses sistem.</span>
                         </div>
@@ -615,23 +621,23 @@
 
             <!-- Hidden Freeze Mode Section -->
             <div id="freeze-mode-section" class="card"
-                style="margin-bottom: 1.5rem; display: none; border: 2px solid #f43f5e; position: relative;">
+                style="margin-bottom: 1.5rem; display: none; border: 2px solid var(--status-red); position: relative;">
                 <div
-                    style="position: absolute; top: -10px; right: 20px; background: #f43f5e; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">
+                    style="position: absolute; top: -10px; right: 20px; background: var(--status-red); color: var(--on-accent); padding: 4px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">
                     <i class="fas fa-snowflake"></i> RAHASIA
                 </div>
 
-                <h3 style="margin-bottom: 1rem; color: white;">
-                    <i class="fas fa-snowflake" style="color: #f43f5e;"></i> Emergency Freeze Mode
+                <h3 style="margin-bottom: 1rem; color: var(--text-primary);">
+                    <i class="fas fa-snowflake" style="color: var(--status-red);"></i> Emergency Freeze Mode
                 </h3>
 
                 <div
-                    style="margin-bottom: 1.25rem; padding: 1rem; border-left: 4px solid #f43f5e; background: rgba(244, 63, 94, 0.12); border-radius: 0.5rem; display: flex; align-items: flex-start; gap: 0.75rem;">
-                    <i class="fas fa-ban" style="color: #f43f5e; margin-top: 2px; flex-shrink: 0;"></i>
+                    style="margin-bottom: 1.25rem; padding: 1rem; border-left: 4px solid var(--status-red); background: var(--status-red-soft); border-radius: 0.5rem; display: flex; align-items: flex-start; gap: 0.75rem;">
+                    <i class="fas fa-ban" style="color: var(--status-red); margin-top: 2px; flex-shrink: 0;"></i>
                     <div style="flex: 1;">
-                        <strong style="color: #fda4af; display: block; margin-bottom: 0.5rem;">Mode Darurat Tingkat
+                        <strong style="color: var(--status-red-text); display: block; margin-bottom: 0.5rem;">Mode Darurat Tingkat
                             Tinggi</strong>
-                        <p style="margin: 0; color: #fecdd3; line-height: 1.6;">
+                        <p style="margin: 0; color: var(--status-red-text); line-height: 1.6;">
                             Saat aktif, seluruh aktivitas non-developer akan dikunci (API/aksi realtime).
                             Gunakan hanya saat insiden kritis.
                         </p>
@@ -640,7 +646,7 @@
 
                 <div class="form-group">
                     <div
-                        style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--dark); border-radius: 0.75rem;">
+                        style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-surface-alt); border: 1px solid var(--border-subtle); border-radius: 0.75rem;">
                         <label class="toggle-switch"
                             style="display: flex; align-items: center; cursor: pointer; margin: 0;">
                             <input type="checkbox" id="freeze-mode" onclick="handleFreezeModeClick(event)"
@@ -648,7 +654,7 @@
                             <span class="slider"></span>
                         </label>
                         <div style="flex: 1; margin-left: 1.5rem;">
-                            <strong style="display: block; margin-bottom: 0.25rem; color: white;">Kunci semua aktivitas
+                            <strong style="display: block; margin-bottom: 0.25rem; color: var(--text-primary);">Kunci semua aktivitas
                                 non-developer</strong>
                             <p style="margin: 0; font-size: 0.875rem; color: var(--text-secondary);">
                                 Hanya akun developer-exempt yang tetap bisa bertindak.
@@ -659,10 +665,10 @@
 
                 <div id="freeze-mode-status" style="display: none; margin-top: 1rem;">
                     <div
-                        style="padding: 1rem; border-left: 4px solid #f43f5e; background: rgba(244, 63, 94, 0.2); border-radius: 0.5rem; display: flex; align-items: center; gap: 0.75rem;">
-                        <i class="fas fa-lock" style="color: #f43f5e; flex-shrink: 0;"></i>
+                        style="padding: 1rem; border-left: 4px solid var(--status-red); background: var(--status-red-soft); border-radius: 0.5rem; display: flex; align-items: center; gap: 0.75rem;">
+                        <i class="fas fa-lock" style="color: var(--status-red); flex-shrink: 0;"></i>
                         <div>
-                            <strong style="color: #fda4af;">FREEZE MODE AKTIF</strong>
+                            <strong style="color: var(--status-red-text);">FREEZE MODE AKTIF</strong>
                             <span style="color: var(--text-secondary);"> - Aktivitas non-developer dikunci sementara.</span>
                         </div>
                     </div>
@@ -680,7 +686,7 @@
 
             <!-- Backup Section -->
             <div class="card" style="margin-bottom: 1.5rem;">
-                <h3 style="margin-bottom: 1.5rem; color: white;">
+                <h3 style="margin-bottom: 1.5rem; color: var(--text-primary);">
                     <i class="fas fa-database" style="color: var(--success);"></i> Backup Data
                 </h3>
 
@@ -694,7 +700,7 @@
                         <input type="radio" name="backup-type" value="all" checked>
                         <div class="icon all"><i class="fas fa-globe"></i></div>
                         <div>
-                            <strong style="color: white;">Semua Data</strong>
+                            <strong style="color: var(--text-primary);">Semua Data</strong>
                             <div style="font-size: 0.8rem; color: var(--text-secondary);">User, Ujian, Soal</div>
                         </div>
                     </label>
@@ -702,7 +708,7 @@
                         <input type="radio" name="backup-type" value="teachers">
                         <div class="icon teachers"><i class="fas fa-chalkboard-user"></i></div>
                         <div>
-                            <strong style="color: white;">Guru Saja</strong>
+                            <strong style="color: var(--text-primary);">Guru Saja</strong>
                             <div style="font-size: 0.8rem; color: var(--text-secondary);">Akun guru/teacher</div>
                         </div>
                     </label>
@@ -710,7 +716,7 @@
                         <input type="radio" name="backup-type" value="students">
                         <div class="icon students"><i class="fas fa-user-graduate"></i></div>
                         <div>
-                            <strong style="color: white;">Siswa Saja</strong>
+                            <strong style="color: var(--text-primary);">Siswa Saja</strong>
                             <div style="font-size: 0.8rem; color: var(--text-secondary);">Akun siswa/student</div>
                         </div>
                     </label>
@@ -718,7 +724,7 @@
                         <input type="radio" name="backup-type" value="exams">
                         <div class="icon exams"><i class="fas fa-file-lines"></i></div>
                         <div>
-                            <strong style="color: white;">Ujian Saja</strong>
+                            <strong style="color: var(--text-primary);">Ujian Saja</strong>
                             <div style="font-size: 0.8rem; color: var(--text-secondary);">Ujian tanpa user</div>
                         </div>
                     </label>
@@ -743,7 +749,7 @@
 
             <!-- Restore Section -->
             <div class="card" style="margin-bottom: 1.5rem;">
-                <h3 style="margin-bottom: 1.5rem; color: white;">
+                <h3 style="margin-bottom: 1.5rem; color: var(--text-primary);">
                     <i class="fas fa-upload" style="color: var(--info);"></i> Restore Backup
                 </h3>
 
@@ -751,12 +757,12 @@
                     <input type="file" id="backup-file" accept=".json" style="display: none;"
                         onchange="handleFileSelect(event)">
                     <i class="fas fa-cloud-upload-alt"></i>
-                    <h4 style="margin-bottom: 0.5rem; color: white;">Drop file backup disini</h4>
+                    <h4 style="margin-bottom: 0.5rem; color: var(--text-primary);">Drop file backup disini</h4>
                     <p style="color: var(--text-secondary);">atau klik untuk memilih file (.json)</p>
                 </div>
 
                 <div id="import-preview" style="display: none; margin-top: 1.5rem;">
-                    <div class="card" style="background: var(--dark); padding: 1rem;">
+                    <div class="card" style="background: var(--bg-surface-alt); padding: 1rem;">
                         <h4 style="margin-bottom: 1rem;"><i class="fas fa-eye"></i> Preview Data</h4>
                         <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
                             <div><span style="color: var(--text-secondary);">Users:</span> <strong
@@ -789,8 +795,8 @@
 
             <!-- Telegram Broadcast Section -->
             <div class="card" style="margin-bottom: 1.5rem;">
-                <h3 style="margin-bottom: 1rem; color: white;">
-                    <i class="fas fa-paper-plane" style="color: #17a2b8;"></i> Telegram Broadcast
+                <h3 style="margin-bottom: 1rem; color: var(--text-primary);">
+                    <i class="fas fa-paper-plane" style="color: var(--status-teal);"></i> Telegram Broadcast
                 </h3>
 
                 <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
@@ -812,23 +818,20 @@
                         <label class="form-label">Preview</label>
                         <div id="broadcast-preview" style="
                             padding: 1.25rem;
-                            background: var(--dark);
-                            border: 1px solid rgba(99, 102, 241, 0.2);
+                            background: var(--bg-surface-alt);
+                            border: 1px solid var(--border-subtle);
                             border-radius: 0.75rem;
                             min-height: 100px;
                             white-space: pre-wrap;
-                            font-family: 'Inter', sans-serif;
-                            color: white;
+                            font-family: var(--font-sans);
+                            color: var(--text-primary);
                         ">
                             <em style="color: var(--text-secondary);">Preview pesan akan muncul di sini...</em>
                         </div>
                     </div>
 
                     <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
-                        <button type="submit" class="btn btn-primary" id="send-broadcast-btn" style="
-                            background: linear-gradient(135deg, #17a2b8, #138496);
-                            border: none;
-                        ">
+                        <button type="submit" class="btn btn-primary" id="send-broadcast-btn">
                             <i class="fas fa-paper-plane"></i> Kirim Broadcast
                         </button>
 
@@ -845,7 +848,7 @@
 
             <!-- Cache Section -->
             <div class="card">
-                <h3 style="margin-bottom: 1rem; color: white;"><i class="fas fa-broom"
+                <h3 style="margin-bottom: 1rem; color: var(--text-primary);"><i class="fas fa-broom"
                         style="color: var(--warning);"></i> Pembersihan
                 </h3>
 
@@ -858,10 +861,10 @@
         </main>
     </div>
 
-    <script src="/static/js/api.js?v=20260423-devmenu1"></script>
+    <script src="/static/js/api.js?v=20261126-ui4"></script>
     <script src="/static/js/auth.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-    <script src="/static/js/sidebar-loader.js?v=20260423-devmenu1"></script>
+    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
     <script>
         auth.requireAuth(['admin', 'developer']);
 
@@ -884,7 +887,7 @@
             result.style.display = 'none';
             fill.style.width = '0%';
             percent.textContent = '0%';
-            log.innerHTML = '<div style="color: var(--text-secondary);"><i class="fas fa-circle-notch fa-spin" style="color: #f97316;"></i> Menghubungi server...</div>';
+            log.innerHTML = '<div style="color: var(--text-secondary);"><i class="fas fa-circle-notch fa-spin" style="color: var(--cta-primary);"></i> Menghubungi server...</div>';
             glow.style.opacity = '1';
 
             try {
@@ -906,12 +909,12 @@
 
                     // Icon based on status
                     const icons = {
-                        ok: '<i class="fas fa-check-circle" style="color: #22c55e;"></i>',
-                        warning: '<i class="fas fa-exclamation-triangle" style="color: #f59e0b;"></i>',
-                        error: '<i class="fas fa-times-circle" style="color: #ef4444;"></i>'
+                        ok: '<i class="fas fa-check-circle" style="color: var(--status-green);"></i>',
+                        warning: '<i class="fas fa-exclamation-triangle" style="color: var(--status-amber);"></i>',
+                        error: '<i class="fas fa-times-circle" style="color: var(--status-red);"></i>'
                     };
                     const icon = icons[step.status] || icons.error;
-                    const color = step.status === 'ok' ? '#22c55e' : (step.status === 'warning' ? '#f59e0b' : '#ef4444');
+                    const color = step.status === 'ok' ? 'var(--status-green-text)' : (step.status === 'warning' ? 'var(--status-amber-text)' : 'var(--status-red-text)');
 
                     const entry = document.createElement('div');
                     entry.style.cssText = 'opacity: 0; transform: translateY(8px); transition: all 0.3s ease;';
@@ -932,41 +935,41 @@
                 result.style.display = 'block';
 
                 if (response.overall === 'ok') {
-                    resultInner.style.background = 'rgba(34, 197, 94, 0.1)';
-                    resultInner.style.border = '1px solid rgba(34, 197, 94, 0.3)';
+                    resultInner.style.background = 'var(--status-green-soft)';
+                    resultInner.style.border = '1px solid var(--status-green)';
                     resultInner.innerHTML = `
-                        <i class="fas fa-rocket" style="font-size: 1.5rem; color: #22c55e;"></i>
+                        <i class="fas fa-rocket" style="font-size: 1.5rem; color: var(--status-green);"></i>
                         <div>
-                            <strong style="color: #22c55e; display: block;">✅ Sistem Siap! Semua layanan aktif.</strong>
+                            <strong style="color: var(--status-green-text); display: block;">Sistem Siap! Semua layanan aktif.</strong>
                             <span style="color: var(--text-secondary); font-size: 0.875rem;">Total waktu: ${response.total_time_ms}ms — Ujian aman dilaksanakan.</span>
                         </div>`;
-                    fill.style.background = 'linear-gradient(90deg, #22c55e, #16a34a)';
+                    fill.style.background = 'var(--status-green)';
                 } else if (response.overall === 'warning') {
-                    resultInner.style.background = 'rgba(245, 158, 11, 0.1)';
-                    resultInner.style.border = '1px solid rgba(245, 158, 11, 0.3)';
+                    resultInner.style.background = 'var(--status-amber-soft)';
+                    resultInner.style.border = '1px solid var(--status-amber)';
                     resultInner.innerHTML = `
-                        <i class="fas fa-exclamation-triangle" style="font-size: 1.5rem; color: #f59e0b;"></i>
+                        <i class="fas fa-exclamation-triangle" style="font-size: 1.5rem; color: var(--status-amber);"></i>
                         <div>
-                            <strong style="color: #f59e0b; display: block;">⚠️ Sistem Siap dengan Peringatan</strong>
+                            <strong style="color: var(--status-amber-text); display: block;">Sistem Siap dengan Peringatan</strong>
                             <span style="color: var(--text-secondary); font-size: 0.875rem;">${response.warnings} peringatan — ${response.total_time_ms}ms. Periksa log di atas.</span>
                         </div>`;
-                    fill.style.background = 'linear-gradient(90deg, #f59e0b, #d97706)';
+                    fill.style.background = 'var(--status-amber)';
                 } else {
-                    resultInner.style.background = 'rgba(239, 68, 68, 0.1)';
-                    resultInner.style.border = '1px solid rgba(239, 68, 68, 0.3)';
+                    resultInner.style.background = 'var(--status-red-soft)';
+                    resultInner.style.border = '1px solid var(--status-red)';
                     resultInner.innerHTML = `
-                        <i class="fas fa-times-circle" style="font-size: 1.5rem; color: #ef4444;"></i>
+                        <i class="fas fa-times-circle" style="font-size: 1.5rem; color: var(--status-red);"></i>
                         <div>
-                            <strong style="color: #ef4444; display: block;">❌ Ada Masalah pada ${response.errors} Layanan</strong>
+                            <strong style="color: var(--status-red-text); display: block;">Ada Masalah pada ${response.errors} Layanan</strong>
                             <span style="color: var(--text-secondary); font-size: 0.875rem;">Perbaiki error sebelum memulai ujian. Lihat detail di atas.</span>
                         </div>`;
-                    fill.style.background = 'linear-gradient(90deg, #ef4444, #b91c1c)';
+                    fill.style.background = 'var(--status-red)';
                 }
 
             } catch (error) {
-                log.innerHTML += `<div><i class="fas fa-times-circle" style="color: #ef4444;"></i> <strong style="color: #ef4444;">Gagal:</strong> <span style="color: var(--text-secondary);">${error.message || 'Koneksi ke server gagal'}</span></div>`;
+                log.innerHTML += `<div><i class="fas fa-times-circle" style="color: var(--status-red);"></i> <strong style="color: var(--status-red-text);">Gagal:</strong> <span style="color: var(--text-secondary);">${error.message || 'Koneksi ke server gagal'}</span></div>`;
                 fill.style.width = '100%';
-                fill.style.background = '#ef4444';
+                fill.style.background = 'var(--status-red)';
                 percent.textContent = 'ERROR';
             } finally {
                 btn.disabled = false;
@@ -1296,13 +1299,13 @@
                 // Note: preventDefault on click reverts the checked state visually and internally
 
                 const confirmed = await showConfirm(
-                    '⚠️ PERINGATAN SECURITY!\n\n' +
+                    'PERINGATAN SECURITY!\n\n' +
                     'Mode ini akan menonaktifkan semua proteksi keamanan:\n\n' +
-                    '✗ SEB/SXB security tidak aktif\n' +
-                    '✗ Screenshot prevention dinonaktifkan\n' +
-                    '✗ Copy-paste blocking dinonaktifkan\n' +
-                    '✓ Siswa bisa akses dari browser biasa\n\n' +
-                    '📝 Catatan: Hanya untuk testing/development. Jangan aktifkan saat ujian!',
+                    'SEB/SXB security tidak aktif\n' +
+                    'Screenshot prevention dinonaktifkan\n' +
+                    'Copy-paste blocking dinonaktifkan\n' +
+                    'Siswa bisa akses dari browser biasa\n\n' +
+                    'Catatan: Hanya untuk testing/development. Jangan aktifkan saat ujian!',
                     'Mode Developer',
                     {
                         type: 'warning',
@@ -1343,7 +1346,7 @@
                     );
                 } else {
                     showAlert(
-                        '✓ Mode Developer DINONAKTIFKAN. SEB security aktif kembali.',
+                        'Mode Developer DINONAKTIFKAN. SEB security aktif kembali.',
                         'success'
                     );
                 }
@@ -1372,12 +1375,12 @@
 
                 if (enabled) {
                     showAlert(
-                        '✓ Akses APK Android DIAKTIFKAN! Siswa bisa ujian dari aplikasi mobile.',
+                        'Akses APK Android DIAKTIFKAN! Siswa bisa ujian dari aplikasi mobile.',
                         'success'
                     );
                 } else {
                     showAlert(
-                        '⚠️ Akses APK Android DINONAKTIFKAN. Hanya SEB PC/Laptop yang diizinkan.',
+                        'Akses APK Android DINONAKTIFKAN. Hanya SEB PC/Laptop yang diizinkan.',
                         'warning'
                     );
                 }
@@ -1430,9 +1433,9 @@
                 await requestJson('PUT', '/api/v1/settings/system', { stable_apk_enabled: enabled });
                 updateStableProfileStatus(enabled);
                 if (enabled) {
-                    showAlert('✓ Profil stable AKTIF. Token/hash stable kembali diterima.', 'success');
+                    showAlert('Profil stable AKTIF. Token/hash stable kembali diterima.', 'success');
                 } else {
-                    showAlert('⚠️ Profil stable OFF. Token/hash stable tetap tersimpan tapi tidak dipakai.', 'warning');
+                    showAlert('Profil stable OFF. Token/hash stable tetap tersimpan tapi tidak dipakai.', 'warning');
                 }
             } catch (error) {
                 showAlert('Gagal update profil stable: ' + error.message, 'danger');
@@ -1447,16 +1450,16 @@
 
             if (title) {
                 title.textContent = enabled ? 'Profil Stable: AKTIF' : 'Profil Stable: OFF';
-                title.style.color = enabled ? '#22c55e' : '#f59e0b';
+                title.style.color = enabled ? 'var(--status-green-text)' : 'var(--status-amber-text)';
             }
             if (description) {
                 description.textContent = enabled
                     ? 'Token/hash stable diterima saat validasi APK.'
                     : 'Token/hash stable tetap tersimpan, tapi versi stable tidak diterima.';
-                description.style.color = enabled ? '#86efac' : '#fde68a';
+                description.style.color = enabled ? 'var(--status-green-text)' : 'var(--status-amber-text)';
             }
             if (slider) {
-                slider.style.backgroundColor = enabled ? '#22c55e' : '#f59e0b';
+                slider.style.backgroundColor = enabled ? 'var(--status-green)' : 'var(--status-amber)';
             }
         }
 
@@ -1471,10 +1474,10 @@
             if (isChecking) {
                 event.preventDefault(); // Prevent visual change
                 const confirmed = await showConfirm(
-                    '🚑 AKTIFKAN EMERGENCY BYPASS?\n\n' +
+                    'AKTIFKAN EMERGENCY BYPASS?\n\n' +
                     'Tindakan ini akan:\n' +
-                    '✓ Mengizinkan login SEMUA versi APK (termasuk versi lama/bermasalah)\n' +
-                    '✓ Menonaktifkan validasi token\n\n' +
+                    'Mengizinkan login SEMUA versi APK (termasuk versi lama/bermasalah)\n' +
+                    'Menonaktifkan validasi token\n\n' +
                     'Gunakan HANYA JIKA:\n' +
                     '• Terjadi error massal saat update\n' +
                     '• Siswa tidak bisa login karena token salah',
@@ -1502,9 +1505,9 @@
                 await requestJson('PUT', '/api/v1/settings/system', { token_validation_bypass: enabled });
                 updateTokenBypassStatus(enabled);
                 if (enabled) {
-                    showAlert('🚑 Emergency Bypass AKTIF! Semua versi APK diizinkan login.', 'warning');
+                    showAlert('Emergency Bypass AKTIF! Semua versi APK diizinkan login.', 'warning');
                 } else {
-                    showAlert('✓ Bypass dinonaktifkan. Validasi token kembali normal.', 'success');
+                    showAlert('Bypass dinonaktifkan. Validasi token kembali normal.', 'success');
                 }
             } catch (error) {
                 showAlert('Gagal update settings: ' + error.message, 'danger');
@@ -1518,13 +1521,13 @@
 
             const slider = document.querySelector('#token-bypass + .slider');
             if (slider) {
-                slider.style.backgroundColor = enabled ? 'var(--danger)' : 'var(--dark)';
+                slider.style.backgroundColor = enabled ? 'var(--danger)' : 'var(--border-strong)';
             }
 
             const title = document.getElementById('token-bypass-title');
             if (title) {
-                title.textContent = '🚑 EMERGENCY BYPASS';
-                title.style.color = enabled ? 'var(--danger)' : '#fca5a5';
+                title.textContent = 'EMERGENCY BYPASS';
+                title.style.color = enabled ? 'var(--danger)' : 'var(--status-red-text)';
             }
 
             const description = document.getElementById('token-bypass-description');
@@ -1532,7 +1535,7 @@
                 description.textContent = enabled
                     ? 'Bypass aktif. Semua versi APK diizinkan login sementara.'
                     : 'Aktifkan jika terjadi masalah massal. Siswa bisa login TANPA pengecekan versi APK.';
-                description.style.color = enabled ? '#fca5a5' : '#fda4af';
+                description.style.color = 'var(--status-red-text)';
             }
         }
 
@@ -1551,9 +1554,9 @@
                 const confirmed = await showConfirm(
                     'AKTIFKAN MODE PEMELIHARAAN?\n\n' +
                     'Tindakan ini akan:\n\n' +
-                    '✗ MEMBLOKIR semua guru dari login\n' +
-                    '✗ MEMBLOKIR semua siswa dari login\n' +
-                    '✓ Hanya admin/developer yang dapat mengakses\n\n' +
+                    'MEMBLOKIR semua guru dari login\n' +
+                    'MEMBLOKIR semua siswa dari login\n' +
+                    'Hanya admin/developer yang dapat mengakses\n\n' +
                     'Gunakan untuk:\n' +
                     '• Backup database\n' +
                     '• Update sistem\n' +
@@ -1585,7 +1588,7 @@
                 if (enabled) {
                     showAlert('Mode Pemeliharaan DIAKTIFKAN! Guru dan siswa tidak bisa login.', 'warning');
                 } else {
-                    showAlert('✓ Mode Pemeliharaan DINONAKTIFKAN. Sistem kembali normal.', 'success');
+                    showAlert('Mode Pemeliharaan DINONAKTIFKAN. Sistem kembali normal.', 'success');
                 }
             } catch (error) {
                 showAlert('Gagal update settings: ' + error.message, 'danger');
@@ -1616,9 +1619,9 @@
                 const confirmed = await showConfirm(
                     'AKTIFKAN FREEZE MODE?\n\n' +
                     'Efek saat aktif:\n' +
-                    '✗ Aktivitas non-developer dikunci (API & realtime)\n' +
-                    '✗ Pengguna non-developer tidak bisa bertindak\n' +
-                    '✓ Hanya developer-exempt yang tetap bisa mengelola sistem\n\n' +
+                    'Aktivitas non-developer dikunci (API & realtime)\n' +
+                    'Pengguna non-developer tidak bisa bertindak\n' +
+                    'Hanya developer-exempt yang tetap bisa mengelola sistem\n\n' +
                     'Gunakan hanya saat insiden kritis.',
                     'Konfirmasi Freeze Mode',
                     {
@@ -1644,9 +1647,9 @@
                 await requestJson('PUT', '/api/v1/settings/system', { freeze_mode: enabled });
                 updateFreezeStatus(enabled);
                 if (enabled) {
-                    showAlert('🧊 Freeze Mode DIAKTIFKAN. Aktivitas non-developer dikunci.', 'warning');
+                    showAlert('Freeze Mode DIAKTIFKAN. Aktivitas non-developer dikunci.', 'warning');
                 } else {
-                    showAlert('✓ Freeze Mode DINONAKTIFKAN. Aktivitas kembali normal.', 'success');
+                    showAlert('Freeze Mode DINONAKTIFKAN. Aktivitas kembali normal.', 'success');
                 }
             } catch (error) {
                 showAlert('Gagal update freeze mode: ' + error.message, 'danger');
@@ -1708,7 +1711,7 @@
                 const now = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
                 const adminName = localStorage.getItem('username') || 'Admin';
 
-                broadcastPreview.innerHTML = `<strong style="color: var(--primary);">📢 ADMIN BROADCAST</strong><br><br><span style="color: white;">${escapeHtml(message)}</span><br><br><span style="color: var(--text-secondary); font-size: 0.875rem;">─────────────────────<br>📤 Sent by: ${adminName}<br>⏰ Time: ${now} WIB</span>`;
+                broadcastPreview.innerHTML = `<strong style="color: var(--primary);"><i class="fas fa-bell" aria-hidden="true"></i> ADMIN BROADCAST</strong><br><br><span style="color: var(--text-primary);">${escapeHtml(message)}</span><br><br><span style="color: var(--text-secondary); font-size: 0.875rem;">─────────────────────<br><i class="fas fa-paper-plane" aria-hidden="true"></i> Dikirim oleh: ${adminName}<br><i class="fas fa-clock" aria-hidden="true"></i> Waktu: ${now} WIB</span>`;
             } else {
                 broadcastPreview.innerHTML = '<em style="color: var(--text-secondary);">Preview pesan akan muncul di sini...</em>';
             }
@@ -1728,7 +1731,7 @@
 
                 const message = broadcastMessage.value.trim();
                 if (!message) {
-                    showBroadcastResult('danger', '⚠️ Pesan tidak boleh kosong');
+                    showBroadcastResult('danger', 'Pesan tidak boleh kosong');
                     return;
                 }
 
@@ -1753,7 +1756,7 @@
 
                     if (data && data.success) {
                         showBroadcastResult('success',
-                            `✅ Broadcast berhasil dikirim ke ${data.recipients} penerima!`
+                            `Broadcast berhasil dikirim ke ${data.recipients} penerima!`
                         );
                         // Clear form
                         broadcastMessage.value = '';
@@ -1862,7 +1865,7 @@
     </script>
 
     <!-- Modern Modals Library (Standalone) -->
-    <script src="/static/js/modern-modals.js?v=20260306-phase10"></script>
+    <script src="/static/js/modern-modals.js?v=20261126-ui4"></script>
     <script src="/static/js/universal-modal-fix.js"></script>
 </body>
 

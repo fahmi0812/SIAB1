@@ -26,10 +26,10 @@ function showNotification(message, type = 'info') {
     };
 
     const colors = {
-        success: 'linear-gradient(135deg, #10b981, #059669)',
-        warning: 'linear-gradient(135deg, #f59e0b, #d97706)',
-        error: 'linear-gradient(135deg, #ef4444, #dc2626)',
-        info: 'linear-gradient(135deg, #6366f1, #4f46e5)'
+        success: 'var(--status-green, #16A34A)',
+        warning: 'var(--status-amber, #D97706)',
+        error: 'var(--status-red, #DC2626)',
+        info: 'var(--status-teal, #0D9488)'
     };
 
     const notif = document.createElement('div');
@@ -38,12 +38,12 @@ function showNotification(message, type = 'info') {
         <div style="display: flex; align-items: center; gap: 0.75rem;">
             <i class="fas ${icons[type] || icons.info}" style="font-size: 1.25rem;"></i>
             <span style="flex: 1;">${escapeHtml(message)}</span>
-            <button onclick="this.closest('.exam-notification').remove()" style="background: none; border: none; color: white; cursor: pointer; padding: 0.25rem; opacity: 0.8;">
+            <button onclick="this.closest('.exam-notification').remove()" style="background: none; border: none; color: var(--on-accent, #FFFFFF); cursor: pointer; padding: 0.25rem; opacity: 0.8;">
                 <i class="fas fa-times"></i>
             </button>
         </div>
         <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: rgba(255,255,255,0.3); border-radius: 0 0 0.75rem 0.75rem;">
-            <div style="height: 100%; background: white; animation: notifProgress 5s linear forwards;"></div>
+            <div style="height: 100%; background: var(--on-accent, #FFFFFF); animation: notifProgress 5s linear forwards;"></div>
         </div>
     `;
     notif.style.cssText = `
@@ -55,11 +55,10 @@ function showNotification(message, type = 'info') {
         padding: 1rem 1rem 1.25rem 1rem;
         border-radius: 0.75rem;
         background: ${colors[type] || colors.info};
-        color: white;
-        z-index: 10000;
+        color: var(--on-accent, #FFFFFF);
+        z-index: 950;
         box-shadow: 0 10px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.1);
         animation: slideIn 0.4s ease;
-        backdrop-filter: blur(10px);
         font-weight: 500;
     `;
 

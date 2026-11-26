@@ -39,7 +39,7 @@ async function buildAPK() {
     stepsContainer.querySelectorAll('.build-step').forEach(step => {
         step.style.opacity = '0.5';
         step.querySelector('i').className = 'fas fa-circle';
-        step.querySelector('i').style.color = '#64748b';
+        step.querySelector('i').style.color = 'var(--text-muted)';
     });
 
     // Start elapsed timer
@@ -59,15 +59,15 @@ async function buildAPK() {
             if (status === 'active') {
                 stepEl.style.opacity = '1';
                 icon.className = 'fas fa-spinner fa-spin';
-                icon.style.color = '#3b82f6';
+                icon.style.color = 'var(--status-teal)';
             } else if (status === 'done') {
                 stepEl.style.opacity = '1';
                 icon.className = 'fas fa-check-circle';
-                icon.style.color = '#10b981';
+                icon.style.color = 'var(--status-green)';
             } else if (status === 'error') {
                 stepEl.style.opacity = '1';
                 icon.className = 'fas fa-times-circle';
-                icon.style.color = '#ef4444';
+                icon.style.color = 'var(--status-red)';
             }
         }
     }
@@ -215,7 +215,7 @@ async function buildAPK() {
 
                     progressBar.style.width = '100%';
                     percentageEl.textContent = '100%';
-                    statusText.innerHTML = '<i class="fas fa-check-circle" style="margin-right: 0.5rem; color: #10b981;"></i> Build completed successfully!';
+                    statusText.innerHTML = '<i class="fas fa-check-circle" style="margin-right: 0.5rem; color: var(--status-green);"></i> Build APK berhasil diselesaikan.';
                     estimateEl.textContent = '✅ Complete!';
 
                     showNotification('APK built successfully!', 'success');
@@ -246,10 +246,10 @@ async function buildAPK() {
                         updateStep(currentStep, 'error');
                     }
 
-                    statusText.innerHTML = `<i class="fas fa-times-circle" style="margin-right: 0.5rem; color: #ef4444;"></i> Build failed: ${statusData.error_message || 'Unknown error'}`;
+                    statusText.innerHTML = `<i class="fas fa-times-circle" style="margin-right: 0.5rem; color: var(--status-red);"></i> Build gagal: ${statusData.error_message || 'Kesalahan tidak diketahui'}`;
                     estimateEl.textContent = '❌ Failed';
 
-                    showNotification('Build failed: ' + (statusData.error_message || 'Unknown error'), 'error');
+                    showNotification('Build gagal: ' + (statusData.error_message || 'Kesalahan tidak diketahui'), 'error');
                 }
             } catch (pollError) {
                 console.error('Polling error:', pollError);
@@ -259,7 +259,7 @@ async function buildAPK() {
     } catch (error) {
         clearInterval(timerInterval);
         console.error('Error building APK:', error);
-        statusText.innerHTML = `<i class="fas fa-times-circle" style="margin-right: 0.5rem; color: #ef4444;"></i> ${error.message}`;
+        statusText.innerHTML = `<i class="fas fa-times-circle" style="margin-right: 0.5rem; color: var(--status-red);"></i> ${error.message}`;
         showNotification('Failed to build APK: ' + error.message, 'error');
     }
 }
@@ -325,8 +325,8 @@ async function loadAPKBuilds() {
 async function deleteAPKBuild(buildId) {
     // Use showConfirm if available, otherwise fallback to native confirm
     const confirmed = typeof showConfirm === 'function'
-        ? await showConfirm('Build akan dihapus permanent.', '⚠️ Delete Build', { type: 'danger', confirmText: 'Delete', cancelText: 'Cancel' })
-        : confirm('⚠️ Build akan dihapus permanent. Lanjutkan?');
+        ? await showConfirm('Build akan dihapus permanen.', 'Hapus Build', { type: 'danger', confirmText: 'Hapus', cancelText: 'Batal' })
+        : confirm('Build akan dihapus permanen. Lanjutkan?');
 
     if (!confirmed) {
         return;
@@ -344,10 +344,10 @@ async function deleteAPKBuild(buildId) {
             throw new Error('Failed to delete build');
         }
 
-        showNotification('Build deleted successfully', 'success');
+        showNotification('Build berhasil dihapus.', 'success');
         loadAPKBuilds();
     } catch (error) {
         console.error('Error deleting build:', error);
-        showNotification('Failed to delete build', 'error');
+        showNotification('Gagal menghapus build.', 'error');
     }
 }

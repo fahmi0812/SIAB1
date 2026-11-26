@@ -39,7 +39,7 @@ android {
         minSdk = 26
         targetSdk = 34
         versionCode = 5
-        versionName = "2.0.3"
+        versionName = "2.0.4"
         buildConfigField("String", "SIAB1_SERVER_URL", "\"$escapedServerUrl\"")
     }
 

@@ -185,7 +185,7 @@
                         data-option-id="${escapeAttribute(optionId)}"
                         data-label="${escapeAttribute(displayLabel)}"
                         onclick="event.stopPropagation(); ${clickHandler}"
-                        style="position:absolute; left:${slot.x}%; top:${slot.y}%; transform:translate(-50%, -50%); width:44px; height:44px; border-radius:999px; border:2px solid ${isSelected ? '#22c55e' : 'rgba(148,163,184,0.75)'}; background:${isSelected ? 'linear-gradient(135deg,#22c55e,#16a34a)' : 'rgba(15,23,42,0.8)'}; color:white; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,0.35); z-index:3;">
+                        style="position:absolute; left:${slot.x}%; top:${slot.y}%; transform:translate(-50%, -50%); width:44px; height:44px; border-radius:999px; border:2px solid ${isSelected ? 'var(--status-green, #16A34A)' : 'var(--border-strong, #D5CCC0)'}; background:${isSelected ? 'var(--status-green, #16A34A)' : 'var(--bg-surface, #FFFFFF)'}; color:${isSelected ? 'var(--on-accent, #FFFFFF)' : 'var(--text-primary, #1E201E)'}; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:var(--shadow-sm, 0 2px 6px rgba(30, 32, 30, 0.06)); z-index:3;">
                     <span class="model2-hotspot-badge">${isSelected ? '✓' : safeLabel}</span>
                 </button>
             `;
@@ -195,11 +195,11 @@
             const rawLabel = (opt.option_text || '').trim();
             const fallbackLabel = letters[idx] || `${idx + 1}`;
             const displayLabel = rawLabel ? rawLabel : fallbackLabel;
-            return `<span style="padding:0.2rem 0.45rem; border:1px solid rgba(148,163,184,0.35); border-radius:0.35rem; background:rgba(15,23,42,0.45); color:#cbd5e1; font-size:0.74rem;">${escapeHtml(displayLabel)}</span>`;
+            return `<span style="padding:0.2rem 0.45rem; border:1px solid var(--border-subtle, #E8E3DA); border-radius:var(--radius-sm, 8px); background:var(--bg-surface-alt, #F3EFE8); color:var(--text-secondary, #57534E); font-size:0.74rem;">${escapeHtml(displayLabel)}</span>`;
         }).join('');
 
         return `
-            <div style="margin-bottom:0.65rem; padding:0.5rem 0.6rem; border:1px solid rgba(59,130,246,0.3); border-radius:0.45rem; background:rgba(59,130,246,0.1); color:#bfdbfe; font-size:0.8rem;">
+            <div style="margin-bottom:0.65rem; padding:0.5rem 0.6rem; border:1px solid var(--status-teal, #0D9488); border-radius:var(--radius-sm, 8px); background:var(--status-teal-soft, #CCFBF1); color:var(--status-teal-text, #115E59); font-size:0.8rem;">
                 <i class="fas fa-image"></i> Soal bergambar ditampilkan dalam mode normal.
             </div>
             <div style="position:relative; display:inline-block; max-width:100%;">
@@ -245,14 +245,16 @@
         // Determine Badge Label and Color based on type
         const isTrueFalse = question.question_type === 'true_false';
         const typeLabel = isTrueFalse ? 'Benar / Salah' : 'Pilihan Ganda';
-        // Blue (#3b82f6) for Multiple Choice, Orange (#f59e0b) for True/False to distinguish
-        const badgeColor = isTrueFalse ? '#f59e0b' : '#3b82f6';
+        // Neutral surface for Multiple Choice, Amber (--status-amber-soft) for True/False
+        const badgeStyle = isTrueFalse
+            ? 'background: var(--status-amber-soft, #FEF3C7); color: var(--status-amber-text, #92400E); border: 1px solid var(--status-amber, #D97706);'
+            : 'background: var(--bg-surface-alt, #F3EFE8); color: var(--text-secondary, #57534E); border: 1px solid var(--border-subtle, #E8E3DA);';
 
         return `
             <div class="question-card fade-in">
                 <div class="question-header">
                     <span class="question-number">Soal ${index + 1} dari ${this.questions.length}</span>
-                    <span class="question-badge" style="background: ${badgeColor}; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; color: white;">${typeLabel}</span>
+                    <span class="question-badge" style="${badgeStyle} padding: 0.25rem 0.625rem; border-radius: var(--radius-sm, 8px); font-size: 0.75rem;">${typeLabel}</span>
                 </div>
                 <div class="question-text">${renderExamRichText(question.question_text)}</div>
                 ${this.renderQuestionBehaviorHint(question)}
@@ -426,14 +428,14 @@
         const audioHtml = renderQuestionAudio(
             question.audio_url,
             'margin: 1.5rem 0;',
-            'width: 100%; max-width: 600px; border-radius: 0.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3);'
+            'width: 100%; max-width: 600px; border-radius: var(--radius-sm, 8px); box-shadow: var(--shadow-sm, 0 2px 6px rgba(30, 32, 30, 0.06));'
         );
 
         return `
             <div class="question-card fade-in essay">
                 <div class="question-header">
                     <span class="question-number">Soal ${index + 1} dari ${this.questions.length}</span>
-                    <span class="question-badge" style="background: #6366f1; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; color: white;">Essay</span>
+                    <span class="question-badge" style="background: var(--status-teal-soft, #CCFBF1); color: var(--status-teal-text, #115E59); border: 1px solid var(--status-teal, #0D9488); padding: 0.25rem 0.625rem; border-radius: var(--radius-sm, 8px); font-size: 0.75rem;">Essay</span>
                 </div>
                 <div class="question-text">${renderExamRichText(question.question_text)}</div>
                 ${this.renderQuestionBehaviorHint(question)}
@@ -446,7 +448,7 @@
                         style="min-height: 200px; width: 100%; resize: vertical;"
                         placeholder="Ketik jawaban Anda di sini..."
                         oninput="window.examSystem.updateTextAnswer(${question.id}, this.value)">${escapeHtml(savedAnswer)}</textarea>
-                    ${minWords > 0 ? `<small style="color: #888;">Minimal ${minWords} kata</small>` : ''}
+                    ${minWords > 0 ? `<small style="color: var(--text-muted, #78716C);">Minimal ${minWords} kata</small>` : ''}
                 </div>
             </div>
             ${this.renderNavigationButtons(index)}
@@ -463,14 +465,14 @@
         const audioHtml = renderQuestionAudio(
             question.audio_url,
             'margin: 1.5rem 0;',
-            'width: 100%; max-width: 600px; border-radius: 0.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3);'
+            'width: 100%; max-width: 600px; border-radius: var(--radius-sm, 8px); box-shadow: var(--shadow-sm, 0 2px 6px rgba(30, 32, 30, 0.06));'
         );
 
         return `
             <div class="question-card fade-in short-answer">
                 <div class="question-header">
                     <span class="question-number">Soal ${index + 1} dari ${this.questions.length}</span>
-                    <span class="question-badge" style="background: #10b981; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; color: white;">Isian Singkat</span>
+                    <span class="question-badge" style="background: var(--status-green-soft, #DCFCE7); color: var(--status-green-text, #15803D); border: 1px solid var(--status-green, #16A34A); padding: 0.25rem 0.625rem; border-radius: var(--radius-sm, 8px); font-size: 0.75rem;">Isian Singkat</span>
                 </div>
                 <div class="question-text">${renderExamRichText(question.question_text)}</div>
                 ${this.renderQuestionBehaviorHint(question)}
@@ -522,10 +524,13 @@
             container.querySelectorAll('.model2-hotspot').forEach((item) => {
                 const isSelected = item.dataset.optionId == String(optionId);
                 item.classList.toggle('selected', isSelected);
-                item.style.border = isSelected ? '2px solid #22c55e' : '2px solid rgba(148,163,184,0.75)';
+                item.style.border = isSelected ? '2px solid var(--status-green, #16A34A)' : '2px solid var(--border-strong, #D5CCC0)';
                 item.style.background = isSelected
-                    ? 'linear-gradient(135deg,#22c55e,#16a34a)'
-                    : 'rgba(15,23,42,0.8)';
+                    ? 'var(--status-green, #16A34A)'
+                    : 'var(--bg-surface, #FFFFFF)';
+                item.style.color = isSelected
+                    ? 'var(--on-accent, #FFFFFF)'
+                    : 'var(--text-primary, #1E201E)';
                 const badge = item.querySelector('.model2-hotspot-badge');
                 if (badge) badge.textContent = isSelected ? '✓' : (item.dataset.label || '?');
             });
@@ -561,11 +566,11 @@
 
                 // Update visual styling directly
                 item.style.background = isThisSelected
-                    ? 'linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.05))'
-                    : 'rgba(30, 41, 59, 0.6)';
+                    ? 'var(--cta-primary-soft, #FFF7ED)'
+                    : 'var(--bg-surface, #FFFFFF)';
                 item.style.border = isThisSelected
-                    ? '2px solid #22c55e'
-                    : '2px solid rgba(99, 102, 241, 0.3)';
+                    ? '1.5px solid var(--cta-primary, #EA580C)'
+                    : '1.5px solid var(--border-subtle, #E8E3DA)';
 
                 // Update letter/checkmark indicator
                 const letterDiv = item.querySelector('div[style*="width: 44px"]');
@@ -574,9 +579,9 @@
                     const itemIndex = Array.from(container.querySelectorAll('.option-item.checkbox-option')).indexOf(item);
                     letterDiv.textContent = isThisSelected ? '✓' : (letters[itemIndex] || (itemIndex + 1));
                     letterDiv.style.background = isThisSelected
-                        ? 'linear-gradient(135deg, #22c55e, #16a34a)'
-                        : 'rgba(99, 102, 241, 0.2)';
-                    letterDiv.style.color = isThisSelected ? 'white' : '#a5b4fc';
+                        ? 'var(--cta-primary, #EA580C)'
+                        : 'var(--bg-surface-alt, #F3EFE8)';
+                    letterDiv.style.color = isThisSelected ? 'var(--on-accent, #FFFFFF)' : 'var(--text-secondary, #57534E)';
                 }
 
                 // Update hidden checkbox state
@@ -590,10 +595,13 @@
                 const itemOptionId = item.dataset.optionId;
                 const isThisSelected = this.answers[questionId].some(id => String(id) === String(itemOptionId));
                 item.classList.toggle('selected', isThisSelected);
-                item.style.border = isThisSelected ? '2px solid #22c55e' : '2px solid rgba(148,163,184,0.75)';
+                item.style.border = isThisSelected ? '2px solid var(--status-green, #16A34A)' : '2px solid var(--border-strong, #D5CCC0)';
                 item.style.background = isThisSelected
-                    ? 'linear-gradient(135deg,#22c55e,#16a34a)'
-                    : 'rgba(15,23,42,0.8)';
+                    ? 'var(--status-green, #16A34A)'
+                    : 'var(--bg-surface, #FFFFFF)';
+                item.style.color = isThisSelected
+                    ? 'var(--on-accent, #FFFFFF)'
+                    : 'var(--text-primary, #1E201E)';
                 const badge = item.querySelector('.model2-hotspot-badge');
                 if (badge) badge.textContent = isThisSelected ? '✓' : (item.dataset.label || '?');
             });
@@ -809,7 +817,7 @@
                 if (!journalWorker.sessionId && this.sessionId) {
                     journalWorker.start(this.sessionId);
                 }
-                await journalWorker.flushNow();
+                await journalWorker.flushNow({ force: true });
             }
         } catch (error) { console.error('Auto-save failed:', error); }
     }
@@ -1023,7 +1031,7 @@
         const statusEl = document.getElementById('success-status');
         if (statusEl) {
             statusEl.innerHTML = `
-                <div style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem; background: linear-gradient(135deg, #22c55e, #10b981); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                <div style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--status-green-text);">
                     ${score}
                 </div>
                 <div style="font-size: 0.9rem; opacity: 0.9; color: var(--text-secondary);">Nilai Anda</div>

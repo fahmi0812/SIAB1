@@ -7,7 +7,7 @@ async function showPrompt(message, defaultValue = '', title = 'Input') {
         const content = `
             <div class="modern-modal-header">
                 <h3 class="modern-modal-title">
-                    <span class="icon">📝</span>
+                    <span class="icon"><i class="fas fa-pen-to-square" aria-hidden="true"></i></span>
                     ${title}
                 </h3>
                 <button class="modern-modal-close" data-action="close">&times;</button>
@@ -99,10 +99,10 @@ function showToast(message, type = 'info', duration = 3000) {
             .modern-toast {
                 padding: 14px 20px;
                 border-radius: 12px;
-                background: linear-gradient(145deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.95) 100%);
-                backdrop-filter: blur(8px);
-                box-shadow: 0 10px 40px rgba(0,0,0,0.4);
-                color: #f1f5f9;
+                background: var(--bg-surface);
+                border: 1px solid var(--border-subtle);
+                box-shadow: var(--shadow-md);
+                color: var(--text-primary);
                 font-size: 14px;
                 display: flex;
                 align-items: center;
@@ -112,10 +112,10 @@ function showToast(message, type = 'info', duration = 3000) {
                 border-left: 4px solid;
             }
             .modern-toast.show { transform: translateX(0); }
-            .modern-toast.type-success { border-color: #10b981; }
-            .modern-toast.type-error { border-color: #ef4444; }
-            .modern-toast.type-warning { border-color: #f59e0b; }
-            .modern-toast.type-info { border-color: #3b82f6; }
+            .modern-toast.type-success { border-color: var(--status-green); }
+            .modern-toast.type-error { border-color: var(--status-red); }
+            .modern-toast.type-warning { border-color: var(--status-amber); }
+            .modern-toast.type-info { border-color: var(--status-teal); }
         `;
         document.head.appendChild(styles);
     }
@@ -127,7 +127,12 @@ function showToast(message, type = 'info', duration = 3000) {
         document.body.appendChild(container);
     }
 
-    const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+    const icons = {
+        success: '<i class="fas fa-circle-check" aria-hidden="true"></i>',
+        error: '<i class="fas fa-circle-xmark" aria-hidden="true"></i>',
+        warning: '<i class="fas fa-triangle-exclamation" aria-hidden="true"></i>',
+        info: '<i class="fas fa-circle-info" aria-hidden="true"></i>'
+    };
 
     const toast = document.createElement('div');
     toast.className = `modern-toast type-${type}`;
@@ -142,4 +147,4 @@ function showToast(message, type = 'info', duration = 3000) {
     }, duration);
 }
 
-console.log('✅ Modern Modal Library v2.1 loaded (Enhanced Glassmorphism)');
+console.log('Modern Modal Library v2.1 loaded');

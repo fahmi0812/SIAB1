@@ -25,10 +25,10 @@ function showAlert(message, type = 'info') {
     }
 
     const borderColors = {
-        success: '#22c55e',
-        danger: '#ef4444',
-        warning: '#f59e0b',
-        info: '#6366f1'
+        success: 'var(--status-green, #16A34A)',
+        danger: 'var(--status-red, #DC2626)',
+        warning: 'var(--status-amber, #D97706)',
+        info: 'var(--status-teal, #0D9488)'
     };
 
     const iconMap = {
@@ -40,16 +40,16 @@ function showAlert(message, type = 'info') {
 
     const alert = document.createElement('div');
     alert.className = `alert alert-${type}`;
-    // Dark Theme Solid Style (Matches Admin Dashboard)
+    // Warm Paper Surface Style
     alert.style.cssText = `
         padding: 1rem 1.25rem;
         margin-bottom: 1rem;
         border-radius: 0.75rem;
-        background-color: #1e293b; /* Solid Dark Blue-Grey (Slate 800) */
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background-color: var(--bg-surface, #FFFFFF);
+        border: 1px solid var(--border-subtle, #E8E3DA);
         border-left: 4px solid ${borderColors[type] || borderColors.info};
-        color: #f8fafc; /* Light Text */
-        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+        color: var(--text-primary, #1E201E);
+        box-shadow: var(--shadow-md, 0 6px 18px rgba(30, 32, 30, 0.12));
         display: flex;
         align-items: flex-start;
         gap: 0.75rem;
@@ -70,9 +70,9 @@ function showAlert(message, type = 'info') {
         <i class="fas ${iconMap[type] || iconMap.info}" style="color: ${iconColor}; font-size: 1.25rem; margin-top: 0.15rem;"></i>
         <div style="flex: 1;">${message}</div>
         <button type="button" class="close-alert-btn" style="
-            background: rgba(255,255,255,0.1);
-            border: none;
-            color: #94a3b8;
+            background: var(--bg-surface-alt, #F3EFE8);
+            border: 1px solid var(--border-subtle, #E8E3DA);
+            color: var(--text-secondary, #57534E);
             cursor: pointer;
             width: 24px;
             height: 24px;
@@ -92,12 +92,12 @@ function showAlert(message, type = 'info') {
     if (closeBtn) {
         // Add hover effect via JS since inline styles make hover tricky
         closeBtn.onmouseenter = () => {
-            closeBtn.style.background = 'rgba(255,255,255,0.2)';
-            closeBtn.style.color = '#fff';
+            closeBtn.style.background = 'var(--bg-surface-hover, #ECE6DC)';
+            closeBtn.style.color = 'var(--text-primary, #1E201E)';
         };
         closeBtn.onmouseleave = () => {
-            closeBtn.style.background = 'rgba(255,255,255,0.1)';
-            closeBtn.style.color = '#94a3b8';
+            closeBtn.style.background = 'var(--bg-surface-alt, #F3EFE8)';
+            closeBtn.style.color = 'var(--text-secondary, #57534E)';
         };
 
         closeBtn.onclick = function (e) {
@@ -1269,15 +1269,291 @@ function handleQuestionRichPaste(event, index) {
     }
     const clipboard = event?.clipboardData || window.clipboardData;
     const plainText = clipboard ? (clipboard.getData('text/plain') || '') : '';
-    if (!plainText) return;
 
-    const safeHtml = escapeHtml(plainText).replace(/\r?\n/g, '<br>');
-    if (typeof document.execCommand === 'function') {
-        document.execCommand('insertHTML', false, safeHtml);
+    if (plainText) {
+        const safeHtml = escapeHtml(plainText).replace(/\r?\n/g, '<br>');
+        if (typeof document.execCommand === 'function') {
+            document.execCommand('insertHTML', false, safeHtml);
+        }
+        const input = getQuestionRichInput(index);
+        syncQuestionRichInput(index, input);
+        updateQuestionFormatToolbarState(index, input);
     }
-    const input = getQuestionRichInput(index);
-    syncQuestionRichInput(index, input);
-    updateQuestionFormatToolbarState(index, input);
+
+    return handleQuestionPastedImage(clipboard, index);
+}
+
+const PASTED_IMAGE_UNREACHABLE_MESSAGE =
+    'Gambar dari sumber ini tidak bisa diambil otomatis. Gunakan tombol gambar untuk mengunggahnya.';
+const PASTED_IMAGE_EXTENSIONS = {
+    'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png', 'image/gif': 'gif',
+    'image/webp': 'webp', 'image/bmp': 'bmp', 'image/tiff': 'tiff', 'image/x-icon': 'ico'
+};
+
+function toPastedImageFile(blob) {
+    if (!blob) return null;
+    const type = String(blob.type || '').toLowerCase() || 'image/png';
+    const ext = PASTED_IMAGE_EXTENSIONS[type] || 'png';
+    return new File([blob], `pasted-image.${ext}`, { type });
+}
+
+const OFFICE_HTML_MARKERS = [
+    /urn:schemas-microsoft-com:office/i,
+    /xmlns:[owx]\s*=/i,
+    /<meta[^>]*name\s*=\s*["']?ProgId["']?[^>]*content\s*=\s*["']?(Word\.Document|Excel\.Sheet|PowerPoint\.Slide)/i
+];
+
+function isOfficeClipboardHtml(html) {
+    return !!html && OFFICE_HTML_MARKERS.some((pattern) => pattern.test(html));
+}
+
+function getClipboardImageFiles(clipboard) {
+    const files = [];
+    const items = clipboard?.items ? Array.from(clipboard.items) : [];
+    items.forEach((item) => {
+        if (item && item.kind === 'file' && String(item.type || '').startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) files.push(file);
+        }
+    });
+    if (!files.length && clipboard?.files) {
+        Array.from(clipboard.files).forEach((file) => {
+            if (file && String(file.type || '').startsWith('image/')) files.push(file);
+        });
+    }
+    return files;
+}
+
+function getHtmlImageSources(html) {
+    if (!html || typeof DOMParser === 'undefined') return [];
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    return Array.from(doc.querySelectorAll('img'))
+        .map((img) => String(img.getAttribute('src') || '').trim())
+        .filter(Boolean);
+}
+
+function dataUrlToBlob(dataUrl) {
+    const match = /^data:(image\/[a-z0-9.+-]+);base64,(.*)$/i.exec(dataUrl.replace(/\s+/g, ''));
+    if (!match) return null;
+    let binary;
+    try {
+        binary = atob(match[2]);
+    } catch (error) {
+        return null;
+    }
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return new Blob([bytes], { type: match[1].toLowerCase() });
+}
+
+async function imageSourceToBlob(src) {
+    if (/^data:image\//i.test(src)) return dataUrlToBlob(src);
+    if (/^(blob:|https?:)/i.test(src)) {
+        try {
+            // Production CSP connect-src allows neither blob: nor arbitrary image hosts, so this usually fails into the fallback message.
+            const response = await fetch(src);
+            if (!response.ok) return null;
+            const blob = await response.blob();
+            return String(blob.type || '').startsWith('image/') ? blob : null;
+        } catch (error) {
+            console.warn('Pasted image fetch failed:', error);
+            return null;
+        }
+    }
+    return null;
+}
+
+const RTF_MAX_LENGTH = 22 * 1024 * 1024;
+const RTF_MAX_HEX_LENGTH = 20000000;
+const RTF_SUPPORTED_BLIPS = { pngblip: 'image/png', jpegblip: 'image/jpeg' };
+const RTF_OTHER_BLIPS = ['emfblip', 'wmetafile', 'macpict', 'pmmetafile', 'dibitmap', 'wbitmap'];
+
+function isAsciiLetter(code) {
+    return (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
+}
+
+function isHexDigit(code) {
+    return (code >= 48 && code <= 57) || (code >= 65 && code <= 70) || (code >= 97 && code <= 102);
+}
+
+// Reads one RTF control sequence at rtf[i] === '\\'. Returns the word, its numeric parameter, and the next index.
+function readRtfControl(rtf, i) {
+    const next = rtf.charCodeAt(i + 1);
+    if (next === 39) return { word: '', param: null, end: i + 4 }; // \'hh escaped byte
+    if (!isAsciiLetter(next)) return { word: '', param: null, end: i + 2 }; // \{ \} \\ and other control symbols
+    let j = i + 1;
+    while (j < rtf.length && isAsciiLetter(rtf.charCodeAt(j))) j += 1;
+    const word = rtf.slice(i + 1, j);
+    const paramStart = j;
+    if (rtf.charCodeAt(j) === 45) j += 1;
+    while (j < rtf.length && rtf.charCodeAt(j) >= 48 && rtf.charCodeAt(j) <= 57) j += 1;
+    const param = j > paramStart ? parseInt(rtf.slice(paramStart, j), 10) : null;
+    if (rtf.charCodeAt(j) === 32) j += 1;
+    return { word, param, end: j };
+}
+
+// Linear scan of one group starting right after its opening word ("\pict" or "\nonshppict").
+// Nested groups (e.g. \*\blipuid) are skipped; hex is only collected when collectHex is true.
+function readRtfPictGroup(rtf, start, collectHex = true) {
+    const hexParts = [];
+    let depth = 0;
+    let mime = null;
+    let unsupported = false;
+    let runStart = -1;
+    let i = start;
+    const flush = (pos) => {
+        if (runStart >= 0) {
+            hexParts.push(rtf.slice(runStart, pos));
+            runStart = -1;
+        }
+    };
+    while (i < rtf.length) {
+        const code = rtf.charCodeAt(i);
+        if (code === 123) {
+            flush(i);
+            depth += 1;
+            i += 1;
+        } else if (code === 125) {
+            flush(i);
+            if (depth === 0) {
+                const valid = collectHex && mime && !unsupported;
+                return { end: i + 1, mime: valid ? mime : null, hex: valid ? hexParts.join('') : '' };
+            }
+            depth -= 1;
+            i += 1;
+        } else if (code === 92) {
+            flush(i);
+            const control = readRtfControl(rtf, i);
+            // \binN is followed by N raw bytes that cannot be scanned as text; stop reading this RTF.
+            if (control.word === 'bin' && control.param > 0) return { end: rtf.length, mime: null, hex: '' };
+            if (depth === 0) {
+                if (RTF_SUPPORTED_BLIPS[control.word]) mime = RTF_SUPPORTED_BLIPS[control.word];
+                else if (RTF_OTHER_BLIPS.includes(control.word)) unsupported = true;
+            }
+            i = control.end;
+        } else {
+            if (collectHex && depth === 0 && isHexDigit(code)) {
+                if (runStart < 0) runStart = i;
+            } else {
+                flush(i);
+            }
+            i += 1;
+        }
+    }
+    return { end: rtf.length, mime: null, hex: '' };
+}
+
+function hexToBytes(hex) {
+    if (!hex || hex.length % 2 !== 0) return null;
+    const bytes = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < bytes.length; i += 1) {
+        const hi = parseInt(hex[i * 2], 16);
+        const lo = parseInt(hex[i * 2 + 1], 16);
+        bytes[i] = (hi << 4) | lo;
+    }
+    return bytes;
+}
+
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+const PNG_IEND_TRAILER = [0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82];
+
+// Rejects truncated hex: PNG must start with its signature and end with the IEND chunk, JPEG with SOI...EOI.
+function isCompleteImageData(bytes, mime) {
+    if (!bytes) return false;
+    const n = bytes.length;
+    if (mime === 'image/png') {
+        if (n < PNG_SIGNATURE.length + PNG_IEND_TRAILER.length) return false;
+        return PNG_SIGNATURE.every((b, i) => bytes[i] === b)
+            && PNG_IEND_TRAILER.every((b, i) => bytes[n - PNG_IEND_TRAILER.length + i] === b);
+    }
+    if (mime === 'image/jpeg') {
+        return n >= 5 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
+            && bytes[n - 2] === 0xff && bytes[n - 1] === 0xd9;
+    }
+    return false;
+}
+
+// Unique PNG/JPEG pictures from Word's text/rtf, in document order. {\nonshppict ...} holds the legacy
+// fallback copy of the same picture, so it is skipped; identical data is still de-duplicated.
+function extractRtfImageBlobs(rtf) {
+    if (!rtf || rtf.length > RTF_MAX_LENGTH) return [];
+    const blobs = [];
+    const seen = new Set();
+    let pos = 0;
+    let nextPict = -2;
+    let nextNonShp = -2;
+    while (pos < rtf.length) {
+        if (nextPict !== -1 && nextPict < pos) nextPict = rtf.indexOf('\\pict', pos);
+        if (nextNonShp !== -1 && nextNonShp < pos) nextNonShp = rtf.indexOf('\\nonshppict', pos);
+        if (nextPict < 0 && nextNonShp < 0) break;
+        if (nextNonShp >= 0 && (nextPict < 0 || nextNonShp < nextPict)) {
+            pos = readRtfPictGroup(rtf, nextNonShp + 11, false).end;
+            continue;
+        }
+        const after = nextPict + 5;
+        if (after < rtf.length && isAsciiLetter(rtf.charCodeAt(after))) {
+            pos = after;
+            continue;
+        }
+        const group = readRtfPictGroup(rtf, after);
+        pos = group.end;
+        if (!group.mime || group.hex.length > RTF_MAX_HEX_LENGTH) continue;
+        const key = group.hex.toLowerCase();
+        if (seen.has(key)) continue;
+        const bytes = hexToBytes(key);
+        if (!isCompleteImageData(bytes, group.mime)) continue;
+        seen.add(key);
+        blobs.push(new Blob([bytes], { type: group.mime }));
+    }
+    return blobs;
+}
+
+// Office (Word/Excel/PowerPoint) also puts a rendered PNG of the whole selection in items, so it is not the picture itself.
+function pickOfficeClipboardImages(clipboard, html) {
+    const sources = getHtmlImageSources(html);
+    const plainText = (clipboard.getData('text/plain') || '').trim();
+    const items = getClipboardImageFiles(clipboard);
+    const imageOnly = !plainText && items.length === 1;
+    if (sources.some((src) => /^file:/i.test(src)) || imageOnly) {
+        const rtfBlobs = extractRtfImageBlobs(clipboard.getData('text/rtf') || '');
+        if (rtfBlobs.length) return { blobs: rtfBlobs, sources: [] };
+        if (imageOnly) return { blobs: items, sources: [] };
+    }
+    return { blobs: [], sources };
+}
+
+async function handleQuestionPastedImage(clipboard, index) {
+    try {
+        if (!clipboard) return false;
+        const html = clipboard.getData('text/html') || '';
+        const picked = isOfficeClipboardHtml(html)
+            ? pickOfficeClipboardImages(clipboard, html)
+            : { blobs: getClipboardImageFiles(clipboard), sources: null };
+        let imageCount = picked.blobs.length;
+        let blob = picked.blobs[0] || null;
+
+        if (!blob) {
+            const sources = picked.sources || getHtmlImageSources(html);
+            imageCount = sources.length;
+            if (!imageCount) return false;
+            blob = await imageSourceToBlob(sources[0]);
+            if (!blob) {
+                showAlert(PASTED_IMAGE_UNREACHABLE_MESSAGE, 'warning');
+                return false;
+            }
+        }
+
+        if (imageCount > 1) {
+            showAlert('Satu soal hanya menampung satu gambar; gambar pertama yang dipakai.', 'warning');
+        }
+        const file = toPastedImageFile(blob);
+        if (!validatePastedImageFile(file)) return false;
+        return await uploadQuestionImageFile(index, file);
+    } catch (error) {
+        console.error('Pasted image handling failed:', error);
+        showAlert(PASTED_IMAGE_UNREACHABLE_MESSAGE, 'warning');
+        return false;
+    }
 }
 
 function applyArabicSelectionFormatting(index, input) {
@@ -1702,9 +1978,9 @@ function getPlaceholderShuffleNoticeHtml(question, index) {
 function getLayoutModeControlsHtml(question, index) {
     const hasImage = !!question?.image_url;
     return `
-        <div style="margin-bottom:0.55rem; padding:0.55rem 0.65rem; border:1px solid rgba(59,130,246,0.35); border-radius:0.45rem; background:rgba(59,130,246,0.08);">
+        <div style="margin-bottom:0.55rem; padding:0.55rem 0.65rem; border:1px solid var(--status-teal, #0D9488); border-radius:0.45rem; background:var(--status-teal-soft, #CCFBF1);">
             <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.45rem;">
-                <i class="fas fa-layer-group" style="color: #60a5fa;"></i>
+                <i class="fas fa-layer-group" style="color: var(--status-teal, #0D9488);"></i>
                 <strong style="font-size:0.82rem; color: var(--text-primary);">Mode Tampilan Jawaban</strong>
             </div>
             <small style="color:var(--text-secondary);">
@@ -1950,7 +2226,7 @@ function generateQuestionCard(question, index) {
                        style="background: var(--dark); border: 1px solid var(--border-color); margin-bottom: 1rem;">
 
                 <!-- Toggle Manual Grading -->
-                <div style="background: rgba(99, 102, 241, 0.05); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 0.5rem; padding: 0.75rem; margin-top: 1rem;">
+                <div style="background: var(--cta-primary-soft, #FFF7ED); border: 1px solid var(--cta-primary-border, #FDBA74); border-radius: 0.5rem; padding: 0.75rem; margin-top: 1rem;">
                     <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; margin: 0;">
                         <input type="checkbox"
                                ${isManualMode ? 'checked' : ''}
@@ -1984,12 +2260,12 @@ function generateQuestionCard(question, index) {
         optionsHtml = `
             <div class="complex-choice-builder">
                 <!-- Header dengan badge HOTS -->
-                <div class="complex-choice-header" style="margin-bottom: 1rem; padding: 0.75rem; background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(139, 92, 246, 0.05)); border-radius: 0.5rem; border: 1px solid rgba(139, 92, 246, 0.2);">
+                <div class="complex-choice-header" style="margin-bottom: 1rem; padding: 0.75rem; background: var(--cta-primary-soft, #FFF7ED); border-radius: 0.5rem; border: 1px solid var(--cta-primary-border, #FDBA74);">
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
-                        <div style="display: flex; align-items: center; gap: 0.5rem; color: #a78bfa;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--cta-primary, #EA580C);">
                             <i class="fas fa-check-double"></i>
                             <span style="font-weight: 600;">Pilihan Ganda Kompleks (PGK)</span>
-                            <span style="background: linear-gradient(135deg, #f093fb, #f5576c); padding: 0.15rem 0.5rem; border-radius: 0.25rem; font-size: 0.7rem; color: white;">HOTS</span>
+                            <span style="background: var(--cta-primary, #EA580C); padding: 0.15rem 0.5rem; border-radius: 0.25rem; font-size: 0.7rem; color: var(--on-accent, #FFFFFF);">HOTS</span>
                         </div>
                         <select onchange="changePGKType(${index}, this.value)"
                                 onclick="event.stopPropagation()"
@@ -2081,7 +2357,7 @@ function generateQuestionCard(question, index) {
                                    id="complex_opt_${index}_${optIndex}"
                                    ${(question.correct_answers || []).includes(optIndex) ? 'checked' : ''}
                                    onclick="toggleComplexAnswer(${index}, ${optIndex}); event.stopPropagation();"
-                                   style="width: 20px; height: 20px; accent-color: #22c55e; cursor: pointer; flex-shrink: 0;">
+                                   style="width: 20px; height: 20px; accent-color: var(--status-green); cursor: pointer; flex-shrink: 0;">
                             <div style="display: flex; align-items: center; gap: 0.5rem; flex: 1;">
                                 <span style="font-weight: 600; color: var(--text-secondary); min-width: 24px;">${getOptionLabel(optIndex)}.</span>
                                 ${question.use_key_only_mode === true
@@ -2097,7 +2373,7 @@ function generateQuestionCard(question, index) {
                             </button>
                         </div>
                     `).join('')}
-                    <button class="add-option-btn" onclick="event.stopPropagation(); addComplexOption(${index})" style="margin-top: 0.5rem; width: 100%; padding: 0.75rem; background: rgba(99,102,241,0.1); border: 1px dashed rgba(99,102,241,0.3); border-radius: 0.5rem; color: var(--primary); font-size: 0.9rem; font-weight: 500; cursor: pointer;">
+                    <button class="add-option-btn" onclick="event.stopPropagation(); addComplexOption(${index})" style="margin-top: 0.5rem; width: 100%; padding: 0.75rem; background: var(--cta-primary-soft, #FFF7ED); border: 1px dashed var(--cta-primary-border, #FDBA74); border-radius: 0.5rem; color: var(--primary); font-size: 0.9rem; font-weight: 500; cursor: pointer;">
                         <i class="fas fa-plus"></i> ${question.use_key_only_mode === true ? 'Tambah Label Opsi' : 'Tambah Opsi'}
                     </button>
                     ${question.use_key_only_mode === true ? '<small style="color: var(--text-secondary); margin-top:0.45rem; display:block;">Centang saja jawaban yang benar. Isi teks opsi tidak wajib.</small>' : ''}
@@ -2116,11 +2392,11 @@ function generateQuestionCard(question, index) {
                     ${getTableValidationShuffleNoticeHtml(question, index)}
 
                     <!-- Table Header -->
-                    <div style="display: grid; grid-template-columns: 40px 1fr 70px 70px 40px; gap: 0.5rem; padding: 0.75rem; background: rgba(99, 102, 241, 0.15); border-radius: 0.5rem 0.5rem 0 0; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                    <div style="display: grid; grid-template-columns: 40px 1fr 70px 70px 40px; gap: 0.5rem; padding: 0.75rem; background: var(--bg-surface-alt, #F3EFE8); border: 1px solid var(--border-subtle, #E8E3DA); border-radius: 0.5rem 0.5rem 0 0; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">
                         <div style="text-align: center;">No</div>
                         <div>Pernyataan</div>
-                        <div style="text-align: center; color: #22c55e;">Benar</div>
-                        <div style="text-align: center; color: #ef4444;">Salah</div>
+                        <div style="text-align: center; color: var(--status-green-text);">Benar</div>
+                        <div style="text-align: center; color: var(--status-red-text);">Salah</div>
                         <div></div>
                     </div>
 
@@ -2142,14 +2418,14 @@ function generateQuestionCard(question, index) {
                                        name="stmt_${index}_${stmtIndex}"
                                        ${(question.statement_answers || [])[stmtIndex] === true ? 'checked' : ''}
                                        onclick="setStatementAnswer(${index}, ${stmtIndex}, true); event.stopPropagation();"
-                                       style="width: 20px; height: 20px; accent-color: #22c55e; cursor: pointer;">
+                                       style="width: 20px; height: 20px; accent-color: var(--status-green); cursor: pointer;">
                             </div>
                             <div style="text-align: center;">
                                 <input type="radio"
                                        name="stmt_${index}_${stmtIndex}"
                                        ${(question.statement_answers || [])[stmtIndex] === false ? 'checked' : ''}
                                        onclick="setStatementAnswer(${index}, ${stmtIndex}, false); event.stopPropagation();"
-                                       style="width: 20px; height: 20px; accent-color: #ef4444; cursor: pointer;">
+                                       style="width: 20px; height: 20px; accent-color: var(--status-red); cursor: pointer;">
                             </div>
                             <button onclick="event.stopPropagation(); deleteStatement(${index}, ${stmtIndex})"
                                     title="Hapus pernyataan"
@@ -2161,7 +2437,7 @@ function generateQuestionCard(question, index) {
 
                     <!-- Add Statement Button -->
                     <button onclick="event.stopPropagation(); addStatement(${index})"
-                            style="margin-top: 0.75rem; width: 100%; padding: 0.75rem; background: rgba(99,102,241,0.1); border: 1px dashed rgba(99,102,241,0.3); border-radius: 0.5rem; color: var(--primary); font-size: 0.9rem; font-weight: 500; cursor: pointer;">
+                            style="margin-top: 0.75rem; width: 100%; padding: 0.75rem; background: var(--cta-primary-soft, #FFF7ED); border: 1px dashed var(--cta-primary-border, #FDBA74); border-radius: 0.5rem; color: var(--primary); font-size: 0.9rem; font-weight: 500; cursor: pointer;">
                         <i class="fas fa-plus"></i> Tambah Pernyataan
                     </button>
 
@@ -2650,7 +2926,7 @@ function updateManualGradingUI(questionIndex, isManual) {
     if (checkbox) checkbox.checked = isManual;
     if (feedbackText) {
         feedbackText.textContent = isManual
-            ? '✅ Soal ini akan diperiksa manual meskipun ada kunci jawaban'
+            ? 'Soal ini akan diperiksa manual meskipun ada kunci jawaban'
             : 'Sistem akan memeriksa otomatis berdasarkan kunci jawaban';
     }
     if (icon) {
@@ -2951,7 +3227,70 @@ function deleteMatchingPair(questionIndex, pairIndex) {
     deleteMatchingPairModern(questionIndex, pairIndex);
 }
 
-// Image upload for question
+// Image upload for question (shared by the image button and rich-text paste)
+const QUESTION_IMAGE_ALLOWED_TYPES = [
+    'image/jpeg', 'image/jpg', 'image/png', 'image/gif',
+    'image/webp', 'image/bmp', 'image/tiff', 'image/x-icon'
+];
+const QUESTION_IMAGE_MAX_SIZE = 10 * 1024 * 1024;
+
+// Client-side pre-check for pasted images only; the image button keeps relying on server validation.
+function validatePastedImageFile(file) {
+    if (!file) return false;
+    if (!QUESTION_IMAGE_ALLOWED_TYPES.includes(file.type)) {
+        showAlert('Format gambar tidak didukung (gunakan JPG, PNG, GIF, WEBP, BMP, TIFF, atau ICO)', 'danger');
+        return false;
+    }
+    if (file.size > QUESTION_IMAGE_MAX_SIZE) {
+        showAlert('Ukuran gambar maksimal 10 MB', 'danger');
+        return false;
+    }
+    return true;
+}
+
+async function uploadQuestionImageFile(questionIndex, file) {
+    if (!file) return false;
+    const question = examData.questions[questionIndex];
+    if (!question) return false;
+
+    try {
+        showAlert('Mengupload gambar...', 'info');
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const response = await fetch('/api/upload/image', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            },
+            body: formData
+        });
+
+        if (!response.ok) throw new Error('Upload failed');
+
+        const result = await response.json();
+        if (!examData.questions.includes(question)) {
+            showAlert('Soal sudah dihapus; gambar tidak dipasang.', 'warning');
+            return false;
+        }
+        question.image_url = result.url;
+        question.preferred_image_layout_mode = 'model1';
+        question.answer_layout_mode = 'model1';
+        question.model2_slots = [];
+        question.allow_placeholder_shuffle = false;
+        question.placeholder_shuffle_user_set = false;
+        refreshTableStatementShuffleState(question);
+        renderQuestions();
+        triggerAutoSave();
+        showAlert('Gambar berhasil diupload', 'success');
+        return true;
+    } catch (error) {
+        console.error('Upload error:', error);
+        showAlert('Gagal upload gambar', 'danger');
+        return false;
+    }
+}
+
 function triggerImageUpload(questionIndex) {
     const input = document.createElement('input');
     input.type = 'file';
@@ -2959,38 +3298,7 @@ function triggerImageUpload(questionIndex) {
     input.onchange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
-
-        try {
-            showAlert('Mengupload gambar...', 'info');
-            const formData = new FormData();
-            formData.append('file', file);
-
-            const response = await fetch('/api/upload/image', {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('access_token')}`
-                },
-                body: formData
-            });
-
-            if (!response.ok) throw new Error('Upload failed');
-
-            const result = await response.json();
-            const question = examData.questions[questionIndex];
-            question.image_url = result.url;
-            question.preferred_image_layout_mode = 'model1';
-            question.answer_layout_mode = 'model1';
-            question.model2_slots = [];
-            question.allow_placeholder_shuffle = false;
-            question.placeholder_shuffle_user_set = false;
-            refreshTableStatementShuffleState(question);
-            renderQuestions();
-            triggerAutoSave();
-            showAlert('Gambar berhasil diupload', 'success');
-        } catch (error) {
-            console.error('Upload error:', error);
-            showAlert('Gagal upload gambar', 'danger');
-        }
+        await uploadQuestionImageFile(questionIndex, file);
     };
     input.click();
 }
@@ -3539,7 +3847,7 @@ async function togglePreview(mode = 'builder') {
         html += '<span style="color: var(--primary); font-weight: 600;">' + (i + 1) + '.</span> ';
         html += (renderBuilderRichText(q.text) || '<em style="color: var(--text-secondary);">Pertanyaan kosong</em>');
         html += '<span style="color: var(--text-secondary); font-size: 0.8rem; margin-left: 0.5rem;">(' + q.points + ' poin)</span>';
-        html += '<span style="background: var(--primary); color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">' + getQuestionTypeLabel(q.type) + '</span>';
+        html += '<span style="background: var(--primary); color: var(--on-accent); padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">' + getQuestionTypeLabel(q.type) + '</span>';
         html += '</div>';
 
         if (q.image_url) {
@@ -3590,8 +3898,8 @@ async function togglePreview(mode = 'builder') {
         if (q.type === 'multiple_choice_complex') {
             html += '<div style="padding: 1rem; background: var(--dark); border-radius: 0.5rem; border: 1px solid var(--border-color);">';
             html += '<div style="margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">';
-            html += '<span style="background: linear-gradient(135deg, #f093fb, #f5576c); padding: 0.15rem 0.5rem; border-radius: 0.25rem; font-size: 0.7rem; color: white; font-weight: bold;">HOTS</span>';
-            html += '<span style="color: #a78bfa; font-size: 0.85rem; font-weight: 600;">' + (q.pgk_type === 'table_validation' ? 'Tabel Validasi (Benar/Salah)' : 'Multiple Response (Pilihan Jamak)') + '</span>';
+            html += '<span style="background: var(--cta-primary, #EA580C); padding: 0.15rem 0.5rem; border-radius: 0.25rem; font-size: 0.7rem; color: var(--on-accent, #FFFFFF); font-weight: bold;">HOTS</span>';
+            html += '<span style="color: var(--cta-primary, #EA580C); font-size: 0.85rem; font-weight: 600;">' + (q.pgk_type === 'table_validation' ? 'Tabel Validasi (Benar/Salah)' : 'Multiple Response (Pilihan Jamak)') + '</span>';
             html += '</div>';
 
             if (q.use_stimulus === true && q.stimulus) {
@@ -3608,7 +3916,7 @@ async function togglePreview(mode = 'builder') {
                         const optText = typeof opt === 'object' ? opt.text : opt;
                         html += '<div class="preview-option" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; margin-bottom: 0.25rem; background: var(--dark-lighter); border-radius: 0.25rem; border: 1px solid ' + (isCorrect ? 'var(--success)' : 'transparent') + ';">';
                         html += '<div style="width: 20px; height: 20px; border: 2px solid ' + (isCorrect ? 'var(--success)' : 'var(--text-secondary)') + '; border-radius: 4px;' + (isCorrect ? ' background: var(--success);' : '') + ' display: flex; align-items: center; justify-content: center;">';
-                        if (isCorrect) html += '<i class="fas fa-check" style="color: white; font-size: 12px;"></i>';
+                        if (isCorrect) html += '<i class="fas fa-check" style="color: var(--on-accent); font-size: 12px;"></i>';
                         html += '</div>';
                         html += '<span>' + (escapeHtml(optText) || '<em style="color: var(--text-secondary);">Opsi kosong</em>') + '</span>';
                         html += '</div>';
@@ -3617,7 +3925,7 @@ async function togglePreview(mode = 'builder') {
             } else if (q.pgk_type === 'table_validation') {
                 html += '<div style="margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-secondary);"><i class="fas fa-table"></i> Tentukan Benar/Salah untuk setiap pernyataan:</div>';
                 html += '<table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">';
-                html += '<tr style="background: rgba(99, 102, 241, 0.15); color: var(--text-primary);">';
+                html += '<tr style="background: var(--bg-surface-alt, #F3EFE8); color: var(--text-primary);">';
                 html += '<th style="padding: 0.5rem; text-align: left; border: 1px solid var(--border-color);">Pernyataan</th>';
                 html += '<th style="padding: 0.5rem; text-align: center; width: 80px; border: 1px solid var(--border-color);">Benar</th>';
                 html += '<th style="padding: 0.5rem; text-align: center; width: 80px; border: 1px solid var(--border-color);">Salah</th>';
@@ -3909,7 +4217,7 @@ function renderSimulationSummary(analysis, focusPosition = null) {
     );
 
     return `
-        <div style="padding:0.95rem; background: var(--dark-lighter); border-radius:0.6rem; margin-bottom:0.85rem; border:1px solid rgba(59,130,246,0.25);">
+        <div style="padding:0.95rem; background: var(--dark-lighter); border-radius:0.6rem; margin-bottom:0.85rem; border:1px solid var(--border-subtle, #E8E3DA);">
             <h2 style="margin:0 0 0.45rem 0;">${escapeHtml(examData.title)}</h2>
             <p style="margin:0; color: var(--text-secondary); font-size:0.84rem;">
                 <i class="fas fa-clock"></i> ${analysis.simulatedData?.duration_minutes || examData.duration_minutes} menit
@@ -3919,15 +4227,15 @@ function renderSimulationSummary(analysis, focusPosition = null) {
                 <i class="fas fa-arrows-rotate"></i> Perbandingan: mode normal vs mode siswa
             </p>
         </div>
-        <div style="margin-bottom:0.85rem; padding:0.85rem; border:1px solid rgba(148,163,184,0.28); border-radius:0.6rem; background:rgba(15,23,42,0.55);">
+        <div style="margin-bottom:0.85rem; padding:0.85rem; border:1px solid var(--border-subtle, #E8E3DA); border-radius:0.6rem; background:var(--bg-surface-alt, #F3EFE8);">
             <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:0.55rem;">
-                <span style="padding:0.2rem 0.55rem; border-radius:999px; border:1px solid ${analysis.shuffleQuestionsEnabled ? 'rgba(34,197,94,0.5)' : 'rgba(148,163,184,0.45)'}; color:${analysis.shuffleQuestionsEnabled ? '#86efac' : '#cbd5e1'}; font-size:0.76rem;">
+                <span style="padding:0.2rem 0.55rem; border-radius:999px; border:1px solid ${analysis.shuffleQuestionsEnabled ? 'var(--status-green, #16A34A)' : 'var(--border-strong, #D5CCC0)'}; color:${analysis.shuffleQuestionsEnabled ? 'var(--status-green-text, #15803D)' : 'var(--text-secondary, #57534E)'}; font-size:0.76rem;">
                     Acak Soal: ${analysis.shuffleQuestionsEnabled ? 'ON' : 'OFF'}
                 </span>
-                <span style="padding:0.2rem 0.55rem; border-radius:999px; border:1px solid ${analysis.shuffleOptionsEnabled ? 'rgba(34,197,94,0.5)' : 'rgba(148,163,184,0.45)'}; color:${analysis.shuffleOptionsEnabled ? '#86efac' : '#cbd5e1'}; font-size:0.76rem;">
+                <span style="padding:0.2rem 0.55rem; border-radius:999px; border:1px solid ${analysis.shuffleOptionsEnabled ? 'var(--status-green, #16A34A)' : 'var(--border-strong, #D5CCC0)'}; color:${analysis.shuffleOptionsEnabled ? 'var(--status-green-text, #15803D)' : 'var(--text-secondary, #57534E)'}; font-size:0.76rem;">
                     Acak Opsi: ${analysis.shuffleOptionsEnabled ? 'ON' : 'OFF'}
                 </span>
-                <span style="padding:0.2rem 0.55rem; border-radius:999px; border:1px solid rgba(56,189,248,0.45); color:#bae6fd; font-size:0.76rem;">
+                <span style="padding:0.2rem 0.55rem; border-radius:999px; border:1px solid var(--status-teal, #0D9488); color:var(--status-teal-text, #115E59); font-size:0.76rem;">
                     Sinkron Toggle-Default: ${toggleDefaultSync ? 'YA' : 'BELUM'}
                 </span>
             </div>
@@ -3961,7 +4269,7 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
     }
     let html = renderSimulationSummary(analysis, focusPosition);
     if (focusPosition) {
-        html += '<div style="margin-bottom:0.75rem; padding:0.6rem 0.7rem; border:1px solid rgba(59,130,246,0.35); border-radius:0.45rem; background:rgba(59,130,246,0.08); color:var(--text-secondary); font-size:0.82rem;"><i class="fas fa-map-marker-alt"></i> Soal ini ada di urutan <strong style="color:var(--text-primary);">' + focusPosition + '</strong> pada simulasi penuh.</div>';
+        html += '<div style="margin-bottom:0.75rem; padding:0.6rem 0.7rem; border:1px solid var(--status-teal, #0D9488); border-radius:0.45rem; background:var(--status-teal-soft, #CCFBF1); color:var(--text-secondary); font-size:0.82rem;"><i class="fas fa-map-marker-alt"></i> Soal ini ada di urutan <strong style="color:var(--text-primary);">' + focusPosition + '</strong> pada simulasi penuh.</div>';
     }
 
     previewImpacts.forEach((impact, i) => {
@@ -3981,7 +4289,7 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
         html += '<span style="color: var(--primary); font-weight: 600;">' + (i + 1) + '.</span> ';
         html += (renderBuilderRichText(q.question_text) || '<em style="color: var(--text-secondary);">Pertanyaan kosong</em>');
         html += '<span style="color: var(--text-secondary); font-size: 0.8rem; margin-left: 0.5rem;">(' + (q.points || 1) + ' poin)</span>';
-        html += '<span style="background: var(--primary); color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">' + getQuestionTypeLabel(type) + '</span>';
+        html += '<span style="background: var(--primary); color: var(--on-accent); padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">' + getQuestionTypeLabel(type) + '</span>';
         html += '</div>';
         html += `
             <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.6rem;">
@@ -3997,7 +4305,7 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
             </div>
         `;
         html += `
-            <div style="margin-bottom:0.55rem; padding:0.55rem 0.65rem; background:rgba(15,23,42,0.5); border:1px solid rgba(148,163,184,0.25); border-radius:0.45rem; color:var(--text-secondary); font-size:0.8rem;">
+            <div style="margin-bottom:0.55rem; padding:0.55rem 0.65rem; background:var(--bg-surface-alt, #F3EFE8); border:1px solid var(--border-subtle, #E8E3DA); border-radius:0.45rem; color:var(--text-secondary); font-size:0.8rem;">
                 <div><i class="fas fa-location-crosshairs"></i> Posisi normal: <strong style="color:var(--text-primary);">${impact.normalPosition || '-'}</strong> | Posisi simulasi: <strong style="color:var(--text-primary);">${impact.simulatedPosition}</strong></div>
                 <div style="margin-top:0.3rem;"><i class="fas fa-circle-info"></i> ${escapeHtml(impact.optionReason)}</div>
                 <div style="margin-top:0.3rem;"><i class="fas fa-graduation-cap"></i> ${escapeHtml(impact.gradingInfo.detail)}</div>
@@ -4018,9 +4326,9 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
             const beforeLabels = impact.optionBeforeLabels.join(' -> ') || '-';
             const afterLabels = impact.optionAfterLabels.join(' -> ') || '-';
             html += `
-                <div style="margin-bottom:0.55rem; padding:0.5rem 0.6rem; border:1px solid rgba(59,130,246,0.25); border-radius:0.45rem; background:rgba(59,130,246,0.08); color:var(--text-secondary); font-size:0.78rem;">
-                    <div><strong style="color:#bfdbfe;">Normal:</strong> ${escapeHtml(beforeLabels)}</div>
-                    <div style="margin-top:0.25rem;"><strong style="color:#bfdbfe;">Simulasi:</strong> ${escapeHtml(afterLabels)}</div>
+                <div style="margin-bottom:0.55rem; padding:0.5rem 0.6rem; border:1px solid var(--status-teal, #0D9488); border-radius:0.45rem; background:var(--status-teal-soft, #CCFBF1); color:var(--text-secondary); font-size:0.78rem;">
+                    <div><strong style="color:var(--status-teal-text, #115E59);">Normal:</strong> ${escapeHtml(beforeLabels)}</div>
+                    <div style="margin-top:0.25rem;"><strong style="color:var(--status-teal-text, #115E59);">Simulasi:</strong> ${escapeHtml(afterLabels)}</div>
                 </div>
             `;
             (q.options || []).forEach((opt, j) => {
@@ -4040,14 +4348,14 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
             const beforeOrder = (impact.statementBeforeOrder || []).join(' -> ') || '-';
             const afterOrder = (impact.statementAfterOrder || []).join(' -> ') || '-';
             html += `
-                <div style="margin-bottom:0.55rem; padding:0.5rem 0.6rem; border:1px solid rgba(59,130,246,0.25); border-radius:0.45rem; background:rgba(59,130,246,0.08); color:var(--text-secondary); font-size:0.78rem;">
-                    <div><strong style="color:#bfdbfe;">Normal:</strong> ${escapeHtml(beforeStmt)}</div>
-                    <div style="margin-top:0.25rem;"><strong style="color:#bfdbfe;">Simulasi:</strong> ${escapeHtml(afterStmt)}</div>
-                    <div style="margin-top:0.25rem;"><strong style="color:#bfdbfe;">Urutan indeks asli:</strong> Normal ${escapeHtml(beforeOrder)} | Simulasi ${escapeHtml(afterOrder)}</div>
+                <div style="margin-bottom:0.55rem; padding:0.5rem 0.6rem; border:1px solid var(--status-teal, #0D9488); border-radius:0.45rem; background:var(--status-teal-soft, #CCFBF1); color:var(--text-secondary); font-size:0.78rem;">
+                    <div><strong style="color:var(--status-teal-text, #115E59);">Normal:</strong> ${escapeHtml(beforeStmt)}</div>
+                    <div style="margin-top:0.25rem;"><strong style="color:var(--status-teal-text, #115E59);">Simulasi:</strong> ${escapeHtml(afterStmt)}</div>
+                    <div style="margin-top:0.25rem;"><strong style="color:var(--status-teal-text, #115E59);">Urutan indeks asli:</strong> Normal ${escapeHtml(beforeOrder)} | Simulasi ${escapeHtml(afterOrder)}</div>
                 </div>
             `;
             html += '<table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">';
-            html += '<tr style="background: rgba(99, 102, 241, 0.15); color: var(--text-primary);">';
+            html += '<tr style="background: var(--bg-surface-alt, #F3EFE8); color: var(--text-primary);">';
             html += '<th style="padding: 0.5rem; text-align: left; border: 1px solid var(--border-color);">Pernyataan</th>';
             html += '<th style="padding: 0.5rem; text-align: center; width: 80px; border: 1px solid var(--border-color);">Benar</th>';
             html += '<th style="padding: 0.5rem; text-align: center; width: 80px; border: 1px solid var(--border-color);">Salah</th>';
@@ -4059,7 +4367,7 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
                     : null;
                 html += '<tr>';
                 html += '<td style="padding: 0.5rem; border: 1px solid var(--border-color);">' +
-                    (sourceIndex ? `<span style="color:#93c5fd; font-weight:600; margin-right:0.35rem;">[#${sourceIndex}]</span>` : '') +
+                    (sourceIndex ? `<span style="color:var(--status-teal-text, #115E59); font-weight:600; margin-right:0.35rem;">[#${sourceIndex}]</span>` : '') +
                     (escapeHtml(String(text || '-')) || '-') +
                     '</td>';
                 html += '<td style="padding: 0.5rem; text-align: center; border: 1px solid var(--border-color);"><input type="radio" disabled></td>';
@@ -4270,7 +4578,7 @@ function validateForPublish() {
                 <ul style="margin: 5px 0 0 20px; padding: 0; list-style-type: disc; max-height: 200px; overflow-y: auto;">
                     ${errors.map(e => `<li style="margin-bottom: 4px;">${e}</li>`).join('')}
                 </ul>
-                <div style="margin-top: 8px; font-size: 0.9em; color: #cbd5e1;">Silakan lengkapi soal-soal tersebut terlebih dahulu.</div>
+                <div style="margin-top: 8px; font-size: 0.9em; color: var(--text-secondary, #57534E);">Silakan lengkapi soal-soal tersebut terlebih dahulu.</div>
             </div>
         `;
 

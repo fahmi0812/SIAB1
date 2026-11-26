@@ -138,19 +138,19 @@ class UserManagement {
                             ${initial}
                         </div>
                         <div>
-                            <div class="fw-bold" style="color: #f8fafc;">${fullName}</div>
-                            <small style="color: #94a3b8;">${username}</small>
+                            <div class="fw-bold" style="color: var(--text-primary);">${fullName}</div>
+                            <small style="color: var(--text-secondary);">${username}</small>
                         </div>
                     </div>
                 </td>
-                <td style="color: #e2e8f0;">${role}</td>
-                <td style="color: #e2e8f0;">${studentClass}</td>
+                <td style="color: var(--text-primary);">${role}</td>
+                <td style="color: var(--text-primary);">${studentClass}</td>
                 <td>
                     <span class="badge ${isActive ? 'bg-success' : 'bg-danger'}">
                         ${isActive ? 'Aktif' : 'Non-Aktif'}
                     </span>
                 </td>
-                <td style="color: #e2e8f0;">${createdAt}</td>
+                <td style="color: var(--text-primary);">${createdAt}</td>
                 <td>
                     <div style="display: flex; gap: 0.5rem; align-items: center; justify-content: center;">
                         <button class="action-btn action-btn-edit" onclick="editUser(${user.id})">

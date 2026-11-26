@@ -5,7 +5,7 @@
  * Version: 1.0 (Phase 2 Offline Resilience)
  */
 
-const CACHE_NAME = 'exam-system-v20260430-perf1';
+const CACHE_NAME = 'exam-system-v20261126-ui4';
 const OFFLINE_URL = '/student/';
 
 // Critical assets to cache for resilient APK WebView startup.
@@ -13,11 +13,14 @@ const OFFLINE_URL = '/student/';
 const CACHE_ASSETS = [
     '/student/',
     '/student/dashboard.html',
-    '/static/css/student.css',
-    '/static/css/exam.css?v=20260418-richtext1',
+    '/static/css/tokens.css?v=20261126-ui4',
+    '/static/css/siab1-core.css?v=20261126-ui4',
+    '/static/css/icons.css?v=20261126-ui4',
+    '/static/css/student.css?v=20261126-ui4',
+    '/static/css/exam.css?v=20261126-ui4',
     '/static/js/auth.js?v=20260226-hotfix1',
-    '/static/js/api.js?v=20260306-phase4',
-    '/static/js/exam-system.js?v=20260418-richtext1'
+    '/static/js/api.js?v=20261126-ui4',
+    '/static/js/exam-system.js?v=20261126-ui4'
 ];
 
 // Install event - cache critical assets

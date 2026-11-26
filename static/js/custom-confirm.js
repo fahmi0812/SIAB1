@@ -43,120 +43,118 @@ function initCustomConfirmModal() {
             .custom-confirm-overlay {
                 position: fixed;
                 top: 0; left: 0; right: 0; bottom: 0;
-                background: rgba(0, 0, 0, 0.75);
-                backdrop-filter: blur(10px);
+                background: rgba(30, 32, 30, 0.58);
                 z-index: 999999;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                animation: customFadeIn 0.3s ease;
+                animation: customFadeIn 0.2s ease;
             }
             @keyframes customFadeIn {
                 from { opacity: 0; }
                 to { opacity: 1; }
             }
             .custom-confirm-modal {
-                background: linear-gradient(145deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                border-radius: 24px;
+                background: var(--bg-surface);
+                border: 1px solid var(--border-subtle);
+                border-radius: var(--radius-lg);
                 max-width: 440px;
                 width: 90%;
-                box-shadow: 0 25px 70px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
-                animation: customSlideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+                box-shadow: var(--shadow-md);
+                animation: customFadeIn 0.2s ease;
                 overflow: hidden;
-            }
-            @keyframes customSlideIn {
-                from { transform: scale(0.7) translateY(-40px); opacity: 0; }
-                to { transform: scale(1) translateY(0); opacity: 1; }
             }
             .custom-confirm-icon {
                 text-align: center;
-                padding: 2.5rem 2rem 1rem;
+                padding: 2rem 2rem 0.75rem;
             }
             .custom-confirm-icon i {
-                font-size: 4.5rem;
-                background: linear-gradient(135deg, #f59e0b, #ef4444);
-                -webkit-background-clip: text;
-                background-clip: text;
-                -webkit-text-fill-color: transparent;
-                animation: customPulse 2.5s ease-in-out infinite;
+                font-size: 2.25rem;
+                color: var(--status-amber);
             }
-            @keyframes customPulse {
-                0%, 100% { transform: scale(1); filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.5)); }
-                50% { transform: scale(1.15); filter: drop-shadow(0 0 24px rgba(239, 68, 68, 0.8)); }
+            .custom-confirm-overlay.is-destructive .custom-confirm-icon i {
+                color: var(--status-red);
             }
             .custom-confirm-content {
                 text-align: center;
-                padding: 0 2rem 2rem;
+                padding: 0 2rem 1.5rem;
             }
             .custom-confirm-title {
-                font-size: 1.75rem;
+                font-size: 1.375rem;
                 font-weight: 700;
-                color: #e2e8f0;
-                margin: 0 0 0.75rem 0;
+                color: var(--text-primary);
+                margin: 0 0 0.5rem 0;
             }
             .custom-confirm-message {
-                font-size: 1.05rem;
-                color: #94a3b8;
-                line-height: 1.7;
+                font-size: 1rem;
+                color: var(--text-secondary);
+                line-height: 1.6;
                 margin: 0;
                 white-space: pre-line;
             }
             .custom-confirm-actions {
                 display: flex;
-                gap: 0.875rem;
-                padding: 1.75rem 2rem 2rem;
-                background: rgba(0, 0, 0, 0.25);
+                gap: 0.75rem;
+                padding: 1.25rem 2rem 1.5rem;
+                background: var(--bg-surface-alt);
+                border-top: 1px solid var(--border-subtle);
             }
             .btn-custom-confirm {
                 flex: 1;
-                padding: 1rem 1.75rem;
-                border: none;
-                border-radius: 14px;
-                font-size: 1.05rem;
+                min-height: 44px;
+                padding: 0.75rem 1.25rem;
+                border: 1px solid transparent;
+                border-radius: var(--radius-sm);
+                font-size: 1rem;
                 font-weight: 600;
                 cursor: pointer;
-                transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+                transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                gap: 0.65rem;
+                gap: 0.5rem;
+            }
+            .btn-custom-confirm:focus-visible {
+                outline: none;
+                box-shadow: var(--focus-ring);
             }
             .btn-custom-cancel {
-                background: rgba(255, 255, 255, 0.08);
-                color: #94a3b8;
-                border: 1px solid rgba(255, 255, 255, 0.12);
+                background: var(--bg-surface);
+                color: var(--text-secondary);
+                border-color: var(--border-subtle);
             }
             .btn-custom-cancel:hover {
-                background: rgba(255, 255, 255, 0.16);
-                color: #e2e8f0;
-                transform: translateY(-3px);
-                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+                background: var(--bg-surface-hover);
+                color: var(--text-primary);
             }
             .btn-custom-ok {
-                background: linear-gradient(135deg, #ef4444, #dc2626);
-                color: white;
-                box-shadow: 0 6px 16px rgba(239, 68, 68, 0.45);
+                background: var(--cta-primary);
+                color: var(--on-accent);
             }
             .btn-custom-ok:hover {
-                background: linear-gradient(135deg, #dc2626, #b91c1c);
-                transform: translateY(-3px);
-                box-shadow: 0 12px 28px rgba(239, 68, 68, 0.65);
+                background: var(--cta-primary-hover);
             }
-            .btn-custom-confirm:active {
-                transform: translateY(1px);
+            .custom-confirm-overlay.is-destructive .btn-custom-ok {
+                background: var(--status-red);
             }
-            .custom-confirm-overlay.closing {
-                animation: customFadeOut 0.25s ease forwards;
+            .custom-confirm-overlay.is-destructive .btn-custom-ok:hover {
+                background: var(--status-red-text);
             }
+            .custom-confirm-overlay.closing,
             .custom-confirm-overlay.closing .custom-confirm-modal {
-                animation: customSlideOut 0.3s ease forwards;
+                animation: customFadeOut 0.2s ease forwards;
             }
             @keyframes customFadeOut {
                 to { opacity: 0; }
             }
-            @keyframes customSlideOut {
-                to { transform: scale(0.85) translateY(30px); opacity: 0; }
+            @media (prefers-reduced-motion: reduce) {
+                .custom-confirm-overlay,
+                .custom-confirm-modal,
+                .custom-confirm-overlay.closing,
+                .custom-confirm-overlay.closing .custom-confirm-modal {
+                    animation: none;
+                }
+                .btn-custom-confirm { transition: none; }
             }
         </style>
     `;
@@ -172,9 +170,10 @@ function initCustomConfirmModal() {
  * Show Custom Confirmation Dialog
  * @param {string} message - Message to display
  * @param {string} title - Dialog title (default: 'Konfirmasi')
+ * @param {{destructive?: boolean}} [options] - destructive: true renders the OK button red (delete/irreversible actions only)
  * @returns {Promise<boolean>} - Resolves to true if OK, false if Cancel
  */
-window.showCustomConfirm = function (message, title = 'Konfirmasi') {
+window.showCustomConfirm = function (message, title = 'Konfirmasi', options = {}) {
     // Initialize modal if needed
     initCustomConfirmModal();
 
@@ -190,6 +189,7 @@ window.showCustomConfirm = function (message, title = 'Konfirmasi') {
         messageEl.textContent = message;
 
         // Show modal
+        modal.classList.toggle('is-destructive', options?.destructive === true);
         modal.style.display = 'flex';
         modal.classList.remove('closing');
 
@@ -214,7 +214,7 @@ window.showCustomConfirm = function (message, title = 'Konfirmasi') {
                 modal.style.display = 'none';
                 modal.classList.remove('closing');
                 resolve(result); // Resolve AFTER animation is done
-            }, 300);
+            }, 200);
         }
 
         // Event handlers

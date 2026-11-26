@@ -75,7 +75,7 @@ class LoginActivity : AppCompatActivity() {
             prepareSecurity()
             return
         }
-        val username = binding.username.text?.toString()?.trim().orEmpty()
+        val username = binding.username.text?.toString()?.replace(Regex("\\s+"), "").orEmpty()
         val password = binding.password.text?.toString().orEmpty()
         if (username.isEmpty()) {
             Toast.makeText(this, R.string.username_required, Toast.LENGTH_SHORT).show()

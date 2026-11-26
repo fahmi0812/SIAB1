@@ -172,8 +172,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(4px);
+            background: rgba(30, 32, 30, 0.58);
             z-index: 100000;
             display: flex;
             align-items: center;
@@ -187,8 +186,8 @@
             visibility: visible;
         }
         .profile-modal {
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            border: 1px solid rgba(99, 102, 241, 0.3);
+            background: var(--bg-surface, #FFFFFF);
+            border: 1px solid var(--border-subtle, #E8E3DA);
             border-radius: 16px;
             width: 95%;
             max-width: 480px;
@@ -196,7 +195,7 @@
             overflow: hidden;
             transform: scale(0.9) translateY(-20px);
             transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 40px rgba(99, 102, 241, 0.2);
+            box-shadow: var(--shadow-md, 0 6px 18px rgba(30, 32, 30, 0.12));
         }
         .profile-modal-overlay.active .profile-modal {
             transform: scale(1) translateY(0);
@@ -206,23 +205,23 @@
             justify-content: space-between;
             align-items: center;
             padding: 1.25rem 1.5rem;
-            background: rgba(99, 102, 241, 0.1);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            background: var(--bg-surface-alt, #F3EFE8);
+            border-bottom: 1px solid var(--border-subtle, #E8E3DA);
         }
         .profile-modal-header h3 {
             margin: 0;
-            color: #f8fafc;
+            color: var(--text-primary, #1E201E);
             font-size: 1.1rem;
             font-weight: 600;
         }
         .profile-modal-header h3 i {
-            color: #6366f1;
+            color: var(--cta-primary, #EA580C);
             margin-right: 0.5rem;
         }
         .profile-modal-close {
             background: none;
             border: none;
-            color: #94a3b8;
+            color: var(--text-secondary, #57534E);
             font-size: 1.5rem;
             cursor: pointer;
             padding: 0;
@@ -230,7 +229,12 @@
             transition: color 0.2s;
         }
         .profile-modal-close:hover {
-            color: #f8fafc;
+            color: var(--text-primary, #1E201E);
+        }
+        .profile-modal button:focus-visible {
+            outline: none;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--focus-ring);
         }
         .profile-modal-body {
             padding: 1.5rem;
@@ -243,25 +247,25 @@
             align-items: center;
             margin-bottom: 1.5rem;
             padding-bottom: 1.5rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid var(--border-subtle, #E8E3DA);
         }
         .profile-photo-preview {
             width: 120px;
             height: 120px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            background: var(--cta-primary, #EA580C);
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            border: 4px solid rgba(99, 102, 241, 0.3);
-            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+            border: 4px solid var(--cta-primary-soft, #FFF7ED);
+            box-shadow: var(--shadow-sm, 0 2px 6px rgba(30, 32, 30, 0.08));
             margin-bottom: 1rem;
         }
         .profile-photo-initial {
             font-size: 3rem;
             font-weight: 700;
-            color: white;
+            color: var(--on-accent);
             text-transform: uppercase;
         }
         .profile-photo-preview img {
@@ -274,7 +278,7 @@
             gap: 0.5rem;
         }
         .profile-cropper-section {
-            background: rgba(0, 0, 0, 0.3);
+            background: var(--bg-surface-alt, #F3EFE8);
             padding: 1rem;
             border-radius: 12px;
             margin-bottom: 1.5rem;
@@ -310,32 +314,32 @@
         }
         .profile-info-section .form-label {
             display: block;
-            color: #94a3b8;
+            color: var(--text-secondary, #57534E);
             font-size: 0.85rem;
             margin-bottom: 0.5rem;
         }
         .profile-info-section .form-control {
             width: 100%;
             padding: 0.75rem 1rem;
-            background: rgba(15, 23, 42, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--bg-surface-alt, #F3EFE8);
+            border: 1px solid var(--border-subtle, #E8E3DA);
             border-radius: 8px;
-            color: #f8fafc;
+            color: var(--text-primary, #1E201E);
             font-size: 0.95rem;
             transition: all 0.2s;
         }
         .profile-info-section .form-control:focus {
             outline: none;
-            border-color: #6366f1;
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            border-color: var(--cta-primary, #EA580C);
+            box-shadow: var(--focus-ring, 0 0 0 3px #FDBA74);
         }
         .profile-modal-footer {
             display: flex;
             justify-content: flex-end;
             gap: 0.75rem;
             padding: 1rem 1.5rem;
-            background: rgba(0, 0, 0, 0.2);
-            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background: var(--bg-surface-alt, #F3EFE8);
+            border-top: 1px solid var(--border-subtle, #E8E3DA);
         }
 
         /* Cropper.js custom styles */
@@ -344,14 +348,14 @@
             border-radius: 50%;
         }
         .cropper-view-box {
-            box-shadow: 0 0 0 1px #6366f1;
+            box-shadow: 0 0 0 1px var(--cta-primary, #EA580C);
             outline: 0;
         }
         .cropper-line {
-            background-color: #6366f1;
+            background-color: var(--cta-primary, #EA580C);
         }
         .cropper-point {
-            background-color: #6366f1;
+            background-color: var(--cta-primary, #EA580C);
         }
     </style>
     `;

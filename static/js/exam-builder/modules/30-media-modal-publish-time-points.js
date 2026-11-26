@@ -138,7 +138,7 @@ function validateForPublish() {
                 <ul style="margin: 5px 0 0 20px; padding: 0; list-style-type: disc; max-height: 200px; overflow-y: auto;">
                     ${errors.map(e => `<li style="margin-bottom: 4px;">${e}</li>`).join('')}
                 </ul>
-                <div style="margin-top: 8px; font-size: 0.9em; color: #cbd5e1;">Silakan lengkapi soal-soal tersebut terlebih dahulu.</div>
+                <div style="margin-top: 8px; font-size: 0.9em; color: var(--text-secondary, #57534E);">Silakan lengkapi soal-soal tersebut terlebih dahulu.</div>
             </div>
         `;
 

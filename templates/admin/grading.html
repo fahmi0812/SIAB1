@@ -4,13 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
+    </script>
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
     <title>Penilaian Essay & Isian Singkat - Admin Panel | SIAB1</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/admin.css">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
     <!-- Responsive -->
-    <link rel="stylesheet" href="/static/css/responsive.css">
+    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
     <style>
         .grading-layout {
             display: grid;
@@ -33,12 +38,12 @@
 
         .essay-item:hover {
             transform: translateX(4px);
-            border-left-color: var(--primary);
+            border-left-color: var(--cta-primary);
         }
 
         .essay-item.active {
-            border-left-color: var(--primary);
-            background: rgba(99, 102, 241, 0.1);
+            border-left-color: var(--cta-primary);
+            background: var(--cta-primary-soft);
         }
 
         .essay-header {
@@ -73,8 +78,8 @@
         }
 
         .answer-box {
-            background: var(--dark-card);
-            border: 1px solid var(--border-color);
+            background: var(--bg-surface-alt);
+            border: 1px solid var(--border-subtle);
             border-radius: 0.5rem;
             padding: 1.5rem;
             white-space: pre-wrap;
@@ -89,13 +94,13 @@
             font-weight: 500;
             text-align: center;
             padding: 2rem;
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
-            border-color: rgba(99, 102, 241, 0.3);
+            background: var(--cta-primary-soft);
+            border-color: var(--cta-primary-border);
         }
 
         .correct-answer-hint {
-            background: rgba(34, 197, 94, 0.1);
-            border: 1px solid rgba(34, 197, 94, 0.3);
+            background: var(--status-green-soft);
+            border: 1px solid var(--status-green);
             border-radius: 0.5rem;
             padding: 1rem;
             margin-top: 0.75rem;
@@ -103,7 +108,7 @@
 
         .correct-answer-hint .label {
             font-size: 0.75rem;
-            color: var(--success);
+            color: var(--status-green-text);
             font-weight: 600;
             margin-bottom: 0.25rem;
         }
@@ -118,9 +123,9 @@
         .grade-display-section {
             text-align: center;
             padding: 1rem;
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.05));
+            background: var(--cta-primary-soft);
             border-radius: 0.5rem;
-            border: 2px solid rgba(99, 102, 241, 0.3);
+            border: 2px solid var(--cta-primary-border);
         }
 
         .grade-display-label {
@@ -135,10 +140,7 @@
         .grade-display {
             font-size: 2.5rem;
             font-weight: 700;
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            color: var(--cta-primary);
             margin: 0;
         }
 
@@ -165,8 +167,8 @@
         .quick-grade-btn {
             padding: 0.75rem 0.75rem;
             border-radius: 0.5rem;
-            border: 2px solid var(--border-color);
-            background: var(--dark-card);
+            border: 2px solid var(--border-subtle);
+            background: var(--bg-surface);
             color: var(--text-primary);
             cursor: pointer;
             transition: all 0.2s;
@@ -184,39 +186,41 @@
 
         .quick-grade-btn:hover {
             transform: translateY(-2px);
-            border-color: var(--primary);
-            background: rgba(99, 102, 241, 0.1);
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+            border-color: var(--cta-primary);
+            background: var(--cta-primary-soft);
+            box-shadow: var(--shadow-sm);
         }
 
         .quick-grade-btn.selected {
-            border-color: var(--primary);
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(139, 92, 246, 0.2));
+            border-color: var(--cta-primary);
+            background: var(--cta-primary-soft);
             transform: scale(1.05);
         }
 
         .quick-grade-btn.correct {
-            border-color: rgba(34, 197, 94, 0.5);
-            background: rgba(34, 197, 94, 0.1);
+            border-color: var(--status-green);
+            background: var(--status-green-soft);
+            color: var(--status-green-text);
         }
 
         .quick-grade-btn.correct:hover,
         .quick-grade-btn.correct.selected {
-            background: rgba(34, 197, 94, 0.2);
-            border-color: var(--success);
-            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
+            background: var(--status-green-soft);
+            border-color: var(--status-green);
+            box-shadow: var(--shadow-sm);
         }
 
         .quick-grade-btn.wrong {
-            border-color: rgba(239, 68, 68, 0.5);
-            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--status-red);
+            background: var(--status-red-soft);
+            color: var(--status-red-text);
         }
 
         .quick-grade-btn.wrong:hover,
         .quick-grade-btn.wrong.selected {
-            background: rgba(239, 68, 68, 0.2);
-            border-color: var(--danger);
-            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+            background: var(--status-red-soft);
+            border-color: var(--status-red);
+            box-shadow: var(--shadow-sm);
         }
 
 
@@ -245,13 +249,13 @@
         }
 
         .type-badge.essay {
-            background: rgba(139, 92, 246, 0.2);
-            color: #a78bfa;
+            background: var(--cta-primary-soft);
+            color: var(--text-primary);
         }
 
         .type-badge.short-answer {
-            background: rgba(59, 130, 246, 0.2);
-            color: #60a5fa;
+            background: var(--status-teal-soft);
+            color: var(--status-teal-text);
         }
 
         .filter-tabs {
@@ -263,7 +267,7 @@
         .filter-tab {
             padding: 0.5rem 1rem;
             border-radius: 0.5rem;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
             background: transparent;
             color: var(--text-secondary);
             cursor: pointer;
@@ -272,23 +276,23 @@
         }
 
         .filter-tab:hover {
-            border-color: var(--primary);
-            color: var(--primary);
+            border-color: var(--cta-primary);
+            color: var(--cta-primary);
         }
 
         .filter-tab.active {
-            background: var(--primary);
-            border-color: var(--primary);
-            color: white;
+            background: var(--cta-primary);
+            border-color: var(--cta-primary);
+            color: var(--on-accent);
         }
 
         .grading-summary-note {
             display: none;
             margin-bottom: 1.5rem;
             padding: 1rem 1.25rem;
-            border: 1px solid rgba(99, 102, 241, 0.25);
+            border: 1px solid var(--cta-primary-border);
             border-radius: 0.75rem;
-            background: rgba(99, 102, 241, 0.08);
+            background: var(--cta-primary-soft);
             color: var(--text-secondary);
         }
 
@@ -355,16 +359,14 @@
                     </div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-icon" style="background: rgba(139, 92, 246, 0.2);"><i class="fas fa-align-left"
-                            style="color: #a78bfa;"></i></div>
+                    <div class="stat-icon" style="background: var(--cta-primary-soft); color: var(--cta-primary);"><i class="fas fa-align-left"></i></div>
                     <div class="stat-info">
                         <h3 id="stat-essay">0</h3>
                         <p>Essay Pending</p>
                     </div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-icon" style="background: rgba(59, 130, 246, 0.2);"><i class="fas fa-pen-to-square"
-                            style="color: #60a5fa;"></i></div>
+                    <div class="stat-icon" style="background: var(--status-teal-soft); color: var(--status-teal);"><i class="fas fa-pen-to-square"></i></div>
                     <div class="stat-info">
                         <h3 id="stat-short">0</h3>
                         <p>Isian Singkat Pending</p>
@@ -420,10 +422,10 @@
             </div>
         </main>
     </div>
-    <script src="/static/js/api.js?v=20260306-phase4"></script>
-    <script src="/static/js/modern-modals.js?v=20260306-phase10"></script>
+    <script src="/static/js/api.js?v=20261126-ui4"></script>
+    <script src="/static/js/modern-modals.js?v=20261126-ui4"></script>
     <script src="/static/js/auth.js"></script>
-    <script src="/static/js/sidebar-loader.js"></script>
+    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
     <script>
         if (!auth.requireAuth(['admin', 'developer', 'teacher'])) {
             throw new Error('AUTH_REQUIRED');

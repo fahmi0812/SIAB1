@@ -20,14 +20,16 @@
 
     <title>{{ title | default('SIAB1') }}</title>
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
-
-    <!-- Fonts -->
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-        rel="stylesheet">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (_) {}
+    </script>
 
     <!-- Styles -->
-    <link rel="stylesheet" href="/static/css/exam.css?v=20260418-richtext1">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/exam.css?v=20261126-ui4">
 
     <!-- Prevent caching during exams -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -39,7 +41,7 @@
     {% block content %}{% endblock %}
 
     <!-- Scripts -->
-    <script src="/static/js/exam-system.js?v=20260418-richtext1"></script>
+    <script src="/static/js/exam-system.js?v=20261126-ui4"></script>
     <script src="/static/js/alarm-system.js?v=20260306-phase11"></script>
     {% block scripts %}{% endblock %}
 </body>

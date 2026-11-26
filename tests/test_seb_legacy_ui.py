@@ -44,7 +44,7 @@ def test_seb_builder_js_handles_disabled_legacy_feature() -> None:
     bundle = Path("static/js/seb-builder.js").read_text(encoding="utf-8")
     expected = "SEB PC/Desktop legacy sedang dinonaktifkan"
 
-    script_tag = '<script src="/static/js/seb-builder.js?v=20260306-phase7"></script>'
+    script_tag = '<script src="/static/js/seb-builder.js?v=20261126-ui4"></script>'
     conditional_script = (
         "{% if feature_flags.seb_desktop_legacy_enabled %}\n"
         f"    {script_tag}\n"

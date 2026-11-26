@@ -152,7 +152,7 @@
                         <tr>
                             <td colspan="5" style="text-align: center; padding: 1.75rem; color: var(--text-secondary);">
                                 <i class="fas fa-heart-crack" style="font-size: 1.7rem; opacity: 0.6; margin-bottom: 0.55rem;"></i>
-                                <div style="font-weight: 600; color: #fca5a5;">Recovery Center gagal dimuat</div>
+                                <div style="font-weight: 600; color: var(--status-red-text);">Recovery Center gagal dimuat</div>
                                 <div style="margin-top: 0.35rem; font-size: 0.8rem;">${safeDetail}</div>
                                 <button class="btn btn-sm btn-primary" style="margin-top: 0.8rem;" onclick="loadRecoveryCenterData()">
                                     <i class="fas fa-rotate"></i> Coba Lagi
@@ -279,7 +279,7 @@
         async function overrideRecoverCandidateSession(sessionId, studentName) {
             const confirmed = await showConfirmDialog(
                 'Override Reopen (Pengawas)',
-                `<div style="margin-bottom:0.5rem; color:#fecaca;">Aksi ini akan mengabaikan policy blokir.</div>
+                `<div style="margin-bottom:0.5rem; color:var(--status-red-text);">Aksi ini akan mengabaikan policy blokir.</div>
                  Buka lagi sesi <strong>${studentName}</strong> dengan mode override pengawas?`,
                 'danger'
             );
@@ -400,18 +400,18 @@
                     });
 
                     if (response.ok) {
-                        UIComponents.showToast(`✅ Ujian ${studentName} telah dikumpulkan`, 'success');
+                        UIComponents.showToast(`Ujian ${studentName} telah dikumpulkan`, 'success');
                     } else {
                         const error = await response.json().catch(() => ({}));
                         const detail = (error && (error.detail || error.message)) || '';
                         if (String(detail).toLowerCase().includes('sudah')) {
-                            UIComponents.showToast(`✅ Ujian ${studentName} sudah terkumpul`, 'success');
+                            UIComponents.showToast(`Ujian ${studentName} sudah terkumpul`, 'success');
                         } else {
                             UIComponents.showToast('Perintah submit dikirim: ' + (detail || 'via WebSocket'), 'info');
                         }
                     }
                 } else {
-                    UIComponents.showToast(`✅ Perintah submit dikirim ke ${studentName}`, 'success');
+                    UIComponents.showToast(`Perintah submit dikirim ke ${studentName}`, 'success');
                 }
 
                 closeStudentDetailModal();
@@ -444,9 +444,9 @@
 
             const confirmed = await showConfirmDialog(
                 'Keluarkan Siswa dari Ujian',
-                `<div style="color: #ef4444; font-weight: 600; margin-bottom: 0.5rem;">⚠️ PERINGATAN</div>
+                `<div style="color: var(--status-red-text); font-weight: 600; margin-bottom: 0.5rem;">⚠️ PERINGATAN</div>
                  Apakah Anda yakin ingin mengeluarkan <strong>${studentName}</strong> dari ujian?<br><br>
-                 <ul style="margin: 0.5rem 0; padding-left: 1.5rem; color: #94a3b8;">
+                 <ul style="margin: 0.5rem 0; padding-left: 1.5rem; color: var(--text-secondary, #57534E);">
                     <li>Siswa akan langsung logout dari ujian</li>
                     <li>APK akan logout otomatis</li>
                     <li>Session akan ditandai sebagai 'terminated (admin kick)'</li>
@@ -508,14 +508,19 @@
         }
 
         // Show confirm dialog helper
-        async function showConfirmDialog(title, message, type = 'warning') {
+        async function showConfirmDialog(title, message, type = 'warning', options = {}) {
+            const resolvedType = type === 'btn-danger'
+                ? 'danger'
+                : (type === 'btn-warning' ? 'warning' : type);
+            const confirmText = options?.confirmText || 'Ya, Lanjutkan';
+            const cancelText = options?.cancelText || 'Batal';
             return new Promise((resolve) => {
                 if (typeof showConfirm === 'function') {
                     // Fix: showConfirm expects (message, title, options)
                     showConfirm(message, title, {
-                        confirmText: 'Ya, Lanjutkan',
-                        cancelText: 'Batal',
-                        type: type
+                        confirmText: confirmText,
+                        cancelText: cancelText,
+                        type: resolvedType
                     }).then(result => resolve(result));
                 } else if (typeof UIComponents !== 'undefined' && UIComponents.showConfirm) {
                     UIComponents.showConfirm(title, message,
@@ -651,7 +656,7 @@
 
             if (recoveryCategoryEl) {
                 recoveryCategoryEl.textContent = String(recoveryCategory).replace(/_/g, ' ').toUpperCase();
-                recoveryCategoryEl.style.color = allowContinue ? '#22c55e' : '#f87171';
+                recoveryCategoryEl.style.color = allowContinue ? 'var(--status-green-text)' : 'var(--status-red-text)';
             }
             if (recoveryMessageEl) {
                 recoveryMessageEl.textContent = recoveryMessage;

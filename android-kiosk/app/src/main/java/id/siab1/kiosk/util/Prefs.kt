@@ -8,6 +8,7 @@ import androidx.security.crypto.MasterKeys
 object Prefs {
     private const val FILE = "siab1_secure"
     private const val FALLBACK = "siab1_prefs"
+    private const val RUNTIME_FILE = "siab1_runtime_state"
     private const val KEY_TOKEN = "auth_token"
     private const val KEY_USER = "user_json"
     private const val KEY_CONFIG_KEY = "config_key"
@@ -19,6 +20,7 @@ object Prefs {
     private const val KEY_TIMER_SYNC = "timer_sync"
 
     private lateinit var prefs: SharedPreferences
+    private lateinit var runtimePrefs: SharedPreferences
 
     fun init(context: Context) {
         val app = context.applicationContext
@@ -34,6 +36,7 @@ object Prefs {
         } catch (_: Exception) {
             app.getSharedPreferences(FALLBACK, Context.MODE_PRIVATE)
         }
+        runtimePrefs = app.getSharedPreferences(RUNTIME_FILE, Context.MODE_PRIVATE)
     }
 
     var token: String?
@@ -61,36 +64,43 @@ object Prefs {
         }
 
     var sessionId: String?
-        get() = prefs.getString(KEY_SESSION_ID, null)
+        get() = runtimePrefs.getString(KEY_SESSION_ID, null)
         set(value) {
-            prefs.edit().putString(KEY_SESSION_ID, value).apply()
+            runtimePrefs.edit().putString(KEY_SESSION_ID, value).apply()
         }
 
     var examId: String?
-        get() = prefs.getString(KEY_EXAM_ID, null)
+        get() = runtimePrefs.getString(KEY_EXAM_ID, null)
         set(value) {
-            prefs.edit().putString(KEY_EXAM_ID, value).apply()
+            runtimePrefs.edit().putString(KEY_EXAM_ID, value).apply()
         }
 
     var answerJournal: String?
-        get() = prefs.getString(KEY_ANSWER_JOURNAL, null)
+        get() = runtimePrefs.getString(KEY_ANSWER_JOURNAL, null)
         set(value) {
-            prefs.edit().putString(KEY_ANSWER_JOURNAL, value).apply()
+            runtimePrefs.edit().putString(KEY_ANSWER_JOURNAL, value).apply()
         }
 
     var examState: String?
-        get() = prefs.getString(KEY_EXAM_STATE, null)
+        get() = runtimePrefs.getString(KEY_EXAM_STATE, null)
         set(value) {
-            prefs.edit().putString(KEY_EXAM_STATE, value).apply()
+            runtimePrefs.edit().putString(KEY_EXAM_STATE, value).apply()
         }
 
     var timerSync: String?
-        get() = prefs.getString(KEY_TIMER_SYNC, null)
+        get() = runtimePrefs.getString(KEY_TIMER_SYNC, null)
         set(value) {
-            prefs.edit().putString(KEY_TIMER_SYNC, value).apply()
+            runtimePrefs.edit().putString(KEY_TIMER_SYNC, value).apply()
         }
 
     fun clearSession() {
+        runtimePrefs.edit()
+            .remove(KEY_SESSION_ID)
+            .remove(KEY_EXAM_ID)
+            .remove(KEY_ANSWER_JOURNAL)
+            .remove(KEY_EXAM_STATE)
+            .remove(KEY_TIMER_SYNC)
+            .apply()
         prefs.edit()
             .remove(KEY_SESSION_ID)
             .remove(KEY_EXAM_ID)

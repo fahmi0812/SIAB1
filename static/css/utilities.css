@@ -1,19 +1,6 @@
-/* Spacing Utilities CSS - Consistent spacing scale */
-/* Based on 4px base unit: 4, 8, 12, 16, 24, 32, 48, 64, 96 */
+/* Spacing Utilities CSS - Consistent spacing scale (tokens from tokens.css) */
 
-:root {
-    /* Spacing scale */
-    --space-1: 0.25rem;   /* 4px */
-    --space-2: 0.5rem;    /* 8px */
-    --space-3: 0.75rem;   /* 12px */
-    --space-4: 1rem;      /* 16px */
-    --space-5: 1.5rem;    /* 24px */
-    --space-6: 2rem;      /* 32px */
-    --space-8: 3rem;      /* 48px */
-    --space-10: 4rem;     /* 64px */
-    --space-12: 6rem;     /* 96px */
-}
-
+@layer utilities {
 /* Margin utilities */
 .m-0 { margin: 0 !important; }
 .m-1 { margin: var(--space-1) !important; }
@@ -129,12 +116,12 @@
 .text-2xl { font-size: 1.5rem !important; }
 
 /* Color utilities */
-.text-primary { color: var(--primary) !important; }
+.text-primary { color: var(--cta-primary) !important; }
 .text-secondary { color: var(--text-secondary) !important; }
 .text-muted { color: var(--text-muted) !important; }
-.text-success { color: var(--success) !important; }
-.text-warning { color: var(--warning) !important; }
-.text-danger { color: var(--danger) !important; }
+.text-success { color: var(--status-green-text) !important; }
+.text-warning { color: var(--status-amber-text) !important; }
+.text-danger { color: var(--status-red-text) !important; }
 
 /* Visibility */
 .visible { visibility: visible !important; }
@@ -144,22 +131,15 @@
 .opacity-100 { opacity: 1 !important; }
 
 /* Border radius */
-.rounded { border-radius: 0.5rem !important; }
-.rounded-lg { border-radius: 1rem !important; }
-.rounded-xl { border-radius: 1.5rem !important; }
-.rounded-full { border-radius: 9999px !important; }
+.rounded { border-radius: var(--radius-sm, 0.5rem) !important; }
+.rounded-lg { border-radius: var(--radius-lg, 1rem) !important; }
+.rounded-xl { border-radius: var(--radius-xl, 1.5rem) !important; }
+.rounded-full { border-radius: var(--radius-pill, 9999px) !important; }
 
-/* Skeleton loader animation */
+/* Skeleton placeholder */
 .skeleton {
-    background: linear-gradient(90deg, var(--dark-lighter) 25%, var(--dark-hover) 50%, var(--dark-lighter) 75%);
-    background-size: 200% 100%;
-    animation: skeleton-loading 1.5s infinite;
-    border-radius: 0.5rem;
-}
-
-@keyframes skeleton-loading {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+    background: var(--bg-surface-alt);
+    border-radius: var(--radius-sm, 0.5rem);
 }
 
 .skeleton-text {
@@ -179,4 +159,5 @@
     width: 48px;
     height: 48px;
     border-radius: 50%;
+}
 }

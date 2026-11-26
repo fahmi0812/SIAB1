@@ -9,8 +9,9 @@ class AnswerSyncWorker {
         this.storage = storage;
         this.getToken = getTokenFn;
         this.sessionId = null;
+        this.timerId = null;
         this.intervalId = null;
-        this.syncInterval = 20000; // 20 seconds baseline to reduce write pressure
+        this.syncInterval = 30000; // 30 seconds baseline to reduce write pressure
         this.batchSize = 30;
         this.retryAfterSeconds = 8;
         this.failureStreak = 0;
@@ -29,14 +30,26 @@ class AnswerSyncWorker {
 
     start(sessionId) {
         this.sessionId = sessionId;
+        if (this.timerId) {
+            clearTimeout(this.timerId);
+            this.timerId = null;
+        }
         if (this.intervalId) {
             clearInterval(this.intervalId);
+            this.intervalId = null;
         }
-        this.intervalId = setInterval(async () => {
+        const initialDelay = Math.round(Math.random() * this.syncInterval);
+        this.timerId = setTimeout(() => {
+            this.timerId = null;
             if (navigator.onLine) {
                 this.syncNow();
             }
-        }, this.syncInterval);
+            this.intervalId = setInterval(async () => {
+                if (navigator.onLine) {
+                    this.syncNow();
+                }
+            }, this.syncInterval);
+        }, initialDelay);
         console.log('🔄 Sync worker started');
     }
 
@@ -69,6 +82,10 @@ class AnswerSyncWorker {
     }
 
     stop() {
+        if (this.timerId) {
+            clearTimeout(this.timerId);
+            this.timerId = null;
+        }
         if (this.intervalId) {
             clearInterval(this.intervalId);
             this.intervalId = null;
@@ -195,7 +212,7 @@ class AnswerJournalWorker {
         this.syncInFlight = false;
         this.failureStreak = 0;
         this.backoffUntil = 0;
-        this.baseIntervalMs = 10000;
+        this.baseIntervalMs = 45000;
         this.batchSize = 80;
         this.storageKey = 'sxb_js_answer_journal_v1';
     }
@@ -242,6 +259,7 @@ class AnswerJournalWorker {
         this.stopTimer();
         const firstDelay = Math.round(Math.random() * this.baseIntervalMs);
         this.timerId = setTimeout(() => {
+            this.timerId = null;
             this.flushNow();
             this.intervalId = setInterval(() => this.flushNow(), this.baseIntervalMs);
         }, firstDelay);
@@ -262,9 +280,10 @@ class AnswerJournalWorker {
         }
     }
 
-    async flushNow() {
+    async flushNow(options = {}) {
+        const force = Boolean(options && options.force);
         if (!this.sessionId || this.syncInFlight) return;
-        if (Date.now() < this.backoffUntil) return;
+        if (!force && Date.now() < this.backoffUntil) return;
         if (!navigator.onLine) return;
         const state = this.readState();
         const pending = state.events.filter((event) => {
@@ -311,10 +330,11 @@ class AnswerJournalWorker {
                 }
             });
             if (acked.size === 0) return;
-            state.events = state.events.filter((event) => {
+            const latestState = this.readState();
+            latestState.events = latestState.events.filter((event) => {
                 return !acked.has(String(event.event_id || '').trim().toLowerCase());
             });
-            this.writeState(state);
+            this.writeState(latestState);
         } catch (_error) {
             this.failureStreak = Math.min(6, this.failureStreak + 1);
             const jitter = 0.2 + (Math.random() * 0.2);

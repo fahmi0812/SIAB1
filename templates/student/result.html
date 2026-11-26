@@ -3,63 +3,65 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (_) {}
+    </script>
     <title>Hasil Ujian - SIAB1</title>
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/student.css">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/student.css?v=20261126-ui4">
 </head>
 
 <body>
-    <div class="student-container">
-        <div class="card" style="max-width: 600px; margin: 2rem auto; text-align: center;">
-            <div id="result-icon" style="margin-bottom: 1rem;">
-                <i class="fas fa-trophy" style="font-size: 5rem; color: var(--warning);"></i>
+    <main class="student-container">
+        <div class="card result-card">
+            <div id="result-icon" class="result-icon">
+                <i class="fas fa-trophy" style="color: var(--status-amber);" aria-hidden="true"></i>
             </div>
 
-            <h1 style="margin-bottom: 0.5rem;" id="result-title">Ujian Selesai!</h1>
-            <p id="result-metadata" style="color: var(--text-secondary); margin-bottom: 0.5rem; display: none;">
-                📚 <span id="result-subject"></span> • 📋 <span id="result-exam-type"></span>
+            <h1 class="result-title" id="result-title">Ujian Selesai!</h1>
+            <p id="result-metadata" class="result-metadata">
+                <span id="result-subject"></span> • <span id="result-exam-type"></span>
             </p>
-            <p style="color: var(--text-secondary); margin-bottom: 2rem;" id="result-subtitle">Berikut hasil ujian Anda
-            </p>
+            <p class="result-subtitle" id="result-subtitle">Berikut hasil ujian Anda</p>
 
             <div class="result-circle" id="result-circle">
                 <div class="result-score" id="score">0</div>
-                <div style="color: var(--text-secondary);">Nilai</div>
+                <div class="result-score-label">Nilai</div>
             </div>
 
-            <div id="result-status" style="margin-bottom: 2rem;">
-                <span class="badge badge-success" style="font-size: 1.25rem; padding: 0.75rem 1.5rem;">🎉 LULUS</span>
+            <div id="result-status" class="result-status">
+                <span class="badge badge-success result-status-badge">LULUS</span>
             </div>
 
-            <div class="card" style="background: var(--dark-card); margin-bottom: 2rem;">
-                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; text-align: center;">
+            <div class="card result-stats-card">
+                <div class="result-stats-grid">
                     <div>
-                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--success);" id="correct-count">0
-                        </div>
-                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Benar</div>
+                        <div class="result-stat-value result-stat-value--success" id="correct-count">0</div>
+                        <div class="result-stat-label">Benar</div>
                     </div>
                     <div>
-                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--danger);" id="wrong-count">0</div>
-                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Salah</div>
+                        <div class="result-stat-value result-stat-value--danger" id="wrong-count">0</div>
+                        <div class="result-stat-label">Salah</div>
                     </div>
                     <div>
-                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--text-secondary);"
-                            id="total-count">0</div>
-                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Total Soal</div>
+                        <div class="result-stat-value result-stat-value--total" id="total-count">0</div>
+                        <div class="result-stat-label">Total Soal</div>
                     </div>
                 </div>
             </div>
 
-            <a href="/student/dashboard.html" class="btn btn-primary btn-block">
-                <i class="fas fa-house"></i> Kembali ke Dashboard
+            <a href="/student/dashboard.html" class="btn btn-primary btn-lg btn-block">
+                <i class="fas fa-house" aria-hidden="true"></i> Kembali ke Dashboard
             </a>
         </div>
-    </div>
+    </main>
 
-    <script src="/static/js/api.js?v=20260306-phase4"></script>
+    <script src="/static/js/api.js?v=20261126-ui4"></script>
     <script src="/static/js/auth.js?v=20260226-hotfix1"></script>
     <script>
         // Get result from session storage
@@ -90,12 +92,12 @@
 
             if (result.passed) {
                 circle.classList.add('passed');
-                status.innerHTML = '<span class="badge badge-success" style="font-size: 1.25rem; padding: 0.75rem 1.5rem;">🎉 LULUS</span>';
-                icon.innerHTML = '<i class="fas fa-trophy" style="font-size: 5rem; color: var(--warning);"></i>';
+                status.innerHTML = '<span class="badge badge-success result-status-badge">LULUS</span>';
+                icon.innerHTML = '<i class="fas fa-trophy" style="color: var(--status-amber);" aria-hidden="true"></i>';
             } else {
                 circle.classList.add('failed');
-                status.innerHTML = '<span class="badge badge-danger" style="font-size: 1.25rem; padding: 0.75rem 1.5rem;">TIDAK LULUS</span>';
-                icon.innerHTML = '<i class="fas fa-circle-xmark" style="font-size: 5rem; color: var(--danger);"></i>';
+                status.innerHTML = '<span class="badge badge-danger result-status-badge">TIDAK LULUS</span>';
+                icon.innerHTML = '<i class="fas fa-circle-xmark" style="color: var(--status-red);" aria-hidden="true"></i>';
             }
 
             // Clear session storage

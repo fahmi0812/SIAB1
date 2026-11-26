@@ -4,12 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
+    </script>
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
     <title>Analytics Dashboard | SIAB1</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/admin.css">
-    <link rel="stylesheet" href="/static/css/responsive.css">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         /* ============================================
@@ -22,11 +27,11 @@
 
         /* Hero Header - Compact */
         .analytics-hero {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.08) 100%);
+            background: var(--bg-surface);
             border-radius: 1rem;
             padding: 1.25rem 1.5rem;
             margin-bottom: 1.5rem;
-            border: 1px solid rgba(99, 102, 241, 0.2);
+            border: 1px solid var(--border-subtle);
             position: relative;
             overflow: hidden;
         }
@@ -38,7 +43,7 @@
             right: -25%;
             width: 400px;
             height: 400px;
-            background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
+            background: none;
             pointer-events: none;
         }
 
@@ -63,7 +68,7 @@
         }
 
         .hero-text h1 i {
-            color: var(--primary);
+            color: var(--cta-primary);
             font-size: 1.2rem;
         }
 
@@ -93,24 +98,25 @@
         }
 
         .hero-btn.primary {
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            color: white;
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
+            background: var(--cta-primary);
+            color: var(--on-accent);
+            box-shadow: var(--shadow-sm);
         }
 
         .hero-btn.primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
+            background: var(--cta-primary-hover);
+            box-shadow: var(--shadow-md);
         }
 
         .hero-btn.secondary {
-            background: var(--bg-secondary);
+            background: var(--bg-surface-alt);
             color: var(--text-primary);
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
         }
 
         .hero-btn.secondary:hover {
-            background: var(--bg-tertiary);
+            background: var(--bg-surface-hover);
         }
 
         /* Stats Grid - Compact */
@@ -134,10 +140,10 @@
         }
 
         .stat-card {
-            background: var(--bg-secondary);
+            background: var(--bg-surface);
             border-radius: 0.75rem;
             padding: 1rem;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
             position: relative;
             overflow: hidden;
             transition: all 0.3s ease;
@@ -145,7 +151,7 @@
 
         .stat-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            box-shadow: var(--shadow-md);
         }
 
         .stat-card::before {
@@ -159,19 +165,19 @@
         }
 
         .stat-card.purple::before {
-            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            background: var(--cta-primary);
         }
 
         .stat-card.green::before {
-            background: linear-gradient(90deg, #10b981, #059669);
+            background: var(--status-green);
         }
 
         .stat-card.blue::before {
-            background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+            background: var(--status-teal);
         }
 
         .stat-card.orange::before {
-            background: linear-gradient(90deg, #f59e0b, #d97706);
+            background: var(--status-amber);
         }
 
         .stat-header {
@@ -189,23 +195,23 @@
             align-items: center;
             justify-content: center;
             font-size: 1rem;
-            color: white;
+            color: var(--on-accent);
         }
 
         .stat-card.purple .stat-icon {
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            background: var(--cta-primary);
         }
 
         .stat-card.green .stat-icon {
-            background: linear-gradient(135deg, #10b981, #059669);
+            background: var(--status-green);
         }
 
         .stat-card.blue .stat-icon {
-            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            background: var(--status-teal);
         }
 
         .stat-card.orange .stat-icon {
-            background: linear-gradient(135deg, #f59e0b, #d97706);
+            background: var(--status-amber);
         }
 
         .stat-badge {
@@ -219,13 +225,13 @@
         }
 
         .stat-badge.up {
-            background: rgba(16, 185, 129, 0.15);
-            color: #10b981;
+            background: var(--status-green-soft);
+            color: var(--status-green-text);
         }
 
         .stat-badge.down {
-            background: rgba(239, 68, 68, 0.15);
-            color: #ef4444;
+            background: var(--status-red-soft);
+            color: var(--status-red-text);
         }
 
         .stat-value {
@@ -256,9 +262,9 @@
         }
 
         .chart-panel {
-            background: var(--bg-secondary);
+            background: var(--bg-surface);
             border-radius: 1rem;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
             overflow: hidden;
         }
 
@@ -267,7 +273,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 1.25rem 1.5rem;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .chart-title {
@@ -279,13 +285,13 @@
         }
 
         .chart-title i {
-            color: var(--primary);
+            color: var(--cta-primary);
         }
 
         .period-tabs {
             display: flex;
             gap: 0.25rem;
-            background: var(--bg-primary);
+            background: var(--bg-surface-alt);
             padding: 0.25rem;
             border-radius: 0.5rem;
         }
@@ -306,8 +312,8 @@
         }
 
         .period-tab.active {
-            background: var(--primary);
-            color: white;
+            background: var(--cta-primary);
+            color: var(--on-accent);
         }
 
         .chart-body {
@@ -356,11 +362,11 @@
         }
 
         .donut-dot.clean {
-            background: #10b981;
+            background: var(--status-green);
         }
 
         .donut-dot.violation {
-            background: #ef4444;
+            background: var(--status-red);
         }
 
         .donut-stat-label {
@@ -389,9 +395,9 @@
         }
 
         .data-panel {
-            background: var(--bg-secondary);
+            background: var(--bg-surface);
             border-radius: 1rem;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
             overflow: hidden;
         }
 
@@ -400,7 +406,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 1.25rem 1.5rem;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .data-title {
@@ -412,7 +418,7 @@
         }
 
         .data-title i {
-            color: var(--primary);
+            color: var(--cta-primary);
         }
 
         .data-body {
@@ -431,11 +437,11 @@
         .perf-table td {
             padding: 1rem 1.5rem;
             text-align: left;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .perf-table th {
-            background: var(--bg-tertiary);
+            background: var(--bg-surface-alt);
             font-weight: 600;
             color: var(--text-secondary);
             font-size: 0.8rem;
@@ -448,7 +454,7 @@
         }
 
         .perf-table tbody tr:hover {
-            background: var(--bg-tertiary);
+            background: var(--bg-surface-hover);
         }
 
         .class-name {
@@ -458,7 +464,7 @@
 
         .progress-bar {
             height: 8px;
-            background: var(--bg-tertiary);
+            background: var(--bg-surface-alt);
             border-radius: 4px;
             overflow: hidden;
             width: 100px;
@@ -480,23 +486,23 @@
         }
 
         .pass-badge.excellent {
-            background: rgba(16, 185, 129, 0.15);
-            color: #10b981;
+            background: var(--status-green-soft);
+            color: var(--status-green-text);
         }
 
         .pass-badge.good {
-            background: rgba(59, 130, 246, 0.15);
-            color: #3b82f6;
+            background: var(--status-teal-soft);
+            color: var(--status-teal-text);
         }
 
         .pass-badge.fair {
-            background: rgba(245, 158, 11, 0.15);
-            color: #f59e0b;
+            background: var(--status-amber-soft);
+            color: var(--status-amber-text);
         }
 
         .pass-badge.poor {
-            background: rgba(239, 68, 68, 0.15);
-            color: #ef4444;
+            background: var(--status-red-soft);
+            color: var(--status-red-text);
         }
 
         /* Leaderboard */
@@ -508,7 +514,7 @@
             display: flex;
             align-items: center;
             padding: 1rem 1.5rem;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-subtle);
             transition: all 0.2s ease;
         }
 
@@ -517,7 +523,7 @@
         }
 
         .leader-item:hover {
-            background: var(--bg-tertiary);
+            background: var(--bg-surface-hover);
             padding-left: 1.75rem;
         }
 
@@ -535,23 +541,25 @@
         }
 
         .leader-rank.gold {
-            background: linear-gradient(135deg, #fcd34d, #f59e0b);
-            color: #78350f;
-            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+            background: var(--status-amber-soft);
+            color: var(--status-amber-text);
+            border: 1px solid var(--status-amber);
         }
 
         .leader-rank.silver {
-            background: linear-gradient(135deg, #e5e7eb, #9ca3af);
-            color: #374151;
+            background: var(--bg-surface-alt);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
         }
 
         .leader-rank.bronze {
-            background: linear-gradient(135deg, #fed7aa, #fb923c);
-            color: #7c2d12;
+            background: var(--cta-primary-soft);
+            color: var(--text-primary);
+            border: 1px solid var(--cta-primary-border);
         }
 
         .leader-rank.normal {
-            background: var(--bg-tertiary);
+            background: var(--bg-surface-alt);
             color: var(--text-secondary);
         }
 
@@ -576,7 +584,7 @@
         .leader-score {
             font-weight: 700;
             font-size: 1.25rem;
-            color: var(--primary);
+            color: var(--cta-primary);
             margin-left: 1rem;
         }
 
@@ -597,24 +605,9 @@
             margin-bottom: 1rem;
         }
 
-        /* Loading Animation */
+        /* Loading Placeholder */
         .loading-shimmer {
-            background: linear-gradient(90deg,
-                    var(--bg-tertiary) 25%,
-                    var(--bg-secondary) 50%,
-                    var(--bg-tertiary) 75%);
-            background-size: 200% 100%;
-            animation: shimmer 1.5s infinite;
-        }
-
-        @keyframes shimmer {
-            0% {
-                background-position: 200% 0;
-            }
-
-            100% {
-                background-position: -200% 0;
-            }
+            background: var(--bg-surface-alt);
         }
 
         /* Smooth animations */
@@ -820,9 +813,9 @@
         </main>
     </div>
 
-    <script src="/static/js/api.js?v=20260314-analyticsfix1"></script>
+    <script src="/static/js/api.js?v=20261126-ui4"></script>
     <script src="/static/js/auth.js"></script>
-    <script src="/static/js/sidebar-loader.js"></script>
+    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
     <script>
         auth.requireAuth(['admin', 'developer', 'teacher']);
 
@@ -923,8 +916,8 @@
             if (sessionsChart) sessionsChart.destroy();
 
             const gradient = ctx.createLinearGradient(0, 0, 0, 280);
-            gradient.addColorStop(0, 'rgba(99, 102, 241, 0.3)');
-            gradient.addColorStop(1, 'rgba(99, 102, 241, 0)');
+            gradient.addColorStop(0, 'rgba(234, 88, 12, 0.25)');
+            gradient.addColorStop(1, 'rgba(234, 88, 12, 0)');
 
             sessionsChart = new Chart(ctx, {
                 type: 'line',
@@ -936,13 +929,13 @@
                     datasets: [{
                         label: 'Sesi Ujian',
                         data: dailyTrend.map(d => d.count),
-                        borderColor: '#6366f1',
+                        borderColor: '#EA580C',
                         backgroundColor: gradient,
                         borderWidth: 3,
                         fill: true,
                         tension: 0.4,
-                        pointBackgroundColor: '#6366f1',
-                        pointBorderColor: '#1a1b2e',
+                        pointBackgroundColor: '#EA580C',
+                        pointBorderColor: '#FFFFFF',
                         pointBorderWidth: 3,
                         pointRadius: 5,
                         pointHoverRadius: 8,
@@ -959,10 +952,10 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: 'rgba(26, 27, 46, 0.95)',
-                            titleColor: '#fff',
-                            bodyColor: '#a1a1aa',
-                            borderColor: 'rgba(99, 102, 241, 0.3)',
+                            backgroundColor: '#1F1D1A',
+                            titleColor: '#F5F2EC',
+                            bodyColor: '#B5AEA4',
+                            borderColor: '#EA580C',
                             borderWidth: 1,
                             padding: 12,
                             displayColors: false,
@@ -974,13 +967,13 @@
                     scales: {
                         y: {
                             beginAtZero: true,
-                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
-                            ticks: { color: '#71717a' }
+                            grid: { color: 'rgba(87, 83, 78, 0.14)' },
+                            ticks: { color: '#57534E' }
                         },
                         x: {
                             grid: { display: false },
                             ticks: {
-                                color: '#71717a',
+                                color: '#57534E',
                                 maxRotation: 0,
                                 autoSkip: true,
                                 maxTicksLimit: 10
@@ -1018,10 +1011,10 @@
                     datasets: [{
                         data: dataset,
                         backgroundColor: [
-                            'rgba(16, 185, 129, 0.85)',
-                            'rgba(239, 68, 68, 0.85)'
+                            'rgba(22, 163, 74, 0.85)',
+                            'rgba(220, 38, 38, 0.85)'
                         ],
-                        borderColor: ['#10b981', '#ef4444'],
+                        borderColor: ['#16A34A', '#DC2626'],
                         borderWidth: 2,
                         hoverOffset: 8
                     }]
@@ -1033,7 +1026,9 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: 'rgba(26, 27, 46, 0.95)',
+                            backgroundColor: '#1F1D1A',
+                            titleColor: '#F5F2EC',
+                            bodyColor: '#B5AEA4',
                             padding: 12,
                             displayColors: false,
                             callbacks: {
@@ -1111,8 +1106,8 @@
                     const badgeClass = cls.passRate >= 80 ? 'excellent' :
                         cls.passRate >= 70 ? 'good' :
                             cls.passRate >= 60 ? 'fair' : 'poor';
-                    const barColor = cls.average >= 70 ? '#10b981' :
-                        cls.average >= 60 ? '#f59e0b' : '#ef4444';
+                    const barColor = cls.average >= 70 ? '#16A34A' :
+                        cls.average >= 60 ? '#D97706' : '#DC2626';
 
                     return `
                         <tr>
@@ -1244,7 +1239,7 @@
                 link.download = `analytics-${new Date().toISOString().split('T')[0]}.csv`;
                 link.click();
 
-                alert('✅ Export CSV berhasil!');
+                alert('Export CSV berhasil!');
             } else if (format === 'pdf') {
                 window.print();
             }

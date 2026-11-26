@@ -36,11 +36,13 @@ import id.siab1.kiosk.web.Siab1Bridge
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 
 class ExamActivity : AppCompatActivity() {
     private companion object {
         const val EXAM_SUBMITTED_EXIT_DELAY_MS = 30_000L
         const val COUNTDOWN_TICK_MS = 1_000L
+        const val MAX_ANSWER_JOURNAL_ENTRIES = 200
         const val BLANK_PAGE_URL = "about:blank"
     }
 
@@ -52,6 +54,7 @@ class ExamActivity : AppCompatActivity() {
     private var examSubmittedDialog: AlertDialog? = null
     private var examExitTimer: CountDownTimer? = null
     private var lockActivationInProgress = false
+    @Volatile
     private var examClosed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -225,29 +228,56 @@ class ExamActivity : AppCompatActivity() {
         kioskWarningDialog?.show()
     }
 
-    private fun handleAnswerJournal(args: JSONArray) {
-        if (args.length() == 0 || Prefs.sessionId.isNullOrBlank()) return
-        val payload = args.optJSONObject(0) ?: return
-        val existing = Prefs.answerJournal
-        val queue = try {
-            if (existing.isNullOrBlank()) JSONArray() else JSONArray(existing)
-        } catch (_: Exception) {
-            JSONArray()
+    private fun submitIo(block: () -> Unit) {
+        if (io.isShutdown) return
+        try {
+            io.execute(block)
+        } catch (_: RejectedExecutionException) {
         }
-        queue.put(payload)
-        Prefs.answerJournal = queue.toString()
+    }
+
+    private fun handleAnswerJournal(args: JSONArray) {
+        if (args.length() == 0 || Prefs.sessionId.isNullOrBlank() || examClosed || io.isShutdown) return
+        val payload = args.optJSONObject(0) ?: return
+        submitIo {
+            if (examClosed) return@submitIo
+            val existing = Prefs.answerJournal
+            val rawQueue = try {
+                if (existing.isNullOrBlank()) JSONArray() else JSONArray(existing)
+            } catch (_: Exception) {
+                JSONArray()
+            }
+            rawQueue.put(payload)
+            val queue = if (rawQueue.length() > MAX_ANSWER_JOURNAL_ENTRIES) {
+                JSONArray().apply {
+                    val start = rawQueue.length() - MAX_ANSWER_JOURNAL_ENTRIES
+                    for (i in start until rawQueue.length()) {
+                        put(rawQueue.get(i))
+                    }
+                }
+            } else {
+                rawQueue
+            }
+            Prefs.answerJournal = queue.toString()
+        }
     }
 
     private fun handleExamState(args: JSONArray) {
-        if (args.length() == 0) return
+        if (args.length() == 0 || examClosed || io.isShutdown) return
         val payload = args.optJSONObject(0) ?: return
-        Prefs.examState = payload.toString()
+        submitIo {
+            if (examClosed) return@submitIo
+            Prefs.examState = payload.toString()
+        }
     }
 
     private fun handleTimerSync(args: JSONArray) {
-        if (args.length() == 0 || Prefs.sessionId.isNullOrBlank()) return
+        if (args.length() == 0 || Prefs.sessionId.isNullOrBlank() || examClosed || io.isShutdown) return
         val payload = args.optJSONObject(0) ?: return
-        Prefs.timerSync = payload.toString()
+        submitIo {
+            if (examClosed) return@submitIo
+            Prefs.timerSync = payload.toString()
+        }
     }
 
     private fun handleExamSubmitted() {
@@ -261,6 +291,9 @@ class ExamActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         binding.examWebView.stopLoading()
         Prefs.clearAuth()
+        if (!io.isShutdown) {
+            submitIo { Prefs.clearSession() }
+        }
         showExamSubmittedCountdown()
     }
 
@@ -330,21 +363,25 @@ class ExamActivity : AppCompatActivity() {
         val type = args.optString(0)
         val count = args.optInt(1, 1)
         val details = if (args.length() > 2) args.optString(2) else null
-        io.execute {
+        submitIo {
             ApiClient.get().logViolation(sessionId, type, count, details)
         }
     }
 
     private fun handleLogout() {
+        examClosed = true
         kiosk.stopExamLock()
         Prefs.clearAuth()
+        submitIo { Prefs.clearSession() }
         goLogin()
     }
 
     private fun handleForceKicked(args: JSONArray) {
         val reason = if (args.length() > 0) args.optString(0) else getString(R.string.force_kicked_body)
+        examClosed = true
         kiosk.stopExamLock()
         Prefs.clearSession()
+        submitIo { Prefs.clearSession() }
         showExitDialog(
             title = getString(R.string.force_kicked_title),
             reason = reason,
@@ -364,8 +401,10 @@ class ExamActivity : AppCompatActivity() {
 
     private fun handleExamCancelled(args: JSONArray) {
         val reason = if (args.length() > 0) args.optString(0) else getString(R.string.exam_cancelled_body)
+        examClosed = true
         kiosk.stopExamLock()
         Prefs.clearSession()
+        submitIo { Prefs.clearSession() }
         showExitDialog(
             title = getString(R.string.exam_cancelled_title),
             reason = reason,
@@ -401,9 +440,9 @@ class ExamActivity : AppCompatActivity() {
             getString(R.string.image_preview)
         }
         val resolved = resolveUrl(raw) ?: return
-        io.execute {
-            val bytes = ApiClient.get().fetchBytes(resolved) ?: return@execute
-            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@execute
+        submitIo {
+            val bytes = ApiClient.get().fetchBytes(resolved) ?: return@submitIo
+            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@submitIo
             runOnUiThread {
                 val view = layoutInflater.inflate(R.layout.dialog_image_preview, null)
                 view.findViewById<TextView>(R.id.previewTitle).text = title
@@ -506,7 +545,12 @@ class ExamActivity : AppCompatActivity() {
             removeJavascriptInterface("SIAB1Bridge")
             destroy()
         }
-        io.shutdownNow()
+        if (!io.isShutdown) {
+            io.shutdownNow()
+        }
+        if (examClosed) {
+            Prefs.clearSession()
+        }
         super.onDestroy()
     }
 }

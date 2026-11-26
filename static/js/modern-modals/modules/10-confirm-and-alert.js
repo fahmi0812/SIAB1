@@ -17,10 +17,10 @@ async function showConfirm(message, titleOrOptions = 'Konfirmasi', optionsParam 
     } = options;
 
     const icons = {
-        warning: '⚠️',
-        danger: '🗑️',
-        info: 'ℹ️',
-        success: '✅'
+        warning: '<i class="fas fa-triangle-exclamation" aria-hidden="true"></i>',
+        danger: '<i class="fas fa-trash" aria-hidden="true"></i>',
+        info: '<i class="fas fa-circle-info" aria-hidden="true"></i>',
+        success: '<i class="fas fa-circle-check" aria-hidden="true"></i>'
     };
 
     const btnClass = {
@@ -94,10 +94,10 @@ async function showConfirm(message, titleOrOptions = 'Konfirmasi', optionsParam 
 // ============================================
 async function showAlert(message, type = 'info', title = null) {
     const configs = {
-        success: { icon: '✅', title: 'Berhasil' },
-        error: { icon: '❌', title: 'Error' },
-        warning: { icon: '⚠️', title: 'Peringatan' },
-        info: { icon: 'ℹ️', title: 'Informasi' }
+        success: { icon: '<i class="fas fa-circle-check" aria-hidden="true"></i>', title: 'Berhasil' },
+        error: { icon: '<i class="fas fa-circle-xmark" aria-hidden="true"></i>', title: 'Error' },
+        warning: { icon: '<i class="fas fa-triangle-exclamation" aria-hidden="true"></i>', title: 'Peringatan' },
+        info: { icon: '<i class="fas fa-circle-info" aria-hidden="true"></i>', title: 'Informasi' }
     };
 
     const config = configs[type] || configs.info;

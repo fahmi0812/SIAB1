@@ -61,11 +61,10 @@ class ToastNotification {
                 gap: 12px;
                 padding: 16px 20px;
                 border-radius: 12px;
-                background: rgba(30, 41, 59, 0.95);
-                backdrop-filter: blur(20px);
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-                color: #f8fafc;
+                background: var(--bg-surface);
+                border: 1px solid var(--border-subtle);
+                box-shadow: var(--shadow-md);
+                color: var(--text-primary);
                 font-size: 14px;
                 line-height: 1.5;
                 pointer-events: auto;
@@ -100,13 +99,13 @@ class ToastNotification {
             }
 
             .toast-message {
-                color: rgba(255, 255, 255, 0.8);
+                color: var(--text-secondary);
             }
 
             .toast-close {
                 background: none;
                 border: none;
-                color: rgba(255, 255, 255, 0.5);
+                color: var(--text-muted);
                 cursor: pointer;
                 padding: 4px;
                 margin: -4px -4px -4px 8px;
@@ -116,7 +115,7 @@ class ToastNotification {
             }
 
             .toast-close:hover {
-                color: white;
+                color: var(--text-primary);
             }
 
             .toast-progress {
@@ -130,28 +129,28 @@ class ToastNotification {
 
             /* Toast variants */
             .toast-success {
-                border-left: 4px solid #22c55e;
+                border-left: 4px solid var(--status-green);
             }
-            .toast-success .toast-icon { color: #22c55e; }
-            .toast-success .toast-progress { background: #22c55e; }
+            .toast-success .toast-icon { color: var(--status-green); }
+            .toast-success .toast-progress { background: var(--status-green); }
 
             .toast-error {
-                border-left: 4px solid #ef4444;
+                border-left: 4px solid var(--status-red);
             }
-            .toast-error .toast-icon { color: #ef4444; }
-            .toast-error .toast-progress { background: #ef4444; }
+            .toast-error .toast-icon { color: var(--status-red); }
+            .toast-error .toast-progress { background: var(--status-red); }
 
             .toast-warning {
-                border-left: 4px solid #f59e0b;
+                border-left: 4px solid var(--status-amber);
             }
-            .toast-warning .toast-icon { color: #f59e0b; }
-            .toast-warning .toast-progress { background: #f59e0b; }
+            .toast-warning .toast-icon { color: var(--status-amber); }
+            .toast-warning .toast-progress { background: var(--status-amber); }
 
             .toast-info {
-                border-left: 4px solid #3b82f6;
+                border-left: 4px solid var(--status-teal);
             }
-            .toast-info .toast-icon { color: #3b82f6; }
-            .toast-info .toast-progress { background: #3b82f6; }
+            .toast-info .toast-icon { color: var(--status-teal); }
+            .toast-info .toast-progress { background: var(--status-teal); }
 
             /* Mobile responsive */
             @media (max-width: 480px) {
@@ -183,17 +182,28 @@ class ToastNotification {
             info: 'fa-info-circle'
         };
 
+        const safeType = Object.prototype.hasOwnProperty.call(icons, type) ? type : 'info';
         const toast = document.createElement('div');
-        toast.className = `toast toast-${type}`;
+        toast.className = `toast toast-${safeType}`;
         toast.innerHTML = `
-            <div class="toast-icon"><i class="fas ${icons[type]}"></i></div>
+            <div class="toast-icon"><i class="fas ${icons[safeType]}"></i></div>
             <div class="toast-content">
-                ${title ? `<div class="toast-title">${title}</div>` : ''}
-                <div class="toast-message">${message}</div>
+                ${title ? '<div class="toast-title"></div>' : ''}
+                <div class="toast-message"></div>
             </div>
             ${closable ? '<button class="toast-close">&times;</button>' : ''}
             ${duration > 0 ? '<div class="toast-progress" style="width: 100%"></div>' : ''}
         `;
+        if (title) {
+            const titleEl = toast.querySelector('.toast-title');
+            if (titleEl) {
+                titleEl.textContent = String(title);
+            }
+        }
+        const messageEl = toast.querySelector('.toast-message');
+        if (messageEl) {
+            messageEl.textContent = message == null ? '' : String(message);
+        }
 
         // Close button handler
         if (closable) {

@@ -1,5 +1,5 @@
 /**
- * 🎨 MODERN MODAL LIBRARY v2.1 - STANDALONE (No Bootstrap Required)
+ * MODERN MODAL LIBRARY v2.1 - STANDALONE (No Bootstrap Required)
  * Universal replacements for confirm(), alert(), prompt()
  * Premium glassmorphism design, smooth animations
  * 
@@ -25,9 +25,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(15, 23, 42, 0.75);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            background: rgba(30, 32, 30, 0.58);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -45,13 +43,10 @@
         
         /* Modal Container */
         .modern-modal {
-            background: linear-gradient(145deg, rgba(30, 41, 59, 0.98) 0%, rgba(15, 23, 42, 0.98) 100%);
-            border: 1px solid rgba(148, 163, 184, 0.15);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
             border-radius: 20px;
-            box-shadow: 
-                0 25px 50px -12px rgba(0, 0, 0, 0.5),
-                0 0 0 1px rgba(255, 255, 255, 0.05) inset,
-                0 -1px 0 0 rgba(255, 255, 255, 0.1) inset;
+            box-shadow: var(--shadow-md, 0 6px 18px rgba(30, 32, 30, 0.12));
             min-width: 380px;
             max-width: 480px;
             width: 90%;
@@ -77,7 +72,7 @@
         .modern-modal-title {
             font-size: 1.125rem;
             font-weight: 700;
-            color: #f1f5f9;
+            color: var(--text-primary);
             display: flex;
             align-items: center;
             gap: 14px;
@@ -92,16 +87,16 @@
             justify-content: center;
             width: 44px;
             height: 44px;
-            background: rgba(255, 255, 255, 0.08);
+            background: var(--bg-surface-alt);
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-subtle);
             flex-shrink: 0;
         }
         
         .modern-modal-close {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: #94a3b8;
+            background: var(--bg-surface-alt);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
             width: 36px;
             height: 36px;
             border-radius: 10px;
@@ -116,22 +111,22 @@
         }
         
         .modern-modal-close:hover {
-            background: rgba(239, 68, 68, 0.2);
-            border-color: rgba(239, 68, 68, 0.3);
-            color: #f87171;
+            background: var(--status-red-soft);
+            border-color: var(--status-red);
+            color: var(--status-red);
             transform: rotate(90deg);
         }
         
         /* Modal Body */
         .modern-modal-body {
             padding: 8px 24px 24px;
-            color: #cbd5e1;
+            color: var(--text-secondary);
             font-size: 0.95rem;
             line-height: 1.7;
         }
         
         .modern-modal-body strong {
-            color: #fb923c;
+            color: var(--cta-primary);
             font-weight: 600;
         }
         
@@ -141,8 +136,8 @@
             display: flex;
             justify-content: flex-end;
             gap: 12px;
-            background: rgba(0, 0, 0, 0.15);
-            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background: var(--bg-surface-alt);
+            border-top: 1px solid var(--border-subtle);
         }
         
         /* Buttons */
@@ -161,73 +156,80 @@
             position: relative;
         }
         
+        .modern-modal-btn:focus-visible,
+        .modern-modal-close:focus-visible {
+            outline: none;
+            box-shadow: var(--focus-ring);
+        }
+
         .modern-modal-btn:active {
             transform: scale(0.97);
         }
         
         .modern-modal-btn-secondary {
-            background: rgba(71, 85, 105, 0.5);
-            color: #cbd5e1;
-            border: 1px solid rgba(148, 163, 184, 0.2);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
         }
         
         .modern-modal-btn-secondary:hover {
-            background: rgba(71, 85, 105, 0.7);
-            color: #f1f5f9;
+            background: var(--bg-surface-hover);
+            color: var(--text-primary);
         }
         
         .modern-modal-btn-primary {
-            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-            color: #fff;
-            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+            background: var(--cta-primary);
+            color: var(--on-accent);
+            box-shadow: var(--shadow-primary);
         }
         
         .modern-modal-btn-primary:hover {
+            background: var(--cta-primary-hover);
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+            box-shadow: var(--shadow-sm, 0 2px 6px rgba(30, 32, 30, 0.12));
         }
         
         .modern-modal-btn-danger {
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-            color: #fff;
-            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+            background: var(--status-red);
+            color: var(--on-accent);
+            box-shadow: var(--shadow-xs, 0 1px 2px rgba(30, 32, 30, 0.08));
         }
         
         .modern-modal-btn-danger:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5);
+            box-shadow: var(--shadow-sm, 0 2px 6px rgba(30, 32, 30, 0.12));
         }
         
         .modern-modal-btn-success {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            color: #fff;
-            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+            background: var(--status-green);
+            color: var(--on-accent);
+            box-shadow: var(--shadow-xs, 0 1px 2px rgba(30, 32, 30, 0.08));
         }
         
         .modern-modal-btn-success:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+            box-shadow: var(--shadow-sm, 0 2px 6px rgba(30, 32, 30, 0.12));
         }
         
         .modern-modal-btn-warning {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-            color: #fff;
-            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+            background: var(--status-amber);
+            color: var(--on-accent);
+            box-shadow: var(--shadow-xs, 0 1px 2px rgba(30, 32, 30, 0.08));
         }
         
         .modern-modal-btn-warning:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+            box-shadow: var(--shadow-sm, 0 2px 6px rgba(30, 32, 30, 0.12));
         }
         
         /* Input field */
         .modern-modal-input {
             width: 100%;
             padding: 14px 18px;
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(148, 163, 184, 0.2);
+            background: var(--bg-surface-alt);
+            border: 1px solid var(--border-subtle);
             border-radius: 12px;
-            color: #f1f5f9;
+            color: var(--text-primary);
             font-size: 0.95rem;
             margin-top: 16px;
             transition: all 0.2s;
@@ -235,51 +237,58 @@
         
         .modern-modal-input:focus {
             outline: none;
-            border-color: #6366f1;
-            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
-            background: rgba(15, 23, 42, 0.8);
+            border-color: var(--cta-primary);
+            box-shadow: var(--focus-ring);
+            background: var(--bg-surface);
         }
         
         .modern-modal-input::placeholder {
-            color: rgba(148, 163, 184, 0.6);
+            color: var(--text-muted);
         }
         
         /* Type variants - Header backgrounds */
         .modern-modal.type-danger .modern-modal-header {
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(239, 68, 68, 0.02) 100%);
+            background: var(--status-red-soft);
         }
         
         .modern-modal.type-danger .modern-modal-title .icon {
-            background: rgba(239, 68, 68, 0.2);
-            border-color: rgba(239, 68, 68, 0.3);
+            background: var(--bg-surface);
+            border-color: var(--status-red);
         }
         
         .modern-modal.type-warning .modern-modal-header {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(245, 158, 11, 0.02) 100%);
+            background: var(--status-amber-soft);
         }
         
         .modern-modal.type-warning .modern-modal-title .icon {
-            background: rgba(245, 158, 11, 0.2);
-            border-color: rgba(245, 158, 11, 0.3);
+            background: var(--bg-surface);
+            border-color: var(--status-amber);
         }
         
         .modern-modal.type-success .modern-modal-header {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.02) 100%);
+            background: var(--status-green-soft);
         }
         
         .modern-modal.type-success .modern-modal-title .icon {
-            background: rgba(16, 185, 129, 0.2);
-            border-color: rgba(16, 185, 129, 0.3);
+            background: var(--bg-surface);
+            border-color: var(--status-green);
         }
         
         .modern-modal.type-info .modern-modal-header {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(59, 130, 246, 0.02) 100%);
+            background: var(--status-teal-soft);
         }
         
         .modern-modal.type-info .modern-modal-title .icon {
-            background: rgba(59, 130, 246, 0.2);
-            border-color: rgba(59, 130, 246, 0.3);
+            background: var(--bg-surface);
+            border-color: var(--status-teal);
         }
+
+        .modern-modal-title .icon i { font-size: 1.25rem; }
+        .modern-modal.type-danger .modern-modal-title .icon,
+        .modern-modal.type-error .modern-modal-title .icon { color: var(--status-red); }
+        .modern-modal.type-warning .modern-modal-title .icon { color: var(--status-amber); }
+        .modern-modal.type-success .modern-modal-title .icon { color: var(--status-green); }
+        .modern-modal.type-info .modern-modal-title .icon { color: var(--status-teal); }
     `;
     document.head.appendChild(styles);
 })();

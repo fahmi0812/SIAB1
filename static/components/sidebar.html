@@ -92,6 +92,10 @@
     </ul>
 
     <div class="sidebar-footer">
+        <button type="button" class="nav-link sidebar-theme-toggle" id="sidebar-theme-toggle" aria-pressed="false">
+            <i class="fas fa-lightbulb"></i>
+            <span>Mode Gelap</span>
+        </button>
         <a href="#" class="nav-link logout-link" id="logout-btn"
             onclick="if(window.auth) window.auth.confirmLogout(); return false;">
             <i class="fas fa-right-from-bracket"></i>
@@ -99,7 +103,7 @@
         </a>
     </div>
 </aside>
-<button class="mobile-menu-toggle" id="mobile-menu-toggle">
+<button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Buka menu">
     <i class="fas fa-bars"></i>
 </button>
 
@@ -117,6 +121,44 @@
             const submenuToggles = document.querySelectorAll('.submenu-toggle');
             const currentPath = window.location.pathname;
             const currentPage = currentPath.split('/').pop().replace('.html', '') || 'dashboard';
+
+            // Theme toggle
+            const themeToggle = document.getElementById('sidebar-theme-toggle');
+            function applyTheme(theme) {
+                const isDark = theme === 'dark';
+                if (isDark) {
+                    document.documentElement.dataset.theme = 'dark';
+                } else {
+                    delete document.documentElement.dataset.theme;
+                }
+                if (themeToggle) {
+                    themeToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+                    const labelEl = themeToggle.querySelector('span');
+                    if (labelEl) {
+                        labelEl.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+                    }
+                }
+            }
+
+            let savedTheme = 'light';
+            try {
+                savedTheme = localStorage.getItem('siab1_theme') === 'dark' ? 'dark' : 'light';
+            } catch (_) {
+                savedTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+            }
+            applyTheme(savedTheme);
+
+            if (themeToggle) {
+                themeToggle.addEventListener('click', () => {
+                    const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+                    try {
+                        localStorage.setItem('siab1_theme', nextTheme);
+                    } catch (_) {
+                        // Ignore storage errors in restricted WebViews
+                    }
+                    applyTheme(nextTheme);
+                });
+            }
 
             // Mobile toggle
             if (mobileToggle) {

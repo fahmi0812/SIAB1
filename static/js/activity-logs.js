@@ -170,8 +170,8 @@ class ActivityLogsDashboard {
                 datasets: [{
                     label: 'Aktivitas Harian',
                     data: this.stats.daily_trend.map(d => d.count),
-                    borderColor: '#6366f1',
-                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    borderColor: '#EA580C',
+                    backgroundColor: 'rgba(234, 88, 12, 0.12)',
                     fill: true,
                     tension: 0.3
                 }]

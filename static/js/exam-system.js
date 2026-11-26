@@ -34,10 +34,10 @@ function showNotification(message, type = 'info') {
     };
 
     const colors = {
-        success: 'linear-gradient(135deg, #10b981, #059669)',
-        warning: 'linear-gradient(135deg, #f59e0b, #d97706)',
-        error: 'linear-gradient(135deg, #ef4444, #dc2626)',
-        info: 'linear-gradient(135deg, #6366f1, #4f46e5)'
+        success: 'var(--status-green, #16A34A)',
+        warning: 'var(--status-amber, #D97706)',
+        error: 'var(--status-red, #DC2626)',
+        info: 'var(--status-teal, #0D9488)'
     };
 
     const notif = document.createElement('div');
@@ -46,12 +46,12 @@ function showNotification(message, type = 'info') {
         <div style="display: flex; align-items: center; gap: 0.75rem;">
             <i class="fas ${icons[type] || icons.info}" style="font-size: 1.25rem;"></i>
             <span style="flex: 1;">${escapeHtml(message)}</span>
-            <button onclick="this.closest('.exam-notification').remove()" style="background: none; border: none; color: white; cursor: pointer; padding: 0.25rem; opacity: 0.8;">
+            <button onclick="this.closest('.exam-notification').remove()" style="background: none; border: none; color: var(--on-accent, #FFFFFF); cursor: pointer; padding: 0.25rem; opacity: 0.8;">
                 <i class="fas fa-times"></i>
             </button>
         </div>
         <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: rgba(255,255,255,0.3); border-radius: 0 0 0.75rem 0.75rem;">
-            <div style="height: 100%; background: white; animation: notifProgress 5s linear forwards;"></div>
+            <div style="height: 100%; background: var(--on-accent, #FFFFFF); animation: notifProgress 5s linear forwards;"></div>
         </div>
     `;
     notif.style.cssText = `
@@ -63,11 +63,10 @@ function showNotification(message, type = 'info') {
         padding: 1rem 1rem 1.25rem 1rem;
         border-radius: 0.75rem;
         background: ${colors[type] || colors.info};
-        color: white;
-        z-index: 10000;
+        color: var(--on-accent, #FFFFFF);
+        z-index: 950;
         box-shadow: 0 10px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.1);
         animation: slideIn 0.4s ease;
-        backdrop-filter: blur(10px);
         font-weight: 500;
     `;
 
@@ -384,8 +383,9 @@ class AnswerSyncWorker {
         this.storage = storage;
         this.getToken = getTokenFn;
         this.sessionId = null;
+        this.timerId = null;
         this.intervalId = null;
-        this.syncInterval = 20000; // 20 seconds baseline to reduce write pressure
+        this.syncInterval = 30000; // 30 seconds baseline to reduce write pressure
         this.batchSize = 30;
         this.retryAfterSeconds = 8;
         this.failureStreak = 0;
@@ -404,14 +404,26 @@ class AnswerSyncWorker {
 
     start(sessionId) {
         this.sessionId = sessionId;
+        if (this.timerId) {
+            clearTimeout(this.timerId);
+            this.timerId = null;
+        }
         if (this.intervalId) {
             clearInterval(this.intervalId);
+            this.intervalId = null;
         }
-        this.intervalId = setInterval(async () => {
+        const initialDelay = Math.round(Math.random() * this.syncInterval);
+        this.timerId = setTimeout(() => {
+            this.timerId = null;
             if (navigator.onLine) {
                 this.syncNow();
             }
-        }, this.syncInterval);
+            this.intervalId = setInterval(async () => {
+                if (navigator.onLine) {
+                    this.syncNow();
+                }
+            }, this.syncInterval);
+        }, initialDelay);
         console.log('🔄 Sync worker started');
     }
 
@@ -444,6 +456,10 @@ class AnswerSyncWorker {
     }
 
     stop() {
+        if (this.timerId) {
+            clearTimeout(this.timerId);
+            this.timerId = null;
+        }
         if (this.intervalId) {
             clearInterval(this.intervalId);
             this.intervalId = null;
@@ -570,7 +586,7 @@ class AnswerJournalWorker {
         this.syncInFlight = false;
         this.failureStreak = 0;
         this.backoffUntil = 0;
-        this.baseIntervalMs = 10000;
+        this.baseIntervalMs = 45000;
         this.batchSize = 80;
         this.storageKey = 'sxb_js_answer_journal_v1';
     }
@@ -617,6 +633,7 @@ class AnswerJournalWorker {
         this.stopTimer();
         const firstDelay = Math.round(Math.random() * this.baseIntervalMs);
         this.timerId = setTimeout(() => {
+            this.timerId = null;
             this.flushNow();
             this.intervalId = setInterval(() => this.flushNow(), this.baseIntervalMs);
         }, firstDelay);
@@ -637,9 +654,10 @@ class AnswerJournalWorker {
         }
     }
 
-    async flushNow() {
+    async flushNow(options = {}) {
+        const force = Boolean(options && options.force);
         if (!this.sessionId || this.syncInFlight) return;
-        if (Date.now() < this.backoffUntil) return;
+        if (!force && Date.now() < this.backoffUntil) return;
         if (!navigator.onLine) return;
         const state = this.readState();
         const pending = state.events.filter((event) => {
@@ -686,10 +704,11 @@ class AnswerJournalWorker {
                 }
             });
             if (acked.size === 0) return;
-            state.events = state.events.filter((event) => {
+            const latestState = this.readState();
+            latestState.events = latestState.events.filter((event) => {
                 return !acked.has(String(event.event_id || '').trim().toLowerCase());
             });
-            this.writeState(state);
+            this.writeState(latestState);
         } catch (_error) {
             this.failureStreak = Math.min(6, this.failureStreak + 1);
             const jitter = 0.2 + (Math.random() * 0.2);
@@ -803,6 +822,8 @@ class ExamSystem {
         this.wsReconnectTimer = null;
         this.wsReconnectEnabled = true;
         this.wsAuthFailed = false;
+        this._wsOnlineListener = null;
+        this._lastTimerState = null;
         this.lastNativeTimerSyncAt = 0;
         this.lastNativeStateSyncAt = 0;
 
@@ -839,7 +860,7 @@ class ExamSystem {
         // Setup clipboard protection
         this.setupClipboardProtection();
 
-        this.saveSessionToStorage();
+        this.saveSessionToStorage(true);
 
         // Notify Flutter app that session has started (for security features)
         this.notifyFlutterSessionStart();
@@ -1211,7 +1232,7 @@ class ExamSystem {
         }
     }
 
-    saveSessionToStorage() {
+    saveSessionToStorage(forceNativeSync = false) {
         try {
             // Skip if times are not initialized yet
             if (!this.startTime || !this.endTime) {
@@ -1227,7 +1248,7 @@ class ExamSystem {
                 timestamp: Date.now()
             };
             localStorage.setItem('active_exam_session', JSON.stringify(sessionData));
-            this.pushRuntimeStateToNative(true);
+            this.pushRuntimeStateToNative(Boolean(forceNativeSync));
         } catch (error) {
             console.warn('Failed to save session to localStorage:', error);
         }
@@ -1241,7 +1262,7 @@ class ExamSystem {
 
     pushRuntimeStateToNative(force = false) {
         const now = Date.now();
-        if (!force && (now - this.lastNativeStateSyncAt) < 1500) {
+        if (!force && (now - this.lastNativeStateSyncAt) < 10000) {
             return;
         }
         this.lastNativeStateSyncAt = now;
@@ -1257,7 +1278,7 @@ class ExamSystem {
 
     pushTimerStateToNative(force = false) {
         const now = Date.now();
-        if (!force && (now - this.lastNativeTimerSyncAt) < 5000) {
+        if (!force && (now - this.lastNativeTimerSyncAt) < 30000) {
             return;
         }
         this.lastNativeTimerSyncAt = now;
@@ -1400,51 +1421,43 @@ class ExamSystem {
             <div style="
                 position: fixed;
                 top: 0; left: 0; right: 0; bottom: 0;
-                background: rgba(0, 0, 0, 0.95);
+                background: rgba(30, 32, 30, 0.72);
                 display: flex;
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
                 z-index: 999999;
-                color: white;
-                font-family: 'Inter', sans-serif;
+                color: var(--text-primary, #1E201E);
+                font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+                padding: 1.5rem;
                 pointer-events: auto;
             ">
                 <div style="
-                    background: linear-gradient(135deg, rgba(30,30,50,0.95), rgba(20,20,40,0.98));
-                    border: 1px solid rgba(255, 200, 50, 0.3);
-                    border-radius: 20px;
-                    padding: 3rem;
+                    background: var(--bg-surface, #FFFFFF);
+                    color: var(--text-primary, #1E201E);
+                    border: 2px solid var(--status-amber, #D97706);
+                    border-radius: var(--radius-xl, 20px);
+                    padding: 2.5rem;
                     text-align: center;
                     max-width: 500px;
-                    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-                    animation: pulseGlow 2s infinite;
+                    width: 100%;
+                    box-shadow: var(--shadow-md, 0 6px 18px rgba(30, 32, 30, 0.08));
                 ">
-                    <style>
-                        @keyframes pulseGlow {
-                            0%, 100% { box-shadow: 0 0 30px rgba(255, 200, 50, 0.3); }
-                            50% { box-shadow: 0 0 50px rgba(255, 200, 50, 0.5); }
-                        }
-                        @keyframes pulse {
-                            0%, 100% { transform: scale(1); }
-                            50% { transform: scale(1.1); }
-                        }
-                    </style>
-                    <div style="font-size: 4rem; margin-bottom: 1rem; animation: pulse 2s infinite;">⏸️</div>
-                    <h2 style="font-size: 2rem; margin-bottom: 1rem; color: #ffc832;">UJIAN DI-PAUSE</h2>
-                    <p style="font-size: 1.2rem; margin-bottom: 1.5rem; color: #ccc;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">⏸️</div>
+                    <h2 style="font-size: 2rem; margin-bottom: 1rem; color: var(--status-amber, #D97706);">UJIAN DI-PAUSE</h2>
+                    <p style="font-size: 1.15rem; margin-bottom: 1.5rem; color: var(--text-secondary, #57534E);">
                         ${message || 'Ujian sedang di-pause oleh pengawas'}
                     </p>
-                    ${pausedBy ? `<p style="font-size: 0.9rem; color: #888;">Oleh: ${pausedBy}</p>` : ''}
-                    <div style="margin-top: 2rem; padding: 1rem; background: rgba(255,200,50,0.1); border-radius: 10px;">
+                    ${pausedBy ? `<p style="font-size: 0.9rem; color: var(--text-muted, #78716C);">Oleh: ${pausedBy}</p>` : ''}
+                    <div style="margin-top: 2rem; padding: 1rem; background: var(--status-amber-soft, #FEF3C7); color: var(--status-amber-text, #92400E); border: 1px solid var(--status-amber, #D97706); border-radius: var(--radius-md, 12px);">
                         <i class="fas fa-info-circle" style="margin-right: 0.5rem;"></i>
                         Timer dihentikan. Tunggu sampai pengawas melanjutkan ujian.
                     </div>
-                    <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(255,100,100,0.15); border-radius: 10px; border: 1px solid rgba(255,100,100,0.3);">
-                        <i class="fas fa-ban" style="margin-right: 0.5rem; color: #ff6b6b;"></i>
-                        <span style="color: #ff9999;">Semua aksi dinonaktifkan selama pause</span>
+                    <div style="margin-top: 1rem; padding: 0.75rem; background: var(--status-red-soft, #FEE2E2); border-radius: var(--radius-md, 12px); border: 1px solid var(--status-red, #DC2626);">
+                        <i class="fas fa-ban" style="margin-right: 0.5rem; color: var(--status-red, #DC2626);"></i>
+                        <span style="color: var(--status-red-text, #991B1B);">Semua aksi dinonaktifkan selama pause</span>
                     </div>
-                    <div style="margin-top: 1.5rem; font-size: 0.85rem; color: #666;">
+                    <div style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-muted, #78716C);">
                         <span id="pause-elapsed-timer">00:00</span> sejak di-pause
                     </div>
                 </div>
@@ -1485,7 +1498,13 @@ class ExamSystem {
     // ============================================================================
 
     initWebSocket() {
-        if (!this.wsReconnectEnabled) {
+        if (!this.wsReconnectEnabled || this.wsAuthFailed) {
+            return;
+        }
+
+        this.ensureWsOnlineListener();
+        if (navigator.onLine === false) {
+            this.scheduleWebSocketReconnect('offline');
             return;
         }
 
@@ -1524,12 +1543,16 @@ class ExamSystem {
                 console.log('✅ Exam WebSocket Connected');
                 this.wsReconnectAttempts = 0;
                 this.wsAuthFailed = false;
-                // Start heartbeat every 30 seconds
+                this.clearWsHeartbeat();
+                // Start heartbeat every 45 seconds
                 this.wsHeartbeatInterval = setInterval(() => {
+                    if (!navigator.onLine || document.hidden) {
+                        return;
+                    }
                     if (this.examSocket && this.examSocket.readyState === WebSocket.OPEN) {
                         this.examSocket.send(JSON.stringify({ type: 'heartbeat', timestamp: new Date().toISOString() }));
                     }
-                }, 30000);
+                }, 45000);
             };
 
             this.examSocket.onmessage = (event) => {
@@ -1570,8 +1593,36 @@ class ExamSystem {
         }
     }
 
+    ensureWsOnlineListener() {
+        if (this._wsOnlineListener) {
+            return;
+        }
+        this._wsOnlineListener = () => {
+            if (!this.wsReconnectEnabled || this.wsAuthFailed) {
+                return;
+            }
+            if (
+                this.examSocket &&
+                (this.examSocket.readyState === WebSocket.OPEN || this.examSocket.readyState === WebSocket.CONNECTING)
+            ) {
+                return;
+            }
+            if (this.wsReconnectTimer) {
+                clearTimeout(this.wsReconnectTimer);
+                this.wsReconnectTimer = null;
+            }
+            this.wsReconnectAttempts = 0;
+            this.scheduleWebSocketReconnect('network_online', 500 + Math.round(Math.random() * 2500));
+        };
+        window.addEventListener('online', this._wsOnlineListener);
+    }
+
     scheduleWebSocketReconnect(reason = 'unknown', forcedDelayMs = null) {
         if (!this.wsReconnectEnabled || this.wsAuthFailed) {
+            return;
+        }
+        this.ensureWsOnlineListener();
+        if (navigator.onLine === false) {
             return;
         }
         if (this.wsReconnectTimer) {
@@ -1584,7 +1635,9 @@ class ExamSystem {
             return;
         }
 
-        const delayMs = forcedDelayMs ?? Math.min(30000, 1000 * (2 ** (this.wsReconnectAttempts - 1)));
+        const baseDelay = Math.min(60000, 2000 * (2 ** (this.wsReconnectAttempts - 1)));
+        const jitteredDelay = Math.round(baseDelay * (0.7 + Math.random() * 0.6));
+        const delayMs = forcedDelayMs ?? jitteredDelay;
         console.log(`🔄 WebSocket reconnect attempt ${this.wsReconnectAttempts} in ${delayMs}ms (reason=${reason})`);
 
         this.wsReconnectTimer = setTimeout(() => {
@@ -1708,43 +1761,46 @@ class ExamSystem {
                 left: 0;
                 right: 0;
                 bottom: 0;
-                background: rgba(0, 0, 0, 0.95);
+                background: rgba(30, 32, 30, 0.72);
                 z-index: 99999;
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 flex-direction: column;
                 padding: 2rem;
-                animation: fadeIn 0.3s ease;
+                font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+                animation: fadeIn 0.25s ease;
             ">
                 <div style="
                     text-align: center;
                     max-width: 500px;
-                    background: linear-gradient(135deg, #1e293b, #0f172a);
-                    border: 2px solid #ef4444;
-                    border-radius: 1.5rem;
-                    padding: 3rem;
-                    box-shadow: 0 0 60px rgba(239, 68, 68, 0.3);
+                    width: 100%;
+                    background: var(--bg-surface, #FFFFFF);
+                    color: var(--text-primary, #1E201E);
+                    border: 2px solid var(--status-red, #DC2626);
+                    border-radius: var(--radius-xl, 20px);
+                    padding: 2.5rem;
+                    box-shadow: var(--shadow-md, 0 6px 18px rgba(30, 32, 30, 0.08));
                 ">
                     <div style="font-size: 5rem; margin-bottom: 1rem;">🚫</div>
                     <h1 style="
-                        color: #ef4444;
+                        color: var(--status-red, #DC2626);
                         font-size: 2rem;
                         margin-bottom: 1rem;
                         font-weight: 700;
                     ">Anda Dikeluarkan dari Ujian</h1>
                     <p style="
-                        color: #94a3b8;
+                        color: var(--text-secondary, #57534E);
                         font-size: 1.1rem;
                         margin-bottom: 1.5rem;
                         line-height: 1.6;
                     ">${reason}</p>
                     <div style="
-                        background: rgba(239, 68, 68, 0.1);
-                        border: 1px solid rgba(239, 68, 68, 0.3);
-                        border-radius: 0.75rem;
+                        background: var(--status-red-soft, #FEE2E2);
+                        border: 1px solid var(--status-red, #DC2626);
+                        border-radius: var(--radius-md, 12px);
                         padding: 1rem;
-                        color: #f87171;
+                        color: var(--status-red-text, #991B1B);
                         font-size: 0.9rem;
                     ">
                         <i class="fas fa-info-circle"></i>
@@ -1786,48 +1842,51 @@ class ExamSystem {
                 left: 0;
                 right: 0;
                 bottom: 0;
-                background: rgba(0, 0, 0, 0.95);
+                background: rgba(30, 32, 30, 0.72);
                 z-index: 999999;
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 flex-direction: column;
                 padding: 2rem;
-                animation: fadeIn 0.3s ease;
+                font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+                animation: fadeIn 0.25s ease;
             ">
                 <div style="
                     text-align: center;
                     max-width: 500px;
-                    background: linear-gradient(135deg, #1e293b, #0f172a);
-                    border: 2px solid #f59e0b;
-                    border-radius: 1.5rem;
-                    padding: 3rem;
-                    box-shadow: 0 0 60px rgba(245, 158, 11, 0.3);
+                    width: 100%;
+                    background: var(--bg-surface, #FFFFFF);
+                    color: var(--text-primary, #1E201E);
+                    border: 2px solid var(--status-amber, #D97706);
+                    border-radius: var(--radius-xl, 20px);
+                    padding: 2.5rem;
+                    box-shadow: var(--shadow-md, 0 6px 18px rgba(30, 32, 30, 0.08));
                 ">
                     <div style="font-size: 5rem; margin-bottom: 1rem;">⏸️</div>
                     <h1 style="
-                        color: #f59e0b;
+                        color: var(--status-amber, #D97706);
                         font-size: 1.8rem;
                         margin-bottom: 1rem;
                         font-weight: 700;
                     ">Ujian Ditunda / Dibatalkan</h1>
                     <p style="
-                        color: #94a3b8;
+                        color: var(--text-secondary, #57534E);
                         font-size: 1.1rem;
                         margin-bottom: 1rem;
                         line-height: 1.6;
                     ">${reason || 'Ujian telah dibatalkan atau ditunda oleh pengawas.'}</p>
                     ${cancelledBy ? `<p style="
-                        color: #64748b;
+                        color: var(--text-muted, #78716C);
                         font-size: 0.9rem;
                         margin-bottom: 1.5rem;
                     ">Oleh: <strong>${cancelledBy}</strong></p>` : ''}
                     <div style="
-                        background: rgba(245, 158, 11, 0.1);
-                        border: 1px solid rgba(245, 158, 11, 0.3);
-                        border-radius: 0.75rem;
+                        background: var(--status-amber-soft, #FEF3C7);
+                        border: 1px solid var(--status-amber, #D97706);
+                        border-radius: var(--radius-md, 12px);
                         padding: 1rem;
-                        color: #fbbf24;
+                        color: var(--status-amber-text, #92400E);
                         font-size: 0.9rem;
                         margin-bottom: 1.5rem;
                     ">
@@ -1835,16 +1894,16 @@ class ExamSystem {
                         Silakan hubungi pengawas untuk informasi lebih lanjut.
                     </div>
                     <button id="cancelled-ok-btn" style="
-                        background: linear-gradient(135deg, #f59e0b, #d97706);
-                        color: white;
+                        background: var(--cta-primary, #EA580C);
+                        color: var(--on-accent, #FFFFFF);
                         border: none;
-                        padding: 1rem 3rem;
-                        font-size: 1.1rem;
-                        font-weight: 600;
-                        border-radius: 0.75rem;
+                        padding: 0.875rem 2.5rem;
+                        font-size: 1rem;
+                        font-weight: 700;
+                        border-radius: var(--radius-md, 12px);
                         cursor: pointer;
-                        transition: all 0.3s ease;
-                        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+                        transition: background-color 0.15s ease, transform 0.15s ease;
+                        box-shadow: var(--shadow-primary, 0 2px 0 0 #C2410C);
                     ">OK, SAYA MENGERTI</button>
                 </div>
             </div>
@@ -1854,8 +1913,8 @@ class ExamSystem {
                     to { opacity: 1; }
                 }
                 #cancelled-ok-btn:hover {
-                    transform: translateY(-2px);
-                    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+                    background: var(--cta-primary-hover, #C2410C);
+                    transform: translateY(-1px);
                 }
             </style>
         `;
@@ -1897,6 +1956,8 @@ class ExamSystem {
         if (this.pauseElapsedInterval) clearInterval(this.pauseElapsedInterval);
         if (this.pendingSyncTimeout) clearTimeout(this.pendingSyncTimeout);
         if (this.textAnswerTimeout) clearTimeout(this.textAnswerTimeout);
+        if (syncWorker) syncWorker.stop();
+        if (journalWorker) journalWorker.stop();
         this.clearWsHeartbeat();
         this.wsReconnectEnabled = false;
         this.wsAuthFailed = false;
@@ -1904,6 +1965,10 @@ class ExamSystem {
         if (this.wsReconnectTimer) {
             clearTimeout(this.wsReconnectTimer);
             this.wsReconnectTimer = null;
+        }
+        if (this._wsOnlineListener) {
+            window.removeEventListener('online', this._wsOnlineListener);
+            this._wsOnlineListener = null;
         }
         if (this.examSocket) {
             this.examSocket.close();
@@ -1937,13 +2002,11 @@ class ExamSystem {
     }
 
     setupAutoSave() {
-        const jitter = Math.random() * 5000;
-        const intervalMs = this.runtimePolicy.auto_save_interval_ms || 30000;
-        setTimeout(() => {
-            this.autoSaveInterval = setInterval(() => {
-                this.autoSave();
-            }, intervalMs);
-        }, jitter);
+        // Periodic sync is handled by syncWorker and journalWorker; keep as clean no-op for compatibility.
+        if (this.autoSaveInterval) {
+            clearInterval(this.autoSaveInterval);
+            this.autoSaveInterval = null;
+        }
     }
 
     setupTimer() {
@@ -1969,24 +2032,31 @@ class ExamSystem {
         const timerElement = document.getElementById('timer-value');
         const timerContainer = document.getElementById('timer-container');
         if (timerElement) {
-            if (hours > 0) {
-                timerElement.textContent = `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-            } else {
-                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            const nextText = hours > 0
+                ? `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+                : `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            if (timerElement.textContent !== nextText) {
+                timerElement.textContent = nextText;
             }
 
-            // Apply state classes to both timer value and container
-            timerElement.classList.remove('timer-warning', 'timer-danger');
-            if (timerContainer) {
-                timerContainer.classList.remove('warning', 'danger');
-            }
+            const nextState = remaining <= 60000
+                ? 'danger'
+                : (remaining <= 300000 ? 'warning' : 'normal');
 
-            if (remaining <= 60000) {
-                timerElement.classList.add('timer-danger');
-                if (timerContainer) timerContainer.classList.add('danger');
-            } else if (remaining <= 300000) {
-                timerElement.classList.add('timer-warning');
-                if (timerContainer) timerContainer.classList.add('warning');
+            if (this._lastTimerState !== nextState) {
+                this._lastTimerState = nextState;
+                timerElement.classList.remove('timer-warning', 'timer-danger');
+                if (timerContainer) {
+                    timerContainer.classList.remove('warning', 'danger');
+                }
+
+                if (nextState === 'danger') {
+                    timerElement.classList.add('timer-danger');
+                    if (timerContainer) timerContainer.classList.add('danger');
+                } else if (nextState === 'warning') {
+                    timerElement.classList.add('timer-warning');
+                    if (timerContainer) timerContainer.classList.add('warning');
+                }
             }
         }
 
@@ -2203,7 +2273,7 @@ class ExamSystem {
                         data-option-id="${escapeAttribute(optionId)}"
                         data-label="${escapeAttribute(displayLabel)}"
                         onclick="event.stopPropagation(); ${clickHandler}"
-                        style="position:absolute; left:${slot.x}%; top:${slot.y}%; transform:translate(-50%, -50%); width:44px; height:44px; border-radius:999px; border:2px solid ${isSelected ? '#22c55e' : 'rgba(148,163,184,0.75)'}; background:${isSelected ? 'linear-gradient(135deg,#22c55e,#16a34a)' : 'rgba(15,23,42,0.8)'}; color:white; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,0.35); z-index:3;">
+                        style="position:absolute; left:${slot.x}%; top:${slot.y}%; transform:translate(-50%, -50%); width:44px; height:44px; border-radius:999px; border:2px solid ${isSelected ? 'var(--status-green, #16A34A)' : 'var(--border-strong, #D5CCC0)'}; background:${isSelected ? 'var(--status-green, #16A34A)' : 'var(--bg-surface, #FFFFFF)'}; color:${isSelected ? 'var(--on-accent, #FFFFFF)' : 'var(--text-primary, #1E201E)'}; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:var(--shadow-sm, 0 2px 6px rgba(30, 32, 30, 0.06)); z-index:3;">
                     <span class="model2-hotspot-badge">${isSelected ? '✓' : safeLabel}</span>
                 </button>
             `;
@@ -2213,11 +2283,11 @@ class ExamSystem {
             const rawLabel = (opt.option_text || '').trim();
             const fallbackLabel = letters[idx] || `${idx + 1}`;
             const displayLabel = rawLabel ? rawLabel : fallbackLabel;
-            return `<span style="padding:0.2rem 0.45rem; border:1px solid rgba(148,163,184,0.35); border-radius:0.35rem; background:rgba(15,23,42,0.45); color:#cbd5e1; font-size:0.74rem;">${escapeHtml(displayLabel)}</span>`;
+            return `<span style="padding:0.2rem 0.45rem; border:1px solid var(--border-subtle, #E8E3DA); border-radius:var(--radius-sm, 8px); background:var(--bg-surface-alt, #F3EFE8); color:var(--text-secondary, #57534E); font-size:0.74rem;">${escapeHtml(displayLabel)}</span>`;
         }).join('');
 
         return `
-            <div style="margin-bottom:0.65rem; padding:0.5rem 0.6rem; border:1px solid rgba(59,130,246,0.3); border-radius:0.45rem; background:rgba(59,130,246,0.1); color:#bfdbfe; font-size:0.8rem;">
+            <div style="margin-bottom:0.65rem; padding:0.5rem 0.6rem; border:1px solid var(--status-teal, #0D9488); border-radius:var(--radius-sm, 8px); background:var(--status-teal-soft, #CCFBF1); color:var(--status-teal-text, #115E59); font-size:0.8rem;">
                 <i class="fas fa-image"></i> Soal bergambar ditampilkan dalam mode normal.
             </div>
             <div style="position:relative; display:inline-block; max-width:100%;">
@@ -2263,14 +2333,16 @@ class ExamSystem {
         // Determine Badge Label and Color based on type
         const isTrueFalse = question.question_type === 'true_false';
         const typeLabel = isTrueFalse ? 'Benar / Salah' : 'Pilihan Ganda';
-        // Blue (#3b82f6) for Multiple Choice, Orange (#f59e0b) for True/False to distinguish
-        const badgeColor = isTrueFalse ? '#f59e0b' : '#3b82f6';
+        // Neutral surface for Multiple Choice, Amber (--status-amber-soft) for True/False
+        const badgeStyle = isTrueFalse
+            ? 'background: var(--status-amber-soft, #FEF3C7); color: var(--status-amber-text, #92400E); border: 1px solid var(--status-amber, #D97706);'
+            : 'background: var(--bg-surface-alt, #F3EFE8); color: var(--text-secondary, #57534E); border: 1px solid var(--border-subtle, #E8E3DA);';
 
         return `
             <div class="question-card fade-in">
                 <div class="question-header">
                     <span class="question-number">Soal ${index + 1} dari ${this.questions.length}</span>
-                    <span class="question-badge" style="background: ${badgeColor}; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; color: white;">${typeLabel}</span>
+                    <span class="question-badge" style="${badgeStyle} padding: 0.25rem 0.625rem; border-radius: var(--radius-sm, 8px); font-size: 0.75rem;">${typeLabel}</span>
                 </div>
                 <div class="question-text">${renderExamRichText(question.question_text)}</div>
                 ${this.renderQuestionBehaviorHint(question)}
@@ -2444,14 +2516,14 @@ class ExamSystem {
         const audioHtml = renderQuestionAudio(
             question.audio_url,
             'margin: 1.5rem 0;',
-            'width: 100%; max-width: 600px; border-radius: 0.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3);'
+            'width: 100%; max-width: 600px; border-radius: var(--radius-sm, 8px); box-shadow: var(--shadow-sm, 0 2px 6px rgba(30, 32, 30, 0.06));'
         );
 
         return `
             <div class="question-card fade-in essay">
                 <div class="question-header">
                     <span class="question-number">Soal ${index + 1} dari ${this.questions.length}</span>
-                    <span class="question-badge" style="background: #6366f1; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; color: white;">Essay</span>
+                    <span class="question-badge" style="background: var(--status-teal-soft, #CCFBF1); color: var(--status-teal-text, #115E59); border: 1px solid var(--status-teal, #0D9488); padding: 0.25rem 0.625rem; border-radius: var(--radius-sm, 8px); font-size: 0.75rem;">Essay</span>
                 </div>
                 <div class="question-text">${renderExamRichText(question.question_text)}</div>
                 ${this.renderQuestionBehaviorHint(question)}
@@ -2464,7 +2536,7 @@ class ExamSystem {
                         style="min-height: 200px; width: 100%; resize: vertical;"
                         placeholder="Ketik jawaban Anda di sini..."
                         oninput="window.examSystem.updateTextAnswer(${question.id}, this.value)">${escapeHtml(savedAnswer)}</textarea>
-                    ${minWords > 0 ? `<small style="color: #888;">Minimal ${minWords} kata</small>` : ''}
+                    ${minWords > 0 ? `<small style="color: var(--text-muted, #78716C);">Minimal ${minWords} kata</small>` : ''}
                 </div>
             </div>
             ${this.renderNavigationButtons(index)}
@@ -2481,14 +2553,14 @@ class ExamSystem {
         const audioHtml = renderQuestionAudio(
             question.audio_url,
             'margin: 1.5rem 0;',
-            'width: 100%; max-width: 600px; border-radius: 0.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3);'
+            'width: 100%; max-width: 600px; border-radius: var(--radius-sm, 8px); box-shadow: var(--shadow-sm, 0 2px 6px rgba(30, 32, 30, 0.06));'
         );
 
         return `
             <div class="question-card fade-in short-answer">
                 <div class="question-header">
                     <span class="question-number">Soal ${index + 1} dari ${this.questions.length}</span>
-                    <span class="question-badge" style="background: #10b981; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; color: white;">Isian Singkat</span>
+                    <span class="question-badge" style="background: var(--status-green-soft, #DCFCE7); color: var(--status-green-text, #15803D); border: 1px solid var(--status-green, #16A34A); padding: 0.25rem 0.625rem; border-radius: var(--radius-sm, 8px); font-size: 0.75rem;">Isian Singkat</span>
                 </div>
                 <div class="question-text">${renderExamRichText(question.question_text)}</div>
                 ${this.renderQuestionBehaviorHint(question)}
@@ -2540,10 +2612,13 @@ class ExamSystem {
             container.querySelectorAll('.model2-hotspot').forEach((item) => {
                 const isSelected = item.dataset.optionId == String(optionId);
                 item.classList.toggle('selected', isSelected);
-                item.style.border = isSelected ? '2px solid #22c55e' : '2px solid rgba(148,163,184,0.75)';
+                item.style.border = isSelected ? '2px solid var(--status-green, #16A34A)' : '2px solid var(--border-strong, #D5CCC0)';
                 item.style.background = isSelected
-                    ? 'linear-gradient(135deg,#22c55e,#16a34a)'
-                    : 'rgba(15,23,42,0.8)';
+                    ? 'var(--status-green, #16A34A)'
+                    : 'var(--bg-surface, #FFFFFF)';
+                item.style.color = isSelected
+                    ? 'var(--on-accent, #FFFFFF)'
+                    : 'var(--text-primary, #1E201E)';
                 const badge = item.querySelector('.model2-hotspot-badge');
                 if (badge) badge.textContent = isSelected ? '✓' : (item.dataset.label || '?');
             });
@@ -2579,11 +2654,11 @@ class ExamSystem {
 
                 // Update visual styling directly
                 item.style.background = isThisSelected
-                    ? 'linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.05))'
-                    : 'rgba(30, 41, 59, 0.6)';
+                    ? 'var(--cta-primary-soft, #FFF7ED)'
+                    : 'var(--bg-surface, #FFFFFF)';
                 item.style.border = isThisSelected
-                    ? '2px solid #22c55e'
-                    : '2px solid rgba(99, 102, 241, 0.3)';
+                    ? '1.5px solid var(--cta-primary, #EA580C)'
+                    : '1.5px solid var(--border-subtle, #E8E3DA)';
 
                 // Update letter/checkmark indicator
                 const letterDiv = item.querySelector('div[style*="width: 44px"]');
@@ -2592,9 +2667,9 @@ class ExamSystem {
                     const itemIndex = Array.from(container.querySelectorAll('.option-item.checkbox-option')).indexOf(item);
                     letterDiv.textContent = isThisSelected ? '✓' : (letters[itemIndex] || (itemIndex + 1));
                     letterDiv.style.background = isThisSelected
-                        ? 'linear-gradient(135deg, #22c55e, #16a34a)'
-                        : 'rgba(99, 102, 241, 0.2)';
-                    letterDiv.style.color = isThisSelected ? 'white' : '#a5b4fc';
+                        ? 'var(--cta-primary, #EA580C)'
+                        : 'var(--bg-surface-alt, #F3EFE8)';
+                    letterDiv.style.color = isThisSelected ? 'var(--on-accent, #FFFFFF)' : 'var(--text-secondary, #57534E)';
                 }
 
                 // Update hidden checkbox state
@@ -2608,10 +2683,13 @@ class ExamSystem {
                 const itemOptionId = item.dataset.optionId;
                 const isThisSelected = this.answers[questionId].some(id => String(id) === String(itemOptionId));
                 item.classList.toggle('selected', isThisSelected);
-                item.style.border = isThisSelected ? '2px solid #22c55e' : '2px solid rgba(148,163,184,0.75)';
+                item.style.border = isThisSelected ? '2px solid var(--status-green, #16A34A)' : '2px solid var(--border-strong, #D5CCC0)';
                 item.style.background = isThisSelected
-                    ? 'linear-gradient(135deg,#22c55e,#16a34a)'
-                    : 'rgba(15,23,42,0.8)';
+                    ? 'var(--status-green, #16A34A)'
+                    : 'var(--bg-surface, #FFFFFF)';
+                item.style.color = isThisSelected
+                    ? 'var(--on-accent, #FFFFFF)'
+                    : 'var(--text-primary, #1E201E)';
                 const badge = item.querySelector('.model2-hotspot-badge');
                 if (badge) badge.textContent = isThisSelected ? '✓' : (item.dataset.label || '?');
             });
@@ -2827,7 +2905,7 @@ class ExamSystem {
                 if (!journalWorker.sessionId && this.sessionId) {
                     journalWorker.start(this.sessionId);
                 }
-                await journalWorker.flushNow();
+                await journalWorker.flushNow({ force: true });
             }
         } catch (error) { console.error('Auto-save failed:', error); }
     }
@@ -3041,7 +3119,7 @@ class ExamSystem {
         const statusEl = document.getElementById('success-status');
         if (statusEl) {
             statusEl.innerHTML = `
-                <div style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem; background: linear-gradient(135deg, #22c55e, #10b981); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                <div style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--status-green-text);">
                     ${score}
                 </div>
                 <div style="font-size: 0.9rem; opacity: 0.9; color: var(--text-secondary);">Nilai Anda</div>

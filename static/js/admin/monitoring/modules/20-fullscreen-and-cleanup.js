@@ -285,8 +285,8 @@
             if (students.length === 0) {
                 grid.innerHTML = `
                     <div style="text-align: center; padding: 3rem; grid-column: 1 / -1;">
-                        <i class="fas fa-user-slash" style="font-size: 3rem; color: #64748b; margin-bottom: 1rem;"></i>
-                        <p style="color: #94a3b8;">Belum ada siswa yang mengikuti ujian</p>
+                        <i class="fas fa-user-slash" style="font-size: 3rem; color: var(--text-muted, #78716C); margin-bottom: 1rem;"></i>
+                        <p style="color: var(--text-secondary, #57534E);">Belum ada siswa yang mengikuti ujian</p>
                     </div>
                 `;
                 return;
@@ -406,8 +406,8 @@
             const confirmed = await showConfirmDialog(
                 'Force Submit Ujian',
                 'Apakah Anda yakin ingin mengumpulkan ujian siswa ini?',
-                'Ya, Submit',
-                'btn-warning'
+                'warning',
+                { confirmText: 'Ya, Submit' }
             );
 
             if (!confirmed) return;
@@ -478,9 +478,9 @@
 
             const confirmed = await showConfirmDialog(
                 'Force Kick Siswa',
-                `Apakah Anda yakin ingin mengeluarkan <strong>${studentName}</strong> dari ujian?<br><br><span style="color: #ef4444;">⚠️ Tindakan ini tidak dapat dibatalkan!</span>`,
-                'Ya, Keluarkan',
-                'btn-danger'
+                `Apakah Anda yakin ingin mengeluarkan <strong>${studentName}</strong> dari ujian?<br><br><span style="color: var(--status-red-text);">⚠️ Tindakan ini tidak dapat dibatalkan!</span>`,
+                'danger',
+                { confirmText: 'Ya, Keluarkan' }
             );
 
             if (!confirmed) return;
@@ -542,7 +542,7 @@
 
             if (fmViolationsHistory.length === 0) {
                 container.innerHTML = `
-                    <div style="text-align: center; padding: 2rem; color: #64748b;">
+                    <div style="text-align: center; padding: 2rem; color: var(--text-muted, #78716C);">
                         <i class="fas fa-shield-check" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
                         <p>Belum ada pelanggaran</p>
                     </div>
@@ -552,10 +552,10 @@
 
             // Severity color mapping
             const severityColors = {
-                'critical': { bg: 'rgba(220, 38, 38, 0.2)', border: '#dc2626', text: '#fca5a5', badge: '#dc2626' },
-                'high': { bg: 'rgba(245, 158, 11, 0.2)', border: '#f59e0b', text: '#fcd34d', badge: '#f59e0b' },
-                'medium': { bg: 'rgba(59, 130, 246, 0.2)', border: '#3b82f6', text: '#93c5fd', badge: '#3b82f6' },
-                'low': { bg: 'rgba(34, 197, 94, 0.2)', border: '#22c55e', text: '#86efac', badge: '#22c55e' }
+                'critical': { bg: 'var(--status-red-soft, #FEE2E2)', border: 'var(--status-red, #DC2626)', text: 'var(--status-red-text, #991B1B)', badge: 'var(--status-red, #DC2626)' },
+                'high': { bg: 'var(--status-amber-soft, #FEF3C7)', border: 'var(--status-amber, #D97706)', text: 'var(--status-amber-text, #92400E)', badge: 'var(--status-amber, #D97706)' },
+                'medium': { bg: 'var(--status-teal-soft, #CCFBF1)', border: 'var(--status-teal, #0D9488)', text: 'var(--status-teal-text, #115E59)', badge: 'var(--status-teal, #0D9488)' },
+                'low': { bg: 'var(--status-green-soft, #DCFCE7)', border: 'var(--status-green, #16A34A)', text: 'var(--status-green-text, #15803D)', badge: 'var(--status-green, #16A34A)' }
             };
 
             container.innerHTML = fmViolationsHistory.map(v => {
@@ -566,19 +566,19 @@
                 return `
                     <div class="fm-violation-item" style="background: ${colors.bg}; border-left: 3px solid ${colors.border}; padding: 0.75rem; margin-bottom: 0.5rem; border-radius: 6px;">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.25rem;">
-                            <div class="fm-violation-name" style="font-weight: 600; color: #fff;">${v.username}</div>
-                            <span style="background: ${colors.badge}; color: #fff; font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;">
+                            <div class="fm-violation-name" style="font-weight: 600; color: var(--text-primary, #1E201E);">${v.username}</div>
+                            <span style="background: ${colors.badge}; color: var(--on-accent, #FFFFFF); font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;">
                                 ${vInfo.severity}
                             </span>
                         </div>
                         <div class="fm-violation-type" style="display: flex; align-items: center; gap: 0.5rem; color: ${colors.text}; font-weight: 500;">
                             <i class="fas ${formatViolationType(vInfo.type).icon}"></i>
                             ${vInfo.label}
-                            <span style="background: rgba(255,255,255,0.2); padding: 1px 6px; border-radius: 10px; font-size: 0.75rem;">×${v.count}</span>
+                            <span style="background: var(--bg-surface, #FFFFFF); color: var(--text-primary, #1E201E); padding: 1px 6px; border-radius: 10px; font-size: 0.75rem;">×${v.count}</span>
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.35rem;">
-                            <div style="font-size: 0.7rem; color: #94a3b8;">${vInfo.description}</div>
-                            <div class="fm-violation-time" style="font-size: 0.7rem; color: #64748b;">${time}</div>
+                            <div style="font-size: 0.7rem; color: var(--text-secondary, #57534E);">${vInfo.description}</div>
+                            <div class="fm-violation-time" style="font-size: 0.7rem; color: var(--text-muted, #78716C);">${time}</div>
                         </div>
                     </div>
                 `;
@@ -844,7 +844,7 @@
                 container.innerHTML = `
                     <div style="text-align: center; padding: 3rem;">
                         <i class="fas fa-satellite-dish" style="font-size: 3rem; color: var(--text-secondary); margin-bottom: 1rem;"></i>
-                        <h3 style="margin-bottom: 0.5rem; color: white;">Tidak Ada Sesi Aktif</h3>
+                        <h3 style="margin-bottom: 0.5rem; color: var(--text-primary);">Tidak Ada Sesi Aktif</h3>
                         <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Belum ada peserta yang sedang mengerjakan ujian saat ini.</p>
                     </div>
                 `;
@@ -873,7 +873,7 @@
                                         <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
                                             <i class="fas fa-file-lines" style="font-size: 1.5rem; color: var(--primary);"></i>
                                             <div>
-                                                <strong style="font-size: 1.1rem; color: white;">${group.exam.title}</strong>
+                                                <strong style="font-size: 1.1rem; color: var(--text-primary);">${group.exam.title}</strong>
                                                 <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">
                                                     <i class="fas fa-clock"></i> ${formatWIB(group.exam.start_time)}
                                                 </div>
@@ -884,7 +884,7 @@
                                     <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
                                         <div style="text-align: center;">
                                             <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Total Sesi</div>
-                                            <strong style="font-size: 1.5rem; color: white;">${group.totalSessions}</strong>
+                                            <strong style="font-size: 1.5rem; color: var(--text-primary);">${group.totalSessions}</strong>
                                         </div>
                                         <div style="text-align: center;">
                                             <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Sedang Ujian</div>

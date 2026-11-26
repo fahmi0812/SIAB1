@@ -1217,10 +1217,10 @@
                 container.innerHTML = `
                     <div style="text-align: center; padding: 3rem;">
                         <i class="fas fa-satellite-dish" style="font-size: 3rem; color: var(--text-secondary); margin-bottom: 1rem;"></i>
-                        <h3 style="margin-bottom: 0.5rem; color: white;">Tidak Ada Sesi Aktif</h3>
+                        <h3 style="margin-bottom: 0.5rem; color: var(--text-primary);">Tidak Ada Sesi Aktif</h3>
                         <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Belum ada peserta yang sedang mengerjakan ujian saat ini.</p>
                         <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
-                            <div style="background: rgba(34, 197, 94, 0.1); padding: 0.75rem 1.25rem; border-radius: 0.5rem; color: white;">
+                            <div style="background: rgba(34, 197, 94, 0.1); padding: 0.75rem 1.25rem; border-radius: 0.5rem; color: var(--text-secondary);">
                                 <i class="fas fa-info-circle" style="color: var(--success);"></i>
                                 Halaman ini akan update otomatis setiap 10 detik
                             </div>
@@ -1244,7 +1244,7 @@
                                         <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
                                             <i class="fas fa-file-lines" style="font-size: 1.5rem; color: var(--primary);"></i>
                                             <div>
-                                                <strong style="font-size: 1.1rem; color: white;">${group.exam.title}</strong>
+                                                <strong style="font-size: 1.1rem; color: var(--text-primary);">${group.exam.title}</strong>
                                                 <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">
                                                     <i class="fas fa-clock"></i> ${formatWIB(group.exam.start_time)}
                                                 </div>
@@ -1255,7 +1255,7 @@
                                     <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
                                         <div style="text-align: center;">
                                             <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Total Sesi</div>
-                                            <strong style="font-size: 1.5rem; color: white;">${group.totalSessions}</strong>
+                                            <strong style="font-size: 1.5rem; color: var(--text-primary);">${group.totalSessions}</strong>
                                         </div>
                                         <div style="text-align: center;">
                                             <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Sedang Ujian</div>

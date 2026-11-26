@@ -3,6 +3,7 @@
  * Mobile-first approach with adaptive breakpoints
  */
 
+@layer components {
 /* ============================================================================
    BREAKPOINTS SYSTEM
    ============================================================================ */
@@ -67,9 +68,7 @@ body {
    ============================================================================ */
 
 /* Touch-friendly buttons */
-.btn,
-button,
-a.btn {
+:where(.btn:not(.btn-sm, .btn-lg, .btn-icon, .btn-exit), button:not(.btn-sm, .btn-lg, .btn-icon, .btn-exit, .icon-btn, .zoom-close-btn), a.btn:not(.btn-sm, .btn-lg, .btn-icon, .btn-exit)) {
     min-height: 44px;
     min-width: 44px;
     padding: 0.75rem 1.5rem;
@@ -219,7 +218,7 @@ select {
     }
 
     /* Buttons normal size */
-    .btn {
+    :where(.btn:not(.btn-sm, .btn-lg, .btn-icon, .btn-exit)) {
         min-height: auto;
         padding: 0.5rem 1rem;
         font-size: 0.875rem;
@@ -367,7 +366,7 @@ select {
 
 /* Focus visible for keyboard navigation */
 *:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--cta-primary);
     outline-offset: 2px;
 }
 
@@ -386,10 +385,12 @@ select {
 /* High contrast mode */
 @media (prefers-contrast: high) {
     :root {
-        --border-color: #000;
+        --border-subtle: #000000;
+        --border-color: #000000;
     }
 
     .btn {
         border: 2px solid currentColor;
     }
+}
 }

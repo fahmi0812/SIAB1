@@ -4,18 +4,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
+    </script>
     <title>System Monitor - SIAB1</title>
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/admin.css?v=3.2">
-    <link rel="stylesheet" href="/static/css/responsive.css?v=3.2">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
 
     <!-- Chart.js for real-time graphs -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
     <style>
-        /* System Monitor - Dark Theme Overrides */
+        /* System Monitor - Warm Paper 60-30-10 + Cheerful Tangerine */
         .monitor-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -24,12 +29,12 @@
         }
 
         .metric-card {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.8));
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 1rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
             padding: 1.25rem;
-            backdrop-filter: blur(10px);
-            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: var(--shadow-sm);
+            transition: border-color var(--transition-base), box-shadow var(--transition-base), transform var(--transition-base);
             position: relative;
             overflow: hidden;
         }
@@ -41,15 +46,15 @@
             left: 0;
             right: 0;
             height: 3px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            background: var(--cta-primary);
             opacity: 0;
-            transition: opacity 0.3s ease;
+            transition: opacity var(--transition-base);
         }
 
         .metric-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(99, 102, 241, 0.4);
-            box-shadow: 0 12px 32px rgba(99, 102, 241, 0.15);
+            transform: translateY(-2px);
+            border-color: var(--cta-primary-border);
+            box-shadow: var(--shadow-md);
         }
 
         .metric-card:hover::before {
@@ -74,7 +79,7 @@
         .metric-icon {
             width: 40px;
             height: 40px;
-            border-radius: 0.75rem;
+            border-radius: var(--radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -82,38 +87,38 @@
         }
 
         .metric-icon.cpu {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.1));
-            color: #3b82f6;
+            background: var(--cta-primary-soft);
+            color: var(--cta-primary);
         }
 
         .metric-icon.memory {
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(139, 92, 246, 0.1));
-            color: #8b5cf6;
+            background: var(--status-teal-soft);
+            color: var(--status-teal);
         }
 
         .metric-icon.disk {
-            background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(34, 211, 238, 0.1));
-            color: #22d3ee;
+            background: var(--status-amber-soft);
+            color: var(--status-amber);
         }
 
         .metric-icon.health {
-            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0.1));
-            color: #22c55e;
+            background: var(--status-green-soft);
+            color: var(--status-green);
         }
 
         .metric-icon.db {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1));
-            color: #f59e0b;
+            background: var(--status-amber-soft);
+            color: var(--status-amber);
         }
 
         .metric-icon.redis {
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.1));
-            color: #ef4444;
+            background: var(--status-red-soft);
+            color: var(--status-red);
         }
 
         .metric-icon.session {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(99, 102, 241, 0.1));
-            color: #6366f1;
+            background: var(--cta-primary-soft);
+            color: var(--cta-primary);
         }
 
         .metric-value {
@@ -143,7 +148,7 @@
             align-items: center;
             gap: 0.5rem;
             padding: 0.5rem 1rem;
-            border-radius: 2rem;
+            border-radius: var(--radius-pill);
             font-size: 0.75rem;
             font-weight: 700;
             text-transform: uppercase;
@@ -151,42 +156,29 @@
         }
 
         .status-healthy {
-            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0.1));
-            color: #22c55e;
-            border: 1px solid rgba(34, 197, 94, 0.3);
+            background: var(--status-green-soft);
+            color: var(--status-green-text);
+            border: 1px solid var(--status-green);
         }
 
         .status-degraded {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1));
-            color: #f59e0b;
-            border: 1px solid rgba(245, 158, 11, 0.3);
+            background: var(--status-amber-soft);
+            color: var(--status-amber-text);
+            border: 1px solid var(--status-amber);
         }
 
         .status-critical {
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.1));
-            color: #ef4444;
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            animation: pulse-critical 2s ease-in-out infinite;
-        }
-
-        @keyframes pulse-critical {
-
-            0%,
-            100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.7;
-            }
+            background: var(--status-red-soft);
+            color: var(--status-red-text);
+            border: 1px solid var(--status-red);
         }
 
         /* Progress Bars */
         .progress-bar {
             width: 100%;
             height: 6px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 999px;
+            background: var(--bg-surface-alt);
+            border-radius: var(--radius-pill);
             overflow: hidden;
             margin-top: 0.75rem;
         }
@@ -194,31 +186,28 @@
         .progress-fill {
             height: 100%;
             transition: width 0.5s ease, background-color 0.3s;
-            border-radius: 999px;
+            border-radius: var(--radius-pill);
         }
 
         .progress-low {
-            background: linear-gradient(90deg, #22c55e, #16a34a);
-            box-shadow: 0 0 10px rgba(34, 197, 94, 0.4);
+            background: var(--status-green);
         }
 
         .progress-medium {
-            background: linear-gradient(90deg, #f59e0b, #d97706);
-            box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+            background: var(--status-amber);
         }
 
         .progress-high {
-            background: linear-gradient(90deg, #ef4444, #dc2626);
-            box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+            background: var(--status-red);
         }
 
         /* Chart Container */
         .chart-container {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.8));
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 1rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
             padding: 1.25rem;
-            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-sm);
             margin-bottom: 1.5rem;
         }
 
@@ -246,18 +235,17 @@
             position: fixed;
             top: 80px;
             right: 20px;
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+            background: var(--bg-surface);
             padding: 0.75rem 1.25rem;
-            border-radius: 2rem;
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-md);
             display: none;
             align-items: center;
             gap: 0.75rem;
             font-size: 0.85rem;
             color: var(--text-secondary);
             z-index: 1000;
-            backdrop-filter: blur(10px);
         }
 
         .refresh-indicator.active {
@@ -267,31 +255,23 @@
         .refresh-spinner {
             width: 16px;
             height: 16px;
-            border: 2px solid rgba(99, 102, 241, 0.2);
-            border-top-color: var(--primary);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
+            border-width: 2px;
+            margin: 0;
         }
 
         /* Alert Box */
         .alert-box {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.05));
-            border: 1px solid rgba(245, 158, 11, 0.3);
-            border-left: 4px solid #f59e0b;
+            background: var(--status-amber-soft);
+            border: 1px solid var(--status-amber);
+            border-left: 4px solid var(--status-amber);
             padding: 1rem 1.25rem;
-            border-radius: 0.75rem;
+            border-radius: var(--radius-md);
             margin-bottom: 1.5rem;
         }
 
         .alert-title {
             font-weight: 600;
-            color: #f59e0b;
+            color: var(--status-amber-text);
             margin-bottom: 0.5rem;
             display: flex;
             align-items: center;
@@ -315,8 +295,6 @@
             font-size: 0.75rem;
             font-weight: 600;
             color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 1px;
             margin-bottom: 1rem;
             padding-left: 0.25rem;
         }
@@ -368,7 +346,7 @@
 
             <!-- Refresh Indicator -->
             <div class="refresh-indicator" id="refreshIndicator">
-                <div class="refresh-spinner"></div>
+                <div class="spinner refresh-spinner"></div>
                 <span>Updating...</span>
             </div>
 
@@ -526,9 +504,9 @@
 
     <!-- Scripts -->
     <script src="/static/js/mobile-nav.js"></script>
-    <script src="/static/js/api.js?v=20260423-devmenu1"></script>
+    <script src="/static/js/api.js?v=20261126-ui4"></script>
     <script src="/static/js/auth.js"></script>
-    <script src="/static/js/sidebar-loader.js"></script>
+    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
 
     <script>
         // Check auth - Admin only for system monitor
@@ -543,9 +521,16 @@
 
         function initSystemMonitor() {
 
-            // Initialize charts with dark theme
+            // Initialize charts with Warm Paper + Tangerine palette
             const ctx = document.getElementById('cpuMemoryChart').getContext('2d');
             const maxDataPoints = 12; // 60 seconds / 5 second intervals
+            const isDarkTheme = document.documentElement.dataset.theme === 'dark';
+            const chartTextColor = isDarkTheme ? '#B5AEA4' : '#57534E';
+            const chartGridColor = isDarkTheme ? 'rgba(245, 242, 236, 0.1)' : 'rgba(30, 32, 30, 0.1)';
+            const tooltipBg = isDarkTheme ? '#1F1D1A' : '#FFFFFF';
+            const tooltipTitle = isDarkTheme ? '#F5F2EC' : '#1E201E';
+            const tooltipBody = isDarkTheme ? '#B5AEA4' : '#57534E';
+            const tooltipBorder = isDarkTheme ? '#3A3630' : '#E8E3DA';
 
             const cpuMemoryChart = new Chart(ctx, {
                 type: 'line',
@@ -555,26 +540,26 @@
                         {
                             label: 'CPU Usage (%)',
                             data: [],
-                            borderColor: '#3b82f6',
-                            backgroundColor: 'rgba(59, 130, 246, 0.15)',
+                            borderColor: '#EA580C',
+                            backgroundColor: 'rgba(234, 88, 12, 0.14)',
                             borderWidth: 2,
                             tension: 0.4,
                             fill: true,
                             pointRadius: 0,
                             pointHoverRadius: 6,
-                            pointHoverBackgroundColor: '#3b82f6'
+                            pointHoverBackgroundColor: '#EA580C'
                         },
                         {
                             label: 'Memory Usage (%)',
                             data: [],
-                            borderColor: '#8b5cf6',
-                            backgroundColor: 'rgba(139, 92, 246, 0.15)',
+                            borderColor: '#0D9488',
+                            backgroundColor: 'rgba(13, 148, 136, 0.14)',
                             borderWidth: 2,
                             tension: 0.4,
                             fill: true,
                             pointRadius: 0,
                             pointHoverRadius: 6,
-                            pointHoverBackgroundColor: '#8b5cf6'
+                            pointHoverBackgroundColor: '#0D9488'
                         }
                     ]
                 },
@@ -590,22 +575,22 @@
                             beginAtZero: true,
                             max: 100,
                             grid: {
-                                color: 'rgba(255, 255, 255, 0.05)',
+                                color: chartGridColor,
                                 drawBorder: false
                             },
                             ticks: {
-                                color: '#64748b',
+                                color: chartTextColor,
                                 callback: value => value + '%',
                                 font: { size: 11 }
                             }
                         },
                         x: {
                             grid: {
-                                color: 'rgba(255, 255, 255, 0.05)',
+                                color: chartGridColor,
                                 drawBorder: false
                             },
                             ticks: {
-                                color: '#64748b',
+                                color: chartTextColor,
                                 font: { size: 11 },
                                 maxRotation: 0
                             }
@@ -617,7 +602,7 @@
                             position: 'top',
                             align: 'end',
                             labels: {
-                                color: '#94a3b8',
+                                color: chartTextColor,
                                 usePointStyle: true,
                                 pointStyle: 'circle',
                                 padding: 20,
@@ -625,10 +610,10 @@
                             }
                         },
                         tooltip: {
-                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
-                            titleColor: '#f8fafc',
-                            bodyColor: '#94a3b8',
-                            borderColor: 'rgba(99, 102, 241, 0.3)',
+                            backgroundColor: tooltipBg,
+                            titleColor: tooltipTitle,
+                            bodyColor: tooltipBody,
+                            borderColor: tooltipBorder,
                             borderWidth: 1,
                             cornerRadius: 8,
                             padding: 12
@@ -822,7 +807,7 @@
             window.refreshAll = function() {
                 const btn = document.getElementById('refreshBtn');
                 btn.disabled = true;
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memuat ulang...';
 
                 updateMetrics().finally(() => {
                     btn.disabled = false;

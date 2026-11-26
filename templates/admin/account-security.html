@@ -4,19 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
+    </script>
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <title>Keamanan Akun - Admin Panel</title>
-
-    <!-- Fonts & Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Keamanan Akun - Admin Panel | SIAB1</title>
 
     <!-- Core CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/admin.css?v=3.2">
-    <link rel="stylesheet" href="/static/css/responsive.css?v=3.2">
-    <link rel="stylesheet" href="/static/css/utilities.css">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
     <style>
         .security-stats {
             display: grid;
@@ -26,11 +26,11 @@
         }
 
         .stat-card.warning {
-            border-left: 4px solid var(--warning);
+            border-color: var(--status-amber);
         }
 
         .stat-card.success {
-            border-left: 4px solid var(--success);
+            border-color: var(--status-green);
         }
 
         .locked-accounts-table {
@@ -43,26 +43,25 @@
         .locked-accounts-table td {
             padding: 1rem;
             text-align: left;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .locked-accounts-table th {
-            background: rgba(99, 102, 241, 0.1);
+            background: var(--bg-surface-alt);
             font-weight: 600;
-            color: #ffffff;
-            /* Changed from text-primary to white */
+            color: var(--text-primary);
         }
 
         .locked-accounts-table tr:hover {
-            background: rgba(255, 255, 255, 0.02);
+            background: var(--bg-surface-hover);
         }
 
         .countdown {
-            font-family: monospace;
-            background: rgba(239, 68, 68, 0.1);
+            font-family: var(--font-mono);
+            background: var(--status-red-soft);
             padding: 0.25rem 0.5rem;
             border-radius: 0.5rem;
-            color: var(--danger);
+            color: var(--status-red-text);
         }
 
         .empty-state {
@@ -72,16 +71,18 @@
 
         .empty-state i {
             font-size: 4rem;
-            color: var(--success);
+            color: var(--status-green);
             margin-bottom: 1rem;
         }
 
         .btn-unlock {
-            background: linear-gradient(135deg, #22c55e, #16a34a);
+            background: var(--status-green);
+            color: var(--on-accent);
         }
 
         .btn-unlock-all {
-            background: linear-gradient(135deg, #f59e0b, #d97706);
+            background: var(--status-amber);
+            color: var(--on-accent);
         }
 
         .action-bar {
@@ -95,20 +96,6 @@
             display: flex;
             align-items: center;
             gap: 0.5rem;
-        }
-
-        .refresh-btn.spinning i {
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            from {
-                transform: rotate(0deg);
-            }
-
-            to {
-                transform: rotate(360deg);
-            }
         }
 
         .stat-label {
@@ -126,21 +113,6 @@
 </head>
 
 <body>
-    <div class="area">
-        <ul class="circles">
-            <li></li>
-            <li></li>
-            <li></li>
-            <li></li>
-            <li></li>
-            <li></li>
-            <li></li>
-            <li></li>
-            <li></li>
-            <li></li>
-        </ul>
-    </div>
-
     <div class="app-container">
         <!-- Sidebar -->
         <div id="sidebar-container"></div>
@@ -148,7 +120,7 @@
         <!-- Main Content -->
         <main class="main-content">
             <div class="page-header">
-                <h1 class="page-title">🔒 Keamanan Akun</h1>
+                <h1 class="page-title"><i class="fas fa-lock" aria-hidden="true"></i> Keamanan Akun</h1>
                 <div class="header-actions">
                     <button class="btn btn-secondary refresh-btn" onclick="loadLockedAccounts()">
                         <i class="fas fa-rotate"></i> Refresh
@@ -159,7 +131,7 @@
             <!-- Stats -->
             <div class="security-stats">
                 <div class="stat-card warning" id="stat-locked">
-                    <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                    <div class="stat-icon" style="background: var(--status-amber-soft); color: var(--status-amber);">
                         <i class="fas fa-lock"></i>
                     </div>
                     <div class="stat-info">
@@ -168,7 +140,7 @@
                     </div>
                 </div>
                 <div class="stat-card success">
-                    <div class="stat-icon" style="background: linear-gradient(135deg, #22c55e, #16a34a);">
+                    <div class="stat-icon" style="background: var(--status-green-soft); color: var(--status-green);">
                         <i class="fas fa-shield-halved"></i>
                     </div>
                     <div class="stat-info">
@@ -177,7 +149,7 @@
                     </div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-icon" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">
+                    <div class="stat-icon" style="background: var(--cta-primary-soft); color: var(--cta-primary);">
                         <i class="fas fa-clock-rotate-left"></i>
                     </div>
                     <div class="stat-info">
@@ -190,7 +162,7 @@
             <!-- Locked Accounts Card -->
             <div class="card">
                 <div class="action-bar">
-                    <h3 style="color: white;"><i class="fas fa-user-lock" style="color: white;"></i> Akun Terkunci</h3>
+                    <h3 style="color: var(--text-primary);"><i class="fas fa-user-lock" style="color: var(--cta-primary);"></i> Akun Terkunci</h3>
                     <button class="btn btn-unlock-all" onclick="unlockAll()" id="unlock-all-btn" style="display: none;">
                         <i class="fas fa-lock-open"></i> Unlock Semua
                     </button>
@@ -202,24 +174,24 @@
             </div>
 
             <!-- Info Card -->
-            <div class="card mt-4">
-                <h3 style="color: white;"><i class="fas fa-circle-info" style="color: white;"></i> Cara Kerja</h3>
-                <div class="mt-2" style="color: white; line-height: 1.8;">
-                    <p><strong style="color: white;">1. Rate Limit:</strong> Maksimal 500 login per IP per menit (untuk sekolah dengan NAT)
+            <div class="card mt-4" style="margin-top: 1.5rem;">
+                <h3 style="color: var(--text-primary);"><i class="fas fa-circle-info" style="color: var(--status-teal);"></i> Cara Kerja</h3>
+                <div class="mt-2" style="color: var(--text-secondary); line-height: 1.8; margin-top: 0.75rem;">
+                    <p><strong style="color: var(--text-primary);">1. Rate Limit:</strong> Maksimal 500 login per IP per menit (untuk sekolah dengan NAT)
                     </p>
-                    <p><strong style="color: white;">2. Failed Attempts:</strong> Setelah 3x gagal → muncul CAPTCHA</p>
-                    <p><strong style="color: white;">3. Account Lockout:</strong> Setelah 5x gagal → akun terkunci 15 menit</p>
-                    <p><strong style="color: white;">4. Unlock Manual:</strong> Admin/Pengawas dapat membuka kunci akun siswa secara manual</p>
+                    <p><strong style="color: var(--text-primary);">2. Failed Attempts:</strong> Setelah 3x gagal → muncul CAPTCHA</p>
+                    <p><strong style="color: var(--text-primary);">3. Account Lockout:</strong> Setelah 5x gagal → akun terkunci 15 menit</p>
+                    <p><strong style="color: var(--text-primary);">4. Unlock Manual:</strong> Admin/Pengawas dapat membuka kunci akun siswa secara manual</p>
                 </div>
             </div>
         </main>
     </div>
 
-    <script src="/static/js/api.js?v=20260306-phase4"></script>
+    <script src="/static/js/api.js?v=20261126-ui4"></script>
     <script src="/static/js/auth.js"></script>
-    <script src="/static/js/toast.js"></script>
-    <script src="/static/js/custom-confirm.js"></script>
-    <script src="/static/js/sidebar-loader.js?v=3.3"></script>
+    <script src="/static/js/toast.js?v=20261126-ui4"></script>
+    <script src="/static/js/custom-confirm.js?v=20261126-ui4"></script>
+    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
     <script>
         const currentUser = auth.getUser();
         const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'developer';

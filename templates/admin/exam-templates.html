@@ -4,23 +4,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
+    </script>
     <title>Template Ujian - Admin Panel</title>
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/admin.css">
-    <link rel="stylesheet" href="/static/css/responsive.css">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
     <style>
         /* Header Section */
         .page-header {
-            background: linear-gradient(135deg, rgba(20, 184, 166, 0.1), rgba(13, 148, 136, 0.1));
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 2rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 1.75rem 2rem;
             margin-bottom: 2rem;
-            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-sm);
         }
 
         .header-content {
@@ -38,25 +41,23 @@
         }
 
         .header-icon {
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            border-radius: 16px;
+            width: 56px;
+            height: 56px;
+            background: var(--cta-primary);
+            color: var(--on-accent);
+            border-radius: var(--radius-lg);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.75rem;
-            box-shadow: 0 8px 24px rgba(20, 184, 166, 0.3);
+            font-size: 1.5rem;
+            box-shadow: var(--shadow-sm);
         }
 
         .header-text h1 {
             font-size: 1.75rem;
             font-weight: 700;
             margin-bottom: 0.25rem;
-            background: linear-gradient(135deg, #fff, #e0e7ff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            color: var(--text-primary);
         }
 
         .header-text p {
@@ -73,27 +74,27 @@
         }
 
         .stat-card {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.8));
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
             padding: 1.5rem;
             display: flex;
             align-items: center;
             gap: 1.25rem;
-            transition: all 0.3s ease;
-            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-sm);
+            transition: border-color var(--transition-base), box-shadow var(--transition-base), transform var(--transition-base);
         }
 
         .stat-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--primary);
-            box-shadow: 0 12px 32px rgba(20, 184, 166, 0.2);
+            transform: translateY(-2px);
+            border-color: var(--cta-primary-border);
+            box-shadow: var(--shadow-md);
         }
 
         .stat-icon {
             width: 56px;
             height: 56px;
-            border-radius: 14px;
+            border-radius: var(--radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -102,13 +103,13 @@
         }
 
         .stat-icon.primary {
-            background: linear-gradient(135deg, rgba(20, 184, 166, 0.2), rgba(13, 148, 136, 0.2));
-            color: #5eead4;
+            background: var(--cta-primary-soft);
+            color: var(--cta-primary);
         }
 
         .stat-icon.success {
-            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(22, 163, 74, 0.2));
-            color: #86efac;
+            background: var(--status-green-soft);
+            color: var(--status-green);
         }
 
         .stat-content {
@@ -131,12 +132,12 @@
 
         /* Filter Section */
         .filter-section {
-            background: rgba(30, 41, 59, 0.6);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
             padding: 1.5rem;
             margin-bottom: 2rem;
-            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-sm);
         }
 
         .filter-controls {
@@ -155,12 +156,12 @@
         .search-box input {
             width: 100%;
             padding: 0.875rem 1rem 0.875rem 3rem;
-            background: rgba(15, 23, 42, 0.8);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
+            background: var(--bg-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
             color: var(--text-primary);
             font-size: 0.95rem;
-            transition: all 0.3s ease;
+            transition: border-color var(--transition-base), box-shadow var(--transition-base);
         }
 
         .search-box input::placeholder {
@@ -169,8 +170,8 @@
 
         .search-box input:focus {
             outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+            border-color: var(--cta-primary);
+            box-shadow: 0 0 0 3px var(--cta-primary-soft);
         }
 
         .search-box i {
@@ -183,58 +184,60 @@
 
         .filter-select {
             padding: 0.875rem 1rem;
-            background: rgba(15, 23, 42, 0.8);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
+            background: var(--bg-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
             color: var(--text-primary);
             font-size: 0.95rem;
             min-width: 180px;
-            transition: all 0.3s ease;
+            transition: border-color var(--transition-base), box-shadow var(--transition-base);
         }
 
         .filter-select:focus {
             outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+            border-color: var(--cta-primary);
+            box-shadow: 0 0 0 3px var(--cta-primary-soft);
         }
 
         .filter-select option {
-            background: var(--dark-card);
+            background: var(--bg-surface);
+            color: var(--text-primary);
         }
 
         .btn {
             padding: 0.7rem 1.2rem;
-            border-radius: 10px;
+            border-radius: var(--radius-md);
             font-weight: 600;
             font-size: 0.76rem;
             border: none;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: background-color var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base), transform var(--transition-base);
             display: inline-flex;
             align-items: center;
             gap: 0.4rem;
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: white;
-            box-shadow: 0 4px 16px rgba(20, 184, 166, 0.3);
+            background: var(--cta-primary);
+            color: var(--on-accent);
+            box-shadow: var(--shadow-xs);
         }
 
         .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(20, 184, 166, 0.4);
+            background: var(--cta-primary-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
         }
 
         .btn-secondary {
-            background: rgba(255, 255, 255, 0.1);
+            background: var(--bg-surface-alt);
             color: var(--text-primary);
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
         }
 
         .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.15);
-            border-color: var(--primary);
+            background: var(--bg-surface-hover);
+            border-color: var(--border-strong);
         }
 
         .btn-icon {
@@ -244,7 +247,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border-radius: 12px;
+            border-radius: var(--radius-md);
         }
 
         /* Templates Grid */
@@ -260,17 +263,16 @@
             }
         }
 
-        /* Template Card - Enhanced with Glassmorphism */
+        /* Template Card - Warm Paper */
         .template-card {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.85));
-            border: 1px solid var(--border-color);
-            border-radius: 24px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
             padding: 0;
             overflow: hidden;
-            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: border-color var(--transition-base), box-shadow var(--transition-base), transform var(--transition-base);
             position: relative;
-            backdrop-filter: blur(20px) saturate(180%);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--shadow-sm);
         }
 
         .template-card::before {
@@ -279,64 +281,14 @@
             top: 0;
             left: 0;
             right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #14b8a6, #0d9488, #ec4899, #22d3ee, #14b8a6);
-            background-size: 300% 100%;
-            animation: gradientShift 4s ease-in-out infinite;
-        }
-
-        .template-card::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: 24px;
-            padding: 2px;
-            background: linear-gradient(135deg, rgba(20, 184, 166, 0), rgba(20, 184, 166, 0.1));
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            mask-composite: exclude;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            pointer-events: none;
-        }
-
-        .template-card:hover::after {
-            opacity: 1;
-        }
-
-        @keyframes gradientShift {
-
-            0%,
-            100% {
-                background-position: 0% 50%;
-            }
-
-            50% {
-                background-position: 100% 50%;
-            }
-        }
-
-        @keyframes float {
-
-            0%,
-            100% {
-                transform: translateY(0px);
-            }
-
-            50% {
-                transform: translateY(-10px);
-            }
+            height: 3px;
+            background: var(--cta-primary);
         }
 
         .template-card:hover {
-            transform: translateY(-12px) scale(1.02);
-            border-color: rgba(20, 184, 166, 0.6);
-            box-shadow: 0 24px 56px rgba(20, 184, 166, 0.25), 0 12px 24px rgba(0, 0, 0, 0.3);
-        }
-
-        .template-card:active {
-            transform: translateY(-10px) scale(1.01);
+            transform: translateY(-4px);
+            border-color: var(--cta-primary-border);
+            box-shadow: var(--shadow-md);
         }
 
         .template-card-header {
@@ -352,40 +304,28 @@
         }
 
         .template-icon-wrapper {
-            width: 64px;
-            height: 64px;
-            border-radius: 16px;
-            background: linear-gradient(135deg, rgba(20, 184, 166, 0.2), rgba(13, 148, 136, 0.2));
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius-lg);
+            background: var(--cta-primary-soft);
+            border: 1px solid var(--cta-primary-border);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.75rem;
-            color: #c7d2fe;
-            transition: all 0.3s ease;
+            font-size: 1.5rem;
+            color: var(--cta-primary);
+            transition: transform var(--transition-base);
             position: relative;
             overflow: hidden;
         }
 
-        .template-icon-wrapper::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.1));
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
         .template-card:hover .template-icon-wrapper {
-            transform: rotate(5deg) scale(1.1);
-        }
-
-        .template-card:hover .template-icon-wrapper::before {
-            opacity: 1;
+            transform: scale(1.05);
         }
 
         .template-badge {
             padding: 0.375rem 0.875rem;
-            border-radius: 20px;
+            border-radius: var(--radius-full);
             font-size: 0.75rem;
             font-weight: 700;
             text-transform: uppercase;
@@ -393,15 +333,15 @@
         }
 
         .template-badge.public {
-            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(22, 163, 74, 0.2));
-            color: #86efac;
-            border: 1px solid rgba(34, 197, 94, 0.3);
+            background: var(--status-green-soft);
+            color: var(--status-green-text);
+            border: 1px solid var(--status-green);
         }
 
         .template-badge.private {
-            background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.2));
-            color: #fcd34d;
-            border: 1px solid rgba(251, 191, 36, 0.3);
+            background: var(--status-amber-soft);
+            color: var(--status-amber-text);
+            border: 1px solid var(--status-amber);
         }
 
         .template-title {
@@ -433,7 +373,7 @@
             display: flex;
             gap: 1.5rem;
             padding: 1rem 0;
-            border-top: 1px solid var(--border-color);
+            border-top: 1px solid var(--border-subtle);
             flex-wrap: wrap;
         }
 
@@ -446,7 +386,7 @@
         }
 
         .meta-item i {
-            color: var(--primary);
+            color: var(--cta-primary);
             font-size: 1rem;
         }
 
@@ -456,7 +396,8 @@
 
         .template-card-footer {
             padding: 1rem 1.75rem 1.75rem;
-            background: rgba(0, 0, 0, 0.2);
+            background: var(--bg-surface-alt);
+            border-top: 1px solid var(--border-subtle);
         }
 
         .template-actions {
@@ -479,76 +420,76 @@
         }
 
         .btn-use {
-            background: linear-gradient(135deg, var(--success), #059669);
-            color: white;
-            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+            background: var(--status-green);
+            color: var(--on-accent);
+            box-shadow: var(--shadow-xs);
             grid-column: 1 / -1;
         }
 
         .btn-use:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(34, 197, 94, 0.4);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
         }
 
         .btn-preview {
-            background: rgba(20, 184, 166, 0.15);
-            color: #5eead4;
-            border: 1px solid rgba(20, 184, 166, 0.3);
+            background: var(--status-teal-soft);
+            color: var(--status-teal-text);
+            border: 1px solid var(--status-teal);
         }
 
         .btn-preview:hover {
-            background: rgba(20, 184, 166, 0.25);
-            border-color: var(--primary);
+            background: var(--status-teal);
+            color: var(--on-accent);
         }
 
         .btn-publish {
-            background: rgba(16, 185, 129, 0.15);
-            color: #34d399;
-            border: 1px solid rgba(16, 185, 129, 0.3);
+            background: var(--status-green-soft);
+            color: var(--status-green-text);
+            border: 1px solid var(--status-green);
         }
 
         .btn-publish:hover {
-            background: rgba(16, 185, 129, 0.25);
-            border-color: #34d399;
+            background: var(--status-green);
+            color: var(--on-accent);
         }
 
         .btn-unpublish {
-            background: rgba(245, 158, 11, 0.15);
-            color: #fbbf24;
-            border: 1px solid rgba(245, 158, 11, 0.3);
+            background: var(--status-amber-soft);
+            color: var(--status-amber-text);
+            border: 1px solid var(--status-amber);
         }
 
         .btn-unpublish:hover {
-            background: rgba(245, 158, 11, 0.25);
-            border-color: #fbbf24;
+            background: var(--status-amber);
+            color: var(--on-accent);
         }
 
         .btn-delete {
-            background: rgba(239, 68, 68, 0.15);
-            color: #fca5a5;
-            border: 1px solid rgba(239, 68, 68, 0.3);
+            background: var(--status-red-soft);
+            color: var(--status-red-text);
+            border: 1px solid var(--status-red);
         }
 
         .btn-delete:hover {
-            background: rgba(239, 68, 68, 0.25);
-            border-color: var(--danger);
+            background: var(--status-red);
+            color: var(--on-accent);
         }
 
-        /* Empty State - Enhanced with Animation */
+        /* Empty State */
         .empty-state {
             text-align: center;
             padding: 4rem 1.6rem;
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.5), rgba(15, 23, 42, 0.5));
-            border-radius: 19px;
-            border: 2px dashed rgba(20, 184, 166, 0.3);
-            backdrop-filter: blur(10px);
-            animation: fadeIn 0.5s ease-out;
+            background: var(--bg-surface);
+            border-radius: var(--radius-xl);
+            border: 2px dashed var(--border-strong);
+            box-shadow: var(--shadow-sm);
+            animation: fadeIn 0.3s ease-out;
         }
 
         @keyframes fadeIn {
             from {
                 opacity: 0;
-                transform: translateY(20px);
+                transform: translateY(12px);
             }
 
             to {
@@ -558,23 +499,16 @@
         }
 
         .empty-icon {
-            font-size: 4.8rem;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            font-size: 4rem;
+            color: var(--cta-primary);
             margin-bottom: 1.2rem;
-            opacity: 0.7;
-            animation: float 3s ease-in-out infinite;
+            opacity: 0.75;
         }
 
         .empty-title {
             font-size: 1.4rem;
             font-weight: 700;
-            background: linear-gradient(135deg, var(--text-primary), #94a3b8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            color: var(--text-primary);
             margin-bottom: 0.8rem;
         }
 
@@ -582,10 +516,10 @@
             color: var(--text-secondary);
             margin-bottom: 2rem;
             line-height: 1.8;
-            font-size: 0.84rem;
+            font-size: 0.88rem;
         }
 
-        /* Loading - Enhanced with Pulse Effect */
+        /* Loading */
         .loading-container {
             display: flex;
             justify-content: center;
@@ -593,79 +527,20 @@
             padding: 4rem;
         }
 
-        .spinner {
-            width: 64px;
-            height: 64px;
-            border: 6px solid rgba(20, 184, 166, 0.1);
-            border-top-color: var(--primary);
-            border-right-color: var(--secondary);
-            border-radius: 50%;
-            animation: spin 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
-            position: relative;
-        }
-
-        .spinner::after {
-            content: '';
-            position: absolute;
-            inset: -20px;
-            border-radius: 50%;
-            border: 2px solid rgba(20, 184, 166, 0.1);
-            animation: pulse 1.5s ease-out infinite;
-        }
-
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        @keyframes pulse {
-            0% {
-                transform: scale(0.8);
-                opacity: 1;
-            }
-
-            100% {
-                transform: scale(1.4);
-                opacity: 0;
-            }
-        }
-
         /* Skeleton Loading */
         .skeleton-card {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.6), rgba(15, 23, 42, 0.6));
-            border: 1px solid var(--border-color);
-            border-radius: 24px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
             padding: 1.75rem;
             overflow: hidden;
             position: relative;
         }
 
-        .skeleton-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(90deg,
-                    transparent 0%,
-                    rgba(255, 255, 255, 0.05) 50%,
-                    transparent 100%);
-            animation: shimmer 2s ease-in-out infinite;
-        }
-
-        @keyframes shimmer {
-            0% {
-                transform: translateX(-100%);
-            }
-
-            100% {
-                transform: translateX(100%);
-            }
-        }
-
         .skeleton-line {
             height: 16px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
+            background: var(--bg-surface-alt);
+            border-radius: var(--radius-sm);
             margin-bottom: 12px;
         }
 
@@ -680,24 +555,22 @@
         }
 
         /* Modal Improvements */
-
         .modal-content {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(20px);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
         }
 
         .modal-header {
-            border-bottom: 1px solid var(--border-color);
-            padding: 2rem;
-            background: linear-gradient(135deg, rgba(20, 184, 166, 0.1), rgba(13, 148, 136, 0.1));
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 1.5rem 2rem;
+            background: var(--bg-surface-alt);
         }
 
         .modal-title {
             font-weight: 700;
-            font-size: 1.5rem;
+            font-size: 1.35rem;
             display: flex;
             align-items: center;
             gap: 0.75rem;
@@ -707,8 +580,9 @@
         .modal-title i {
             width: 40px;
             height: 40px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            border-radius: 10px;
+            background: var(--cta-primary);
+            color: var(--on-accent);
+            border-radius: var(--radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -720,9 +594,9 @@
         }
 
         .modal-footer {
-            border-top: 1px solid var(--border-color);
+            border-top: 1px solid var(--border-subtle);
             padding: 1.5rem 2rem;
-            background: rgba(0, 0, 0, 0.2);
+            background: var(--bg-surface-alt);
         }
 
         .form-label {
@@ -742,12 +616,12 @@
         .form-select {
             width: 100%;
             padding: 0.875rem 1rem;
-            background: rgba(15, 23, 42, 0.8);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
+            background: var(--bg-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
             color: var(--text-primary);
             font-size: 0.95rem;
-            transition: all 0.3s ease;
+            transition: border-color var(--transition-base), box-shadow var(--transition-base);
         }
 
         .form-control::placeholder {
@@ -757,13 +631,13 @@
         .form-control:focus,
         .form-select:focus {
             outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
-            background: rgba(15, 23, 42, 0.95);
+            border-color: var(--cta-primary);
+            box-shadow: 0 0 0 3px var(--cta-primary-soft);
+            background: var(--bg-surface);
         }
 
         .form-select option {
-            background: var(--dark-card);
+            background: var(--bg-surface);
             color: var(--text-primary);
         }
 
@@ -800,17 +674,17 @@
         }
 
         .preview-stat {
-            background: rgba(20, 184, 166, 0.1);
+            background: var(--cta-primary-soft);
             padding: 1.25rem;
-            border-radius: 12px;
+            border-radius: var(--radius-md);
             text-align: center;
-            border: 1px solid rgba(20, 184, 166, 0.2);
+            border: 1px solid var(--cta-primary-border);
         }
 
         .preview-stat-value {
             font-size: 1.75rem;
             font-weight: 700;
-            color: #5eead4;
+            color: var(--cta-primary);
             margin-bottom: 0.25rem;
         }
 
@@ -831,25 +705,25 @@
         }
 
         .question-list::-webkit-scrollbar-track {
-            background: rgba(0, 0, 0, 0.2);
+            background: var(--bg-surface-alt);
             border-radius: 4px;
         }
 
         .question-list::-webkit-scrollbar-thumb {
-            background: var(--primary);
+            background: var(--border-strong);
             border-radius: 4px;
         }
 
         .question-item {
-            background: rgba(15, 23, 42, 0.6);
+            background: var(--bg-surface-alt);
             padding: 1rem;
-            border-radius: 10px;
+            border-radius: var(--radius-md);
             margin-bottom: 0.75rem;
-            border-left: 3px solid var(--primary);
+            border: 1px solid var(--border-subtle);
         }
 
         .question-number {
-            color: var(--primary);
+            color: var(--cta-primary);
             font-weight: 700;
             margin-right: 0.5rem;
         }
@@ -872,37 +746,36 @@
         .toast {
             min-width: 300px;
             padding: 1.25rem 1.5rem;
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            backdrop-filter: blur(20px);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
             display: flex;
             align-items: center;
             gap: 1rem;
-            animation: slideIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: slideIn 0.25s ease-out;
         }
 
         .toast.success {
-            border-left: 4px solid var(--success);
+            border-left: 4px solid var(--status-green);
         }
 
         .toast.error {
-            border-left: 4px solid var(--danger);
+            border-left: 4px solid var(--status-red);
         }
 
         .toast.warning {
-            border-left: 4px solid var(--warning);
+            border-left: 4px solid var(--status-amber);
         }
 
         .toast.info {
-            border-left: 4px solid var(--info);
+            border-left: 4px solid var(--status-teal);
         }
 
         .toast-icon {
             width: 40px;
             height: 40px;
-            border-radius: 10px;
+            border-radius: var(--radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -911,23 +784,23 @@
         }
 
         .toast.success .toast-icon {
-            background: rgba(34, 197, 94, 0.2);
-            color: #86efac;
+            background: var(--status-green-soft);
+            color: var(--status-green);
         }
 
         .toast.error .toast-icon {
-            background: rgba(239, 68, 68, 0.2);
-            color: #fca5a5;
+            background: var(--status-red-soft);
+            color: var(--status-red);
         }
 
         .toast.warning .toast-icon {
-            background: rgba(251, 191, 36, 0.2);
-            color: #fcd34d;
+            background: var(--status-amber-soft);
+            color: var(--status-amber);
         }
 
         .toast.info .toast-icon {
-            background: rgba(34, 211, 238, 0.2);
-            color: #67e8f9;
+            background: var(--status-teal-soft);
+            color: var(--status-teal);
         }
 
         .toast-message {
@@ -962,7 +835,12 @@
     </style>
 </head>
 
-<body>
+<body class="preload">
+    <script>
+        window.addEventListener('load', () => {
+            document.body.classList.remove('preload');
+        });
+    </script>
     <div class="app-container">
         <!-- Sidebar -->
         <div id="sidebar-container"></div>
@@ -1018,7 +896,7 @@
                         <option value="public">Template Publik</option>
                         <option value="private">Template Private</option>
                     </select>
-                    <button class="btn btn-icon btn-secondary" onclick="loadTemplates()" title="Refresh">
+                    <button class="btn btn-icon btn-secondary" onclick="loadTemplates()" title="Refresh" aria-label="Refresh">
                         <i class="fas fa-rotate"></i>
                     </button>
                 </div>
@@ -1047,47 +925,43 @@
                 <input type="hidden" id="use-template-id">
 
                 <div class="mb-3">
-                    <label class="form-label" style="color: white;">Template</label>
+                    <label class="form-label">Template</label>
                     <div
-                        style="padding: 1rem; background: rgba(20, 184, 166, 0.1); border-radius: 10px; border: 1px solid rgba(20, 184, 166, 0.2);">
-                        <strong id="use-template-name" style="color: #5eead4;"></strong>
+                        style="padding: 1rem; background: var(--cta-primary-soft); border-radius: var(--radius-md); border: 1px solid var(--cta-primary-border);">
+                        <strong id="use-template-name" style="color: var(--cta-primary);"></strong>
                     </div>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label" style="color: white;">Judul Ujian <span
-                            style="color: #ef4444;">*</span></label>
-                    <input type="text" class="form-control" id="use-exam-title" required
-                        style="background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border-color); color: white;">
+                    <label class="form-label">Judul Ujian <span
+                            style="color: var(--status-red);">*</span></label>
+                    <input type="text" class="form-control" id="use-exam-title" required>
                 </div>
 
                 <!-- Description removed as requested -->
 
                 <div class="row mb-3">
                     <div class="col-md-6">
-                        <label class="form-label" style="color: white;">Waktu Mulai <span
-                                style="color: #ef4444;">*</span></label>
-                        <input type="datetime-local" class="form-control" id="use-start-time" required
-                            style="background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border-color); color: white;">
+                        <label class="form-label">Waktu Mulai <span
+                                style="color: var(--status-red);">*</span></label>
+                        <input type="datetime-local" class="form-control" id="use-start-time" required>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label" style="color: white;">Waktu Selesai <span
-                                style="color: #ef4444;">*</span></label>
-                        <input type="datetime-local" class="form-control" id="use-end-time" required
-                            style="background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border-color); color: white;">
+                        <label class="form-label">Waktu Selesai <span
+                                style="color: var(--status-red);">*</span></label>
+                        <input type="datetime-local" class="form-control" id="use-end-time" required>
                     </div>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label" style="color: white;">Kelas yang Diizinkan <small
-                            style="color: #94a3b8;">(opsional)</small></label>
+                    <label class="form-label">Kelas yang Diizinkan <small>(opsional)</small></label>
 
-                    <div id="use-allowed-classes-container" style="background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; max-height: 150px; overflow-y: auto;">
-                        <div style="text-align: center; color: #94a3b8; padding: 1rem;">
+                    <div id="use-allowed-classes-container" style="background: var(--bg-main); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; max-height: 150px; overflow-y: auto;">
+                        <div style="text-align: center; color: var(--text-secondary); padding: 1rem;">
                             <i class="fas fa-spinner fa-spin"></i> Memuat daftar kelas...
                         </div>
                     </div>
-                    <small style="color: #94a3b8; display: block; margin-top: 0.5rem;">Centang kelas yang diizinkan. Jika tidak ada yang dicentang, ujian terbuka untuk semua kelas.</small>
+                    <small style="color: var(--text-secondary); display: block; margin-top: 0.5rem;">Centang kelas yang diizinkan. Jika tidak ada yang dicentang, ujian terbuka untuk semua kelas.</small>
                 </div>
 
                 <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem;">
@@ -1103,24 +977,24 @@
     <!-- Confirm Delete Modal - CUSTOM -->
     <div class="custom-modal-overlay" id="deleteTemplateModal" style="display: none;">
         <div class="custom-modal-box" style="max-width: 500px;">
-            <div class="custom-modal-header" style="background: rgba(239, 68, 68, 0.1);">
-                <h5 class="custom-modal-title" style="color: #fca5a5;">
-                    <i class="fas fa-trash-can" style="background: rgba(239, 68, 68, 0.2);"></i>
+            <div class="custom-modal-header" style="background: var(--status-red-soft);">
+                <h5 class="custom-modal-title" style="color: var(--status-red-text);">
+                    <i class="fas fa-trash-can" style="background: var(--status-red); color: var(--on-accent);"></i>
                     Hapus Template
                 </h5>
                 <button type="button" class="custom-close-btn" onclick="closeDeleteModal()">&times;</button>
             </div>
             <div class="custom-modal-body">
                 <input type="hidden" id="delete-template-id">
-                <p style="font-size: 1.1rem; margin-bottom: 1rem;">Apakah Anda yakin ingin menghapus template ini?</p>
-                <div style="padding: 1rem; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 10px; margin-bottom: 1.5rem;">
-                    <i class="fas fa-exclamation-triangle" style="color: #fca5a5; margin-right: 0.5rem;"></i>
-                    <span style="color: #fca5a5;">Tindakan ini tidak dapat dibatalkan.</span>
+                <p style="font-size: 1.05rem; margin-bottom: 1rem; color: var(--text-primary);">Apakah Anda yakin ingin menghapus template ini?</p>
+                <div style="padding: 1rem; background: var(--status-red-soft); border: 1px solid var(--status-red); border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+                    <i class="fas fa-exclamation-triangle" style="color: var(--status-red-text); margin-right: 0.5rem;"></i>
+                    <span style="color: var(--status-red-text);">Tindakan ini tidak dapat dibatalkan.</span>
                 </div>
 
                 <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
                     <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Batal</button>
-                    <button type="button" class="btn btn-delete" style="background: #ef4444; color: white; border: none;" onclick="confirmDeleteTemplate(event)">
+                    <button type="button" class="btn btn-delete" style="background: var(--status-red); color: var(--on-accent); border: none;" onclick="confirmDeleteTemplate(event)">
                         <i class="fas fa-trash-can"></i> Ya, Hapus
                     </button>
                 </div>
@@ -1152,8 +1026,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(5px);
+            background: rgba(30, 32, 30, 0.55);
             z-index: 99999;
             display: flex;
             align-items: center;
@@ -1162,29 +1035,30 @@
         }
 
         .custom-modal-box {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
             max-width: 800px;
             width: 100%;
             max-height: 90vh;
             overflow-y: auto;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            box-shadow: var(--shadow-md);
+            color: var(--text-primary);
         }
 
         .custom-modal-header {
-            padding: 2rem;
-            border-bottom: 1px solid var(--border-color);
-            background: linear-gradient(135deg, rgba(20, 184, 166, 0.1), rgba(13, 148, 136, 0.1));
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-subtle);
+            background: var(--bg-surface-alt);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-radius: 20px 20px 0 0;
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
         }
 
         .custom-modal-title {
             font-weight: 700;
-            font-size: 1.5rem;
+            font-size: 1.35rem;
             display: flex;
             align-items: center;
             gap: 0.75rem;
@@ -1195,62 +1069,52 @@
         .custom-modal-title i {
             width: 40px;
             height: 40px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            border-radius: 10px;
+            background: var(--cta-primary);
+            color: var(--on-accent);
+            border-radius: var(--radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
         .custom-close-btn {
-            background: rgba(255, 255, 255, 0.1);
-            border: none;
-            color: white;
-            font-size: 1.5rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 1.35rem;
             width: 40px;
             height: 40px;
             border-radius: 50%;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: background-color var(--transition-base), color var(--transition-base), border-color var(--transition-base);
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
         .custom-close-btn:hover {
-            background: rgba(239, 68, 68, 0.3);
-            transform: rotate(90deg);
+            background: var(--status-red-soft);
+            color: var(--status-red);
+            border-color: var(--status-red);
         }
 
         .custom-modal-body {
             padding: 2rem;
-            color: white !important;
-        }
-
-        /* Force all text inside modal to be white */
-        .custom-modal-body * {
-            color: white !important;
+            color: var(--text-primary);
         }
 
         .custom-modal-body .preview-stat-label,
         .custom-modal-body small,
         .custom-modal-body .text-secondary {
-            color: #94a3b8 !important;
-        }
-
-        /* Fix datetime calendar icon to be white/visible */
-        input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-            filter: invert(1);
-            cursor: pointer;
+            color: var(--text-secondary);
         }
     </style>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/static/js/auth.js?v=20260423-devmenu1"></script>
-    <script src="/static/js/api.js?v=20260423-devmenu1"></script>
-    <script src="/static/js/sidebar-loader.js?v=20260423-devmenu1"></script>
+    <script src="/static/js/api.js?v=20261126-ui4"></script>
+    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
     <script src="/static/js/exam-templates.js?v=20260312-hotfix-draft1"></script>
-    <script src="/static/js/modern-modals.js?v=20260306-phase10"></script>
+    <script src="/static/js/modern-modals.js?v=20261126-ui4"></script>
     <script src="/static/js/universal-modal-fix.js"></script>
     <script>
         // Check authentication + role
@@ -1470,7 +1334,7 @@
                                 <i class="fas fa-file-lines"></i>
                             </div>
                             <span class="template-badge ${template.is_public ? 'public' : 'private'}">
-                                ${template.is_public ? '🌍 Publik' : '🔒 Private'}
+                                ${template.is_public ? '<i class="fas fa-globe" aria-hidden="true"></i> Publik' : '<i class="fas fa-lock" aria-hidden="true"></i> Privat'}
                             </span>
                         </div>
                         <h3 class="template-title">${escapeHtml(template.name)}</h3>
@@ -1510,7 +1374,7 @@
 
         async function handleTogglePublic(templateId, makePublic, templateName) {
             const action = makePublic ? 'mempublikasikan' : 'memprivatkan';
-            const confirmTitle = makePublic ? '🌍 Publikasikan Template' : '🔒 Privatkan Template';
+            const confirmTitle = makePublic ? 'Publikasikan Template' : 'Privatkan Template';
             const confirmMsg = makePublic
                 ? `Apakah Anda yakin ingin mempublikasikan template "${templateName}"? Template ini akan dapat dilihat dan digunakan oleh semua guru.`
                 : `Apakah Anda yakin ingin memprivatkan template "${templateName}"? Template ini hanya akan terlihat oleh Anda dan Admin.`;
@@ -1563,7 +1427,7 @@
 
             // Load Classes for Checkbox List
             const classContainer = document.getElementById('use-allowed-classes-container');
-            classContainer.innerHTML = '<div style="text-align: center; color: #94a3b8; padding: 1rem;"><i class="fas fa-spinner fa-spin"></i> Memuat daftar kelas...</div>';
+            classContainer.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 1rem;"><i class="fas fa-spinner fa-spin"></i> Memuat daftar kelas...</div>';
 
             try {
                 // Fetch classes from API
@@ -1571,17 +1435,17 @@
 
                 if (classes && classes.length > 0) {
                     classContainer.innerHTML = classes.map(cls => `
-                        <label style="display: flex; align-items: center; padding: 0.25rem 0; cursor: pointer; color: white;">
-                            <input type="checkbox" class="class-checkbox" value="${cls}" style="margin-right: 0.75rem; width: 16px; height: 16px; accent-color: var(--primary);">
+                        <label style="display: flex; align-items: center; padding: 0.25rem 0; cursor: pointer; color: var(--text-primary);">
+                            <input type="checkbox" class="class-checkbox" value="${cls}" style="margin-right: 0.75rem; width: 16px; height: 16px; accent-color: var(--cta-primary);">
                             ${cls}
                         </label>
                     `).join('');
                 } else {
-                    classContainer.innerHTML = '<div style="text-align: center; color: #94a3b8; padding: 1rem;">Tidak ada data kelas ditemukan.</div>';
+                    classContainer.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 1rem;">Tidak ada data kelas ditemukan.</div>';
                 }
             } catch (error) {
                 console.error('Failed to load classes:', error);
-                classContainer.innerHTML = '<div style="text-align: center; color: #ef4444; padding: 1rem;">Gagal memuat kelas.</div>';
+                classContainer.innerHTML = '<div style="text-align: center; color: var(--status-red); padding: 1rem;">Gagal memuat kelas.</div>';
             }
 
             // OPEN CUSTOM MODAL!
@@ -1718,34 +1582,34 @@
             const pgkType = q.pgk_type || (q.question_settings && q.question_settings.pgk_type) || null;
             const settings = q.question_settings || {};
 
-            let html = `<div class="question-item" style="background: rgba(15, 23, 42, 0.6); padding: 1.25rem; border-radius: 12px; margin-bottom: 1rem; border-left: 4px solid var(--primary);">`;
+            let html = `<div class="question-item" style="background: var(--bg-surface-alt); padding: 1.25rem; border-radius: var(--radius-md); margin-bottom: 1rem; border: 1px solid var(--border-subtle); border-left: 4px solid var(--cta-primary);">`;
 
             // Header: Number, Type, Points
             html += `
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
                     <div style="display: flex; gap: 0.75rem;">
-                        <span class="question-number" style="font-size: 1.1rem; color: var(--primary); font-weight: 700;">${index + 1}.</span>
+                        <span class="question-number" style="font-size: 1.1rem; color: var(--cta-primary); font-weight: 700;">${index + 1}.</span>
                         <div style="flex: 1;">
                             <div class="question-text" style="font-size: 1rem; color: var(--text-primary); margin-bottom: 0.5rem; line-height: 1.5;">
                                 ${q.question_text || '<em style="color: var(--text-secondary);">Pertanyaan kosong</em>'}
                             </div>
                             <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-                                <span class="badge" style="background: rgba(255,255,255,0.1); font-size: 0.75rem; color: var(--text-secondary); padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1);">
+                                <span class="badge" style="background: var(--bg-surface); font-size: 0.75rem; color: var(--text-secondary); padding: 2px 8px; border-radius: 4px; border: 1px solid var(--border-subtle);">
                                     ${getQuestionTypeLabel(q.question_type)}
                                 </span>
                                 ${q.question_type === 'multiple_choice_complex' ?
-                                    `<span class="badge" style="background: rgba(168, 85, 247, 0.15); color: #d8b4fe; font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(168, 85, 247, 0.2);">
+                                    `<span class="badge" style="background: var(--cta-primary-soft); color: var(--cta-primary); font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--cta-primary-border);">
                                         ${pgkType === 'table_validation' ? 'Tabel Validasi' : 'Pilihan Jamak'}
                                      </span>` : ''}
                                 ${q.difficulty_level ?
-                                    `<span class="badge" style="background: rgba(59, 130, 246, 0.15); color: #93c5fd; font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(59, 130, 246, 0.2);">
+                                    `<span class="badge" style="background: var(--status-teal-soft); color: var(--status-teal-text); font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--status-teal);">
                                         ${q.difficulty_level.charAt(0).toUpperCase() + q.difficulty_level.slice(1)}
                                      </span>` : ''}
                             </div>
                         </div>
                     </div>
                     <div style="text-align: right; min-width: 60px;">
-                        <span style="font-weight: 600; color: #5eead4; font-size: 0.9rem; background: rgba(20, 184, 166, 0.1); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(20, 184, 166, 0.2);">${parseFloat(q.points || 0).toLocaleString('id-ID')} Poin</span>
+                        <span style="font-weight: 600; color: var(--cta-primary); font-size: 0.9rem; background: var(--cta-primary-soft); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--cta-primary-border);">${parseFloat(q.points || 0).toLocaleString('id-ID')} Poin</span>
                     </div>
                 </div>
             `;
@@ -1753,8 +1617,8 @@
             // Stimulus (HOTS)
             if (q.stimulus) {
                 html += `
-                    <div style="background: rgba(245, 158, 11, 0.05); padding: 1rem; border-radius: 8px; margin-bottom: 1rem; color: #fbbf24; border-left: 3px solid #f59e0b; font-size: 0.95rem;">
-                        <strong style="display: block; margin-bottom: 0.25rem; font-size: 0.85rem; opacity: 0.8; text-transform: uppercase;">Stimulus / Bacaan:</strong>
+                    <div style="background: var(--status-amber-soft); padding: 1rem; border-radius: 8px; margin-bottom: 1rem; color: var(--status-amber-text); border-left: 3px solid var(--status-amber); font-size: 0.95rem;">
+                        <strong style="display: block; margin-bottom: 0.25rem; font-size: 0.85rem; opacity: 0.9; text-transform: uppercase;">Stimulus / Bacaan:</strong>
                         ${escapeHtml(q.stimulus)}
                     </div>
                 `;
@@ -1762,11 +1626,11 @@
 
             // Media
             if (q.image_url) {
-                html += `<img src="${q.image_url}" style="max-width: 100%; max-height: 250px; border-radius: 8px; margin-bottom: 1rem; border: 1px solid rgba(255,255,255,0.1); display: block;">`;
+                html += `<img src="${q.image_url}" style="max-width: 100%; max-height: 250px; border-radius: 8px; margin-bottom: 1rem; border: 1px solid var(--border-subtle); display: block;">`;
             }
             if (q.audio_url) {
                 html += `
-                    <div style="margin-bottom: 1rem; padding: 0.5rem; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                    <div style="margin-bottom: 1rem; padding: 0.5rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px;">
                         <audio controls style="width: 100%; height: 36px;">
                             <source src="${q.audio_url}" type="audio/mpeg">
                             Your browser does not support the audio element.
@@ -1776,9 +1640,9 @@
             }
             if (q.video_url) {
                 html += `
-                    <div style="margin-bottom: 1rem; padding: 0.5rem; background: rgba(255, 0, 0, 0.1); border-radius: 8px; display: flex; align-items: center; gap: 0.5rem; color: #fca5a5;">
+                    <div style="margin-bottom: 1rem; padding: 0.5rem; background: var(--status-red-soft); border-radius: 8px; display: flex; align-items: center; gap: 0.5rem; color: var(--status-red-text);">
                         <i class="fab fa-youtube"></i>
-                        <a href="${q.video_url}" target="_blank" style="color: #fca5a5; text-decoration: none;">Link Video YouTube</a>
+                        <a href="${q.video_url}" target="_blank" style="color: var(--status-red-text); text-decoration: none;">Link Video YouTube</a>
                     </div>
                 `;
             }
@@ -1794,12 +1658,12 @@
 
                         html += `
                             <div style="display: flex; gap: 0.75rem; margin-bottom: 0.5rem; align-items: flex-start;">
-                                <div style="width: 24px; height: 24px; min-width: 24px; border-radius: ${q.question_type === 'multiple_choice' ? '50%' : '4px'}; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--text-secondary); border: 1px solid rgba(255,255,255,0.1); margin-top: 2px;">
+                                <div style="width: 24px; height: 24px; min-width: 24px; border-radius: ${q.question_type === 'multiple_choice' ? '50%' : '4px'}; background: var(--bg-surface); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--text-secondary); border: 1px solid var(--border-subtle); margin-top: 2px;">
                                     ${q.question_type === 'true_false' ? (i===0?'B':'S') : String.fromCharCode(65 + i)}
                                 </div>
-                                <div style="flex: 1; color: var(--text-secondary); ${isCorrect ? 'color: #86efac; font-weight: 500;' : ''} line-height: 1.4;">
+                                <div style="flex: 1; color: ${isCorrect ? 'var(--status-green-text)' : 'var(--text-secondary)'}; ${isCorrect ? 'font-weight: 600;' : ''} line-height: 1.4;">
                                     ${escapeHtml(optText)}
-                                    ${isCorrect ? '<i class="fas fa-check-circle" style="margin-left: 0.5rem; color: #86efac; font-size: 0.9em;"></i>' : ''}
+                                    ${isCorrect ? '<i class="fas fa-check-circle" style="margin-left: 0.5rem; color: var(--status-green); font-size: 0.9em;"></i>' : ''}
                                 </div>
                             </div>
                         `;
@@ -1819,24 +1683,24 @@
                 }
 
                 html += `
-                    <div style="overflow-x: auto; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;">
+                    <div style="overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-surface);">
                         <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem; color: var(--text-secondary);">
                             <thead>
-                                <tr style="background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.1);">
-                                    <th style="text-align: left; padding: 0.75rem 1rem;">Pernyataan</th>
-                                    <th style="text-align: center; padding: 0.75rem; width: 80px; border-left: 1px solid rgba(255,255,255,0.1);">Benar</th>
-                                    <th style="text-align: center; padding: 0.75rem; width: 80px; border-left: 1px solid rgba(255,255,255,0.1);">Salah</th>
+                                <tr style="background: var(--bg-surface-alt); border-bottom: 1px solid var(--border-subtle);">
+                                    <th style="text-align: left; padding: 0.75rem 1rem; color: var(--text-primary);">Pernyataan</th>
+                                    <th style="text-align: center; padding: 0.75rem; width: 80px; border-left: 1px solid var(--border-subtle); color: var(--text-primary);">Benar</th>
+                                    <th style="text-align: center; padding: 0.75rem; width: 80px; border-left: 1px solid var(--border-subtle); color: var(--text-primary);">Salah</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 ${statements.map((stmt, i) => `
-                                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
-                                        <td style="padding: 0.75rem 1rem;">${escapeHtml(stmt)}</td>
-                                        <td style="text-align: center; padding: 0.75rem; border-left: 1px solid rgba(255,255,255,0.1);">
-                                            ${ansArray[i] === true ? '<i class="fas fa-check-circle" style="color: #86efac; font-size: 1.1rem;"></i>' : '<span style="opacity:0.1; font-size:1.5rem;">•</span>'}
+                                    <tr style="border-bottom: 1px solid var(--border-subtle);">
+                                        <td style="padding: 0.75rem 1rem; color: var(--text-primary);">${escapeHtml(stmt)}</td>
+                                        <td style="text-align: center; padding: 0.75rem; border-left: 1px solid var(--border-subtle);">
+                                            ${ansArray[i] === true ? '<i class="fas fa-check-circle" style="color: var(--status-green); font-size: 1.1rem;"></i>' : '<span style="opacity:0.25; font-size:1.5rem;">•</span>'}
                                         </td>
-                                        <td style="text-align: center; padding: 0.75rem; border-left: 1px solid rgba(255,255,255,0.1);">
-                                            ${ansArray[i] === false ? '<i class="fas fa-check-circle" style="color: #fca5a5; font-size: 1.1rem;"></i>' : '<span style="opacity:0.1; font-size:1.5rem;">•</span>'}
+                                        <td style="text-align: center; padding: 0.75rem; border-left: 1px solid var(--border-subtle);">
+                                            ${ansArray[i] === false ? '<i class="fas fa-check-circle" style="color: var(--status-red); font-size: 1.1rem;"></i>' : '<span style="opacity:0.25; font-size:1.5rem;">•</span>'}
                                         </td>
                                     </tr>
                                 `).join('')}
@@ -1862,9 +1726,9 @@
                 Object.values(pairs).forEach(pair => {
                     if (pair.left || pair.right) {
                         html += `
-                            <div style="display: flex; gap: 1rem; align-items: center; background: rgba(255,255,255,0.03); padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+                            <div style="display: flex; gap: 1rem; align-items: center; background: var(--bg-surface); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-subtle);">
                                 <div style="flex: 1; text-align: right; color: var(--text-secondary); font-size: 0.95rem;">${escapeHtml(pair.left || '-')}</div>
-                                <div style="color: var(--primary); background: rgba(99, 102, 241, 0.1); width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem;"><i class="fas fa-arrows-alt-h"></i></div>
+                                <div style="color: var(--cta-primary); background: var(--cta-primary-soft); width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem;"><i class="fas fa-arrows-alt-h"></i></div>
                                 <div style="flex: 1; color: var(--text-primary); font-size: 0.95rem; font-weight: 500;">${escapeHtml(pair.right || '-')}</div>
                             </div>
                         `;
@@ -1877,17 +1741,17 @@
                     key = settings.acceptable_answers.join(' / ');
                 }
                 html += `
-                    <div style="background: rgba(20, 184, 166, 0.05); padding: 1rem; border-radius: 8px; border: 1px dashed rgba(20, 184, 166, 0.3);">
-                        <div style="color: #5eead4; font-size: 0.8rem; margin-bottom: 0.25rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Kunci Jawaban</div>
-                        <div style="color: white; font-family: 'Courier New', monospace; font-size: 1.1rem; font-weight: 600;">${escapeHtml(key || '-')}</div>
+                    <div style="background: var(--status-teal-soft); padding: 1rem; border-radius: 8px; border: 1px dashed var(--status-teal);">
+                        <div style="color: var(--status-teal-text); font-size: 0.8rem; margin-bottom: 0.25rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Kunci Jawaban</div>
+                        <div style="color: var(--text-primary); font-family: 'Courier New', monospace; font-size: 1.1rem; font-weight: 600;">${escapeHtml(key || '-')}</div>
                     </div>
                 `;
             } else if (q.question_type === 'essay') {
                 html += `
-                    <div style="background: rgba(255,255,255,0.03); padding: 2rem; border-radius: 8px; border: 1px dashed rgba(255,255,255,0.1); text-align: center; color: var(--text-secondary);">
-                        <i class="fas fa-align-left" style="font-size: 2rem; margin-bottom: 0.75rem; opacity: 0.3;"></i>
+                    <div style="background: var(--bg-surface); padding: 2rem; border-radius: 8px; border: 1px dashed var(--border-strong); text-align: center; color: var(--text-secondary);">
+                        <i class="fas fa-align-left" style="font-size: 2rem; margin-bottom: 0.75rem; opacity: 0.35;"></i>
                         <div style="font-size: 0.9rem;">Siswa akan menulis jawaban panjang di sini.</div>
-                        <div style="font-size: 0.8rem; opacity: 0.7; margin-top: 0.5rem;">(Penilaian Manual)</div>
+                        <div style="font-size: 0.8rem; opacity: 0.75; margin-top: 0.5rem;">(Penilaian Manual)</div>
                     </div>
                 `;
             }
@@ -1937,15 +1801,15 @@
                             <i class="fas fa-list-ol" style="color: var(--primary); margin-right: 0.5rem;"></i> Daftar Pertanyaan
                         </h6>
                         <span style="font-size: 0.85rem; color: var(--text-secondary);">
-                            Total Skor: <strong style="color: #5eead4;">${questions.reduce((sum, q) => sum + parseFloat(q.points || 0), 0)}</strong>
+                            Total Skor: <strong style="color: var(--cta-primary);">${questions.reduce((sum, q) => sum + parseFloat(q.points || 0), 0)}</strong>
                         </span>
                     </div>
 
                     <div class="question-list" style="max-height: 60vh;">
                         ${questions.length === 0
                     ? `
-                        <div style="text-align: center; padding: 4rem 2rem; border: 2px dashed rgba(255,255,255,0.1); border-radius: 12px;">
-                            <i class="fas fa-clipboard-list" style="font-size: 3rem; color: var(--text-secondary); opacity: 0.3; margin-bottom: 1rem;"></i>
+                        <div style="text-align: center; padding: 4rem 2rem; border: 2px dashed var(--border-strong); border-radius: 12px;">
+                            <i class="fas fa-clipboard-list" style="font-size: 3rem; color: var(--text-secondary); opacity: 0.35; margin-bottom: 1rem;"></i>
                             <p style="color: var(--text-secondary); font-size: 1.1rem;">Template ini belum memiliki soal.</p>
                         </div>
                       `
@@ -1954,7 +1818,7 @@
                     </div>
                 </div>
 
-                <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: flex-end; gap: 1rem;">
+                <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: flex-end; gap: 1rem;">
                     <button class="btn btn-secondary" onclick="closePreviewModal()">Tutup Preview</button>
                     <button class="btn btn-use" onclick="closePreviewModal(); handleUseTemplate(${template.id})">
                         <i class="fas fa-wand-magic-sparkles"></i> Gunakan Template Ini
@@ -2001,18 +1865,31 @@
         }
 
         function showToast(message, type = 'info') {
-            const colors = {
-                success: 'linear-gradient(135deg, rgba(34, 197, 94, 0.95), rgba(22, 163, 74, 0.95))',
-                danger: 'linear-gradient(135deg, rgba(239, 68, 68, 0.95), rgba(220, 38, 38, 0.95))',
-                warning: 'linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(217, 119, 6, 0.95))',
-                info: 'linear-gradient(135deg, rgba(20, 184, 166, 0.95), rgba(13, 148, 136, 0.95))'
+            const borderColors = {
+                success: 'var(--status-green)',
+                danger: 'var(--status-red)',
+                error: 'var(--status-red)',
+                warning: 'var(--status-amber)',
+                info: 'var(--status-teal)'
+            };
+            const iconColors = {
+                success: 'var(--status-green)',
+                danger: 'var(--status-red)',
+                error: 'var(--status-red)',
+                warning: 'var(--status-amber)',
+                info: 'var(--status-teal)'
             };
             const icons = {
                 success: 'fa-check-circle',
                 danger: 'fa-times-circle',
+                error: 'fa-times-circle',
                 warning: 'fa-exclamation-triangle',
                 info: 'fa-info-circle'
             };
+
+            const resolvedBorder = borderColors[type] || borderColors.info;
+            const resolvedIconColor = iconColors[type] || iconColors.info;
+            const resolvedIcon = icons[type] || icons.info;
 
             const toast = document.createElement('div');
             toast.style.cssText = `
@@ -2021,22 +1898,23 @@
                 right: 24px;
                 min-width: 320px;
                 max-width: 420px;
-                background: ${colors[type]};
-                border-radius: 16px;
+                background: var(--bg-surface);
+                border-radius: var(--radius-lg);
                 padding: 1.25rem 1.5rem;
-                color: white;
-                box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+                color: var(--text-primary);
+                box-shadow: var(--shadow-md);
                 z-index: 99999;
                 display: flex;
                 align-items: center;
                 gap: 1rem;
-                animation: slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-                border: 1px solid rgba(255, 255, 255, 0.2);
+                animation: slideInRight 0.3s ease;
+                border: 1px solid var(--border-subtle);
+                border-left: 4px solid ${resolvedBorder};
             `;
             toast.innerHTML = `
-                <i class="fas ${icons[type]}" style="font-size: 1.5rem;"></i>
+                <i class="fas ${resolvedIcon}" style="font-size: 1.35rem; color: ${resolvedIconColor};"></i>
                 <span style="flex: 1; font-weight: 500; line-height: 1.5;">${message}</span>
-                <button onclick="this.parentElement.remove()" style="background: none; border: none; color: white; opacity: 0.7; cursor: pointer; font-size: 1.25rem; padding: 0;">
+                <button onclick="this.parentElement.remove()" aria-label="Tutup pesan" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 1.25rem; padding: 0;">
                     <i class="fas fa-times"></i>
                 </button>
             `;

@@ -194,10 +194,10 @@ func parseTokenProfiles(raw string) map[string]struct{} {
 		var payload map[string]any
 		if json.Unmarshal([]byte(strings.TrimSpace(strings.TrimPrefix(value, "TOKENS_V2:"))), &payload) == nil {
 			stableEnabled := true
-			if rawEnabled, ok := payload["stable_enabled"]; ok {
-				stableEnabled = pythonTruthy(rawEnabled)
-			} else if rawEnabled, ok := payload["se"]; ok {
-				stableEnabled = pythonTruthy(rawEnabled)
+			if rawEnabled, ok := payload["stable_enabled"]; ok && rawEnabled != nil {
+				stableEnabled = parseAPKProfileBool(rawEnabled, true)
+			} else if rawEnabled, ok := payload["se"]; ok && rawEnabled != nil {
+				stableEnabled = parseAPKProfileBool(rawEnabled, true)
 			}
 			stable := firstString(payload, "stable", "stable_token", "s")
 			if stableEnabled && buildTokenPattern.MatchString(stable) {
@@ -215,6 +215,26 @@ func parseTokenProfiles(raw string) map[string]struct{} {
 		out[value] = struct{}{}
 	}
 	return out
+}
+
+func parseAPKProfileBool(raw any, fallback bool) bool {
+	switch v := raw.(type) {
+	case nil:
+		return fallback
+	case bool:
+		return v
+	case float64:
+		return v != 0
+	case int:
+		return v != 0
+	case int64:
+		return v != 0
+	case string:
+		s := strings.ToLower(strings.TrimSpace(v))
+		return s == "1" || s == "true" || s == "yes" || s == "on"
+	default:
+		return fallback
+	}
 }
 
 func parseSignatureProfiles(raw string) map[string]struct{} {

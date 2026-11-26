@@ -4,58 +4,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
+    </script>
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
     <title>Log Aktivitas - Admin Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/admin.css">
-    <link rel="stylesheet" href="/static/css/responsive.css">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        /* ===== PREMIUM ACTIVITY DASHBOARD - REDESIGNED ===== */
-
-        :root {
-            --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-            --gradient-success: linear-gradient(135deg, #22c55e 0%, #10b981 100%);
-            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
-            --gradient-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-            --glass-bg: rgba(30, 41, 59, 0.6);
-            --glass-border: rgba(255, 255, 255, 0.08);
-        }
+        /* ===== ACTIVITY DASHBOARD ===== */
 
         /* === HERO HEADER === */
         .premium-hero {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.1) 50%, rgba(168, 85, 247, 0.05) 100%);
-            border: 1px solid rgba(99, 102, 241, 0.2);
-            border-radius: 16px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
             padding: 1.25rem 1.5rem;
             margin-bottom: 1.5rem;
             position: relative;
             overflow: hidden;
-        }
-
-        .premium-hero::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -20%;
-            width: 500px;
-            height: 500px;
-            background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
-            border-radius: 50%;
-            animation: float 8s ease-in-out infinite;
-        }
-
-        @keyframes float {
-
-            0%,
-            100% {
-                transform: translate(0, 0) scale(1);
-            }
-
-            50% {
-                transform: translate(-30px, -30px) scale(1.1);
-            }
+            box-shadow: var(--shadow-sm);
         }
 
         .hero-content {
@@ -77,39 +50,23 @@
         .hero-icon-box {
             width: 48px;
             height: 48px;
-            border-radius: 12px;
-            background: var(--gradient-primary);
+            border-radius: var(--radius-md);
+            background: var(--cta-primary);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
-            animation: pulse-glow 2s ease-in-out infinite;
-        }
-
-        @keyframes pulse-glow {
-
-            0%,
-            100% {
-                box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
-            }
-
-            50% {
-                box-shadow: 0 10px 28px rgba(99, 102, 241, 0.6);
-            }
+            box-shadow: var(--shadow-xs);
         }
 
         .hero-icon-box i {
             font-size: 1.5rem;
-            color: white;
+            color: var(--on-accent);
         }
 
         .hero-text h1 {
             font-size: 1.5rem;
             font-weight: 700;
-            background: linear-gradient(135deg, #ffffff 0%, #e0e7ff 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--text-primary);
             margin: 0 0 0.25rem 0;
             letter-spacing: -0.02em;
         }
@@ -129,43 +86,40 @@
 
         /* Live Time Display */
         .live-time-card {
-            background: rgba(15, 23, 42, 0.7);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            border-radius: 12px;
+            background: var(--bg-surface-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
             padding: 0.65rem 1rem;
             display: flex;
             align-items: center;
             gap: 0.75rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            box-shadow: var(--shadow-xs);
         }
 
         .time-icon {
             width: 32px;
             height: 32px;
-            border-radius: 8px;
-            background: var(--gradient-primary);
+            border-radius: var(--radius-sm);
+            background: var(--cta-primary);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1rem;
-            color: white;
+            color: var(--on-accent);
         }
 
         .time-content h3 {
-            font-size: 0.65rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #a5b4fc;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
             margin: 0 0 0.15rem 0;
             font-weight: 600;
         }
 
         .time-display {
-            font-family: 'SF Mono', Monaco, monospace;
+            font-family: var(--font-mono);
             font-size: 0.95rem;
             font-weight: 600;
-            color: white;
+            color: var(--text-primary);
             letter-spacing: 0.02em;
         }
 
@@ -173,10 +127,10 @@
         .period-pills {
             display: flex;
             gap: 0.35rem;
-            background: rgba(15, 23, 42, 0.7);
+            background: var(--bg-surface-alt);
             padding: 0.35rem;
             border-radius: 10px;
-            border: 1px solid var(--glass-border);
+            border: 1px solid var(--border-subtle);
         }
 
         .period-pill {
@@ -188,7 +142,7 @@
             font-weight: 600;
             cursor: pointer;
             border-radius: 8px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.2s ease;
             display: flex;
             align-items: center;
             gap: 0.35rem;
@@ -196,15 +150,15 @@
         }
 
         .period-pill:hover {
-            background: rgba(99, 102, 241, 0.15);
-            color: white;
-            transform: translateY(-2px);
+            background: var(--cta-primary-soft);
+            color: var(--text-primary);
+            transform: translateY(-1px);
         }
 
         .period-pill.active {
-            background: var(--gradient-primary);
-            color: white;
-            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+            background: var(--cta-primary);
+            color: var(--on-accent);
+            box-shadow: var(--shadow-xs);
         }
 
         /* === STATS GRID === */
@@ -216,14 +170,14 @@
         }
 
         .stat-card-premium {
-            background: var(--glass-bg);
-            backdrop-filter: blur(10px);
-            border: 1px solid var(--glass-border);
-            border-radius: 20px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
             padding: 1.75rem;
             position: relative;
             overflow: hidden;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.25s ease;
+            box-shadow: var(--shadow-sm);
         }
 
         .stat-card-premium::before {
@@ -233,14 +187,14 @@
             left: 0;
             right: 0;
             height: 4px;
-            background: var(--card-gradient);
+            background: var(--card-color);
             opacity: 0;
-            transition: opacity 0.3s;
+            transition: opacity 0.25s;
         }
 
         .stat-card-premium:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
             border-color: var(--card-color);
         }
 
@@ -249,23 +203,23 @@
         }
 
         .stat-card-premium.primary {
-            --card-gradient: var(--gradient-primary);
-            --card-color: #6366f1;
+            --card-color: var(--cta-primary);
+            --card-soft: var(--cta-primary-soft);
         }
 
         .stat-card-premium.success {
-            --card-gradient: var(--gradient-success);
-            --card-color: #22c55e;
+            --card-color: var(--status-green);
+            --card-soft: var(--status-green-soft);
         }
 
         .stat-card-premium.warning {
-            --card-gradient: var(--gradient-warning);
-            --card-color: #f59e0b;
+            --card-color: var(--status-amber);
+            --card-soft: var(--status-amber-soft);
         }
 
         .stat-card-premium.danger {
-            --card-gradient: var(--gradient-danger);
-            --card-color: #ef4444;
+            --card-color: var(--status-red);
+            --card-soft: var(--status-red-soft);
         }
 
         .stat-header {
@@ -279,18 +233,18 @@
             width: 56px;
             height: 56px;
             border-radius: 14px;
-            background: var(--card-gradient);
+            background: var(--card-color);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1.5rem;
-            color: white;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-            transition: all 0.3s;
+            color: var(--on-accent);
+            box-shadow: var(--shadow-xs);
+            transition: transform 0.25s ease;
         }
 
         .stat-card-premium:hover .stat-icon-premium {
-            transform: scale(1.1) rotate(5deg);
+            transform: scale(1.06);
         }
 
         .stat-body {
@@ -300,10 +254,7 @@
         .stat-value-premium {
             font-size: 2.5rem;
             font-weight: 800;
-            background: linear-gradient(135deg, #ffffff 0%, var(--card-color) 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--text-primary);
             line-height: 1;
             margin-bottom: 0.5rem;
         }
@@ -316,12 +267,12 @@
 
         /* === CHART SECTION === */
         .chart-section {
-            background: var(--glass-bg);
-            backdrop-filter: blur(10px);
-            border: 1px solid var(--glass-border);
-            border-radius: 20px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
             padding: 2rem;
             margin-bottom: 2rem;
+            box-shadow: var(--shadow-sm);
         }
 
         .chart-header-premium {
@@ -339,7 +290,7 @@
 
         .chart-title-premium i {
             font-size: 1.5rem;
-            color: #6366f1;
+            color: var(--cta-primary);
         }
 
         .chart-title-premium h3 {
@@ -351,22 +302,23 @@
 
         .refresh-btn {
             padding: 0.65rem 1.25rem;
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            background: rgba(99, 102, 241, 0.1);
-            color: #818cf8;
+            border: 1px solid var(--cta-primary-border);
+            background: var(--cta-primary-soft);
+            color: var(--text-primary);
             font-size: 0.875rem;
             font-weight: 600;
             border-radius: 10px;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.2s ease;
             display: flex;
             align-items: center;
             gap: 0.5rem;
         }
 
         .refresh-btn:hover {
-            background: rgba(99, 102, 241, 0.2);
-            transform: translateY(-2px);
+            background: var(--cta-primary);
+            color: var(--on-accent);
+            transform: translateY(-1px);
         }
 
         .refresh-btn i {
@@ -393,16 +345,16 @@
 
         /* === ACTIVITY LIST === */
         .activity-container {
-            background: var(--glass-bg);
-            backdrop-filter: blur(10px);
-            border: 1px solid var(--glass-border);
-            border-radius: 20px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
             overflow: hidden;
+            box-shadow: var(--shadow-sm);
         }
 
         .activity-header-bar {
-            background: rgba(15, 23, 42, 0.6);
-            border-bottom: 1px solid var(--glass-border);
+            background: var(--bg-surface-alt);
+            border-bottom: 1px solid var(--border-subtle);
             padding: 1.5rem 2rem;
         }
 
@@ -425,7 +377,7 @@
         }
 
         .activity-list-title i {
-            color: #6366f1;
+            color: var(--cta-primary);
         }
 
         .header-actions {
@@ -441,19 +393,19 @@
         .search-input-premium input {
             width: 300px;
             padding: 0.75rem 1rem 0.75rem 3rem;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(15, 23, 42, 0.6);
-            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-surface);
+            border-radius: var(--radius-md);
             color: var(--text-primary);
             font-size: 0.875rem;
-            transition: all 0.3s;
+            transition: all 0.2s ease;
         }
 
         .search-input-premium input:focus {
             outline: none;
-            border-color: #6366f1;
-            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
-            background: rgba(15, 23, 42, 0.8);
+            border-color: var(--cta-primary);
+            box-shadow: var(--focus-ring);
+            background: var(--bg-surface);
         }
 
         .search-input-premium i {
@@ -467,44 +419,44 @@
 
         .export-btn-premium {
             padding: 0.75rem 1.5rem;
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            background: var(--gradient-primary);
-            color: white;
+            border: 1px solid var(--cta-primary-hover);
+            background: var(--cta-primary);
+            color: var(--on-accent);
             font-size: 0.875rem;
             font-weight: 600;
-            border-radius: 12px;
+            border-radius: var(--radius-md);
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.2s ease;
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+            box-shadow: var(--shadow-xs);
         }
 
         .export-btn-premium:hover {
-            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.5);
-            transform: translateY(-2px);
+            background: var(--cta-primary-hover);
+            transform: translateY(-1px);
         }
 
         .reset-btn-premium {
             padding: 0.75rem 1.25rem;
-            border: 1px solid rgba(239, 68, 68, 0.35);
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-            color: white;
+            border: 1px solid var(--status-red);
+            background: var(--status-red);
+            color: var(--on-accent);
             font-size: 0.875rem;
             font-weight: 600;
-            border-radius: 12px;
+            border-radius: var(--radius-md);
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.2s ease;
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.28);
+            box-shadow: var(--shadow-xs);
         }
 
         .reset-btn-premium:hover:not(:disabled) {
-            box-shadow: 0 8px 24px rgba(239, 68, 68, 0.45);
-            transform: translateY(-2px);
+            opacity: 0.92;
+            transform: translateY(-1px);
         }
 
         .reset-btn-premium:disabled {
@@ -523,28 +475,28 @@
 
         .filter-pill {
             padding: 0.65rem 1.25rem;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: transparent;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-surface);
             color: var(--text-secondary);
             font-size: 0.875rem;
             font-weight: 600;
             border-radius: 10px;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.2s ease;
             display: flex;
             align-items: center;
             gap: 0.5rem;
         }
 
         .filter-pill:hover {
-            background: rgba(99, 102, 241, 0.1);
+            background: var(--cta-primary-soft);
             color: var(--text-primary);
         }
 
         .filter-pill.active {
-            background: rgba(99, 102, 241, 0.2);
-            border-color: #6366f1;
-            color: #818cf8;
+            background: var(--cta-primary-soft);
+            border-color: var(--cta-primary);
+            color: var(--text-primary);
         }
 
         /* Activity List Items */
@@ -558,16 +510,16 @@
         }
 
         .activity-list-premium::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.3);
+            background: var(--bg-surface-alt);
         }
 
         .activity-list-premium::-webkit-scrollbar-thumb {
-            background: rgba(99, 102, 241, 0.4);
+            background: var(--border-strong);
             border-radius: 5px;
         }
 
         .activity-list-premium::-webkit-scrollbar-thumb:hover {
-            background: rgba(99, 102, 241, 0.6);
+            background: var(--cta-primary);
         }
 
         .activity-item-premium {
@@ -575,8 +527,8 @@
             align-items: center;
             gap: 1.25rem;
             padding: 1.5rem 2rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-bottom: 1px solid var(--border-subtle);
+            transition: all 0.2s ease;
             cursor: pointer;
             position: relative;
         }
@@ -590,12 +542,12 @@
             width: 4px;
             background: var(--item-color);
             opacity: 0;
-            transition: opacity 0.3s;
+            transition: opacity 0.2s;
         }
 
         .activity-item-premium:hover {
-            background: rgba(99, 102, 241, 0.05);
-            transform: translateX(8px);
+            background: var(--bg-surface-hover);
+            transform: translateX(4px);
         }
 
         .activity-item-premium:hover::before {
@@ -603,35 +555,35 @@
         }
 
         .activity-item-premium.login-type {
-            --item-color: #22c55e;
+            --item-color: var(--status-green);
         }
 
         .activity-item-premium.logout-type {
-            --item-color: #ef4444;
+            --item-color: var(--status-red);
         }
 
         .activity-item-premium.exam-type {
-            --item-color: #6366f1;
+            --item-color: var(--cta-primary);
         }
 
         .activity-item-premium.violation-type {
-            --item-color: #f59e0b;
+            --item-color: var(--status-amber);
         }
 
         .activity-item-premium.admin-type {
-            --item-color: #a855f7;
+            --item-color: var(--cta-primary-hover);
         }
 
         .activity-item-premium.user-type {
-            --item-color: #0ea5e9;
+            --item-color: var(--status-teal);
         }
 
         .activity-item-premium.question-type {
-            --item-color: #fbbf24;
+            --item-color: var(--status-amber);
         }
 
         .activity-item-premium.export-type {
-            --item-color: #14b8a6;
+            --item-color: var(--status-teal);
         }
 
         .activity-icon-premium {
@@ -643,73 +595,52 @@
             justify-content: center;
             font-size: 1.25rem;
             flex-shrink: 0;
-            transition: all 0.3s;
+            transition: transform 0.2s ease;
             position: relative;
         }
 
         .activity-icon-premium.login {
-            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0.1));
-            color: #22c55e;
-            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.2);
+            background: var(--status-green-soft);
+            color: var(--status-green-text);
         }
 
         .activity-icon-premium.logout {
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.1));
-            color: #ef4444;
-            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+            background: var(--status-red-soft);
+            color: var(--status-red-text);
         }
 
         .activity-icon-premium.exam {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(99, 102, 241, 0.1));
-            color: #6366f1;
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+            background: var(--cta-primary-soft);
+            color: var(--cta-primary);
         }
 
         .activity-icon-premium.violation {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1));
-            color: #f59e0b;
-            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
-            animation: pulse-warning 2s infinite;
+            background: var(--status-amber-soft);
+            color: var(--status-amber-text);
         }
 
         .activity-icon-premium.admin {
-            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(168, 85, 247, 0.1));
-            color: #a855f7;
-            box-shadow: 0 4px 12px rgba(168, 85, 247, 0.2);
+            background: var(--cta-primary-soft);
+            color: var(--cta-primary-hover);
         }
 
         .activity-icon-premium.user {
-            background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(14, 165, 233, 0.1));
-            color: #0ea5e9;
-            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.2);
+            background: var(--status-teal-soft);
+            color: var(--status-teal-text);
         }
 
         .activity-icon-premium.question {
-            background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.1));
-            color: #fbbf24;
-            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.2);
+            background: var(--status-amber-soft);
+            color: var(--status-amber-text);
         }
 
         .activity-icon-premium.export {
-            background: linear-gradient(135deg, rgba(20, 184, 166, 0.2), rgba(20, 184, 166, 0.1));
-            color: #14b8a6;
-            box-shadow: 0 4px 12px rgba(20, 184, 166, 0.2);
-        }
-
-        @keyframes pulse-warning {
-
-            0%,
-            100% {
-                box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
-            }
-
-            50% {
-                box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
-            }
+            background: var(--status-teal-soft);
+            color: var(--status-teal-text);
         }
 
         .activity-item-premium:hover .activity-icon-premium {
-            transform: scale(1.1);
+            transform: scale(1.06);
         }
 
         .activity-details {
@@ -741,18 +672,18 @@
         }
 
         .activity-role-badge.admin {
-            background: rgba(99, 102, 241, 0.2);
-            color: #818cf8;
+            background: var(--cta-primary-soft);
+            color: var(--text-primary);
         }
 
         .activity-role-badge.teacher {
-            background: rgba(245, 158, 11, 0.2);
-            color: #fbbf24;
+            background: var(--status-amber-soft);
+            color: var(--status-amber-text);
         }
 
         .activity-role-badge.student {
-            background: rgba(34, 197, 94, 0.2);
-            color: #4ade80;
+            background: var(--status-green-soft);
+            color: var(--status-green-text);
         }
 
         .activity-description {
@@ -785,7 +716,7 @@
             display: flex;
             gap: 0.5rem;
             opacity: 0;
-            transition: opacity 0.3s;
+            transition: opacity 0.2s;
         }
 
         .activity-item-premium:hover .activity-hover-actions {
@@ -796,20 +727,20 @@
             width: 36px;
             height: 36px;
             border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-surface-alt);
             color: var(--text-secondary);
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.3s;
+            transition: all 0.2s;
         }
 
         .hover-action-btn:hover {
-            background: rgba(99, 102, 241, 0.2);
-            border-color: rgba(99, 102, 241, 0.4);
-            color: white;
+            background: var(--cta-primary-soft);
+            border-color: var(--cta-primary);
+            color: var(--cta-primary);
         }
 
         /* Pagination */
@@ -818,8 +749,8 @@
             justify-content: space-between;
             align-items: center;
             padding: 1.5rem 2rem;
-            border-top: 1px solid var(--glass-border);
-            background: rgba(15, 23, 42, 0.4);
+            border-top: 1px solid var(--border-subtle);
+            background: var(--bg-surface-alt);
         }
 
         .pagination-info-premium {
@@ -839,8 +770,8 @@
             height: 40px;
             padding: 0 1rem;
             border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: transparent;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-surface);
             color: var(--text-secondary);
             cursor: pointer;
             display: flex;
@@ -848,24 +779,24 @@
             justify-content: center;
             font-size: 0.875rem;
             font-weight: 600;
-            transition: all 0.3s;
+            transition: all 0.2s;
         }
 
         .page-btn-premium:hover:not(:disabled) {
-            background: rgba(99, 102, 241, 0.15);
-            border-color: rgba(99, 102, 241, 0.3);
-            color: white;
+            background: var(--cta-primary-soft);
+            border-color: var(--cta-primary);
+            color: var(--cta-primary);
         }
 
         .page-btn-premium.active {
-            background: var(--gradient-primary);
-            border-color: transparent;
-            color: white;
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+            background: var(--cta-primary);
+            border-color: var(--cta-primary);
+            color: var(--on-accent);
+            box-shadow: var(--shadow-xs);
         }
 
         .page-btn-premium:disabled {
-            opacity: 0.3;
+            opacity: 0.35;
             cursor: not-allowed;
         }
 
@@ -877,8 +808,8 @@
 
         .empty-state-premium i {
             font-size: 4rem;
-            color: #6366f1;
-            opacity: 0.3;
+            color: var(--cta-primary);
+            opacity: 0.4;
             margin-bottom: 1.5rem;
         }
 
@@ -898,22 +829,6 @@
         .loading-state-premium {
             padding: 5rem 2rem;
             text-align: center;
-        }
-
-        .spinner-premium {
-            width: 50px;
-            height: 50px;
-            border: 4px solid rgba(99, 102, 241, 0.2);
-            border-top-color: #6366f1;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 1.5rem;
-        }
-
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
         }
 
         /* Animations */
@@ -1141,7 +1056,7 @@
 
                 <div class="activity-list-premium" id="activity-list">
                     <div class="loading-state-premium">
-                        <div class="spinner-premium"></div>
+                        <div class="spinner" style="width: 50px; height: 50px; border-width: 4px; margin: 0 auto 1.5rem;"></div>
                         <p style="color: var(--text-secondary);">Memuat data aktivitas...</p>
                     </div>
                 </div>
@@ -1161,7 +1076,7 @@
                 <h3 class="modal-title">
                     <i class="fas fa-info-circle"></i> Detail Aktivitas
                 </h3>
-                <button class="modal-close" onclick="closeModal()">
+                <button class="modal-close" onclick="closeModal()" aria-label="Tutup">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
@@ -1175,9 +1090,10 @@
     <div class="toast-container" id="toast-container"></div>
 
     <!-- Scripts -->
-    <script src="/static/js/api.js?v=20260306-phase4"></script>
+    <script src="/static/js/api.js?v=20261126-ui4"></script>
     <script src="/static/js/auth.js"></script>
-    <script src="/static/js/sidebar-loader.js"></script>
+    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
+    <script src="/static/js/custom-confirm.js?v=20261126-ui4"></script>
     <script>
         // ===== STATE MANAGEMENT =====
         let activityChart = null;
@@ -1207,7 +1123,7 @@
                     const data = await response.json();
                     wibOffset = new Date(data.dateTime).getTime() - Date.now();
                     isSynced = true;
-                    document.getElementById('current-wib-time').style.color = '#4ade80';
+                    document.getElementById('current-wib-time').style.color = 'var(--status-green-text)';
                 }
             } catch (e) {
                 console.warn('Sync failed:', e);
@@ -1369,7 +1285,7 @@
             const container = document.getElementById('activity-list');
             container.innerHTML = `
                 <div class="loading-state-premium">
-                    <div class="spinner-premium"></div>
+                    <div class="spinner" style="width: 50px; height: 50px; border-width: 4px; margin: 0 auto 1.5rem;"></div>
                     <p style="color: var(--text-secondary);">Memuat data aktivitas...</p>
                 </div>
             `;
@@ -1394,7 +1310,7 @@
                         page++;
                         container.innerHTML = `
                             <div class="loading-state-premium">
-                                <div class="spinner-premium"></div>
+                                <div class="spinner" style="width: 50px; height: 50px; border-width: 4px; margin: 0 auto 1.5rem;"></div>
                                 <p style="color: var(--text-secondary);">Memuat data aktivitas... (${loadedCount}/${total})</p>
                             </div>
                         `;
@@ -1408,7 +1324,7 @@
                 console.error('Failed to load logs:', e);
                 container.innerHTML = `
                     <div class="empty-state-premium">
-                        <i class="fas fa-exclamation-circle" style="color: #ef4444;"></i>
+                        <i class="fas fa-exclamation-circle" style="color: var(--status-red);"></i>
                         <h3>Gagal Memuat Data</h3>
                         <p>Terjadi kesalahan saat mengambil data. Silakan coba lagi.</p>
                     </div>
@@ -1440,10 +1356,12 @@
             }
             if (isResetInProgress) return;
 
-            const confirmation = window.prompt(
-                'Ketik RESET untuk menghapus semua log aktivitas.\n\nTindakan ini tidak bisa dibatalkan.'
+            const confirmed = await showCustomConfirm(
+                'Semua log aktivitas akan dihapus permanen.\n\nTindakan ini tidak bisa dibatalkan.',
+                'Reset Log Aktivitas',
+                { destructive: true }
             );
-            if (confirmation !== 'RESET') {
+            if (!confirmed) {
                 showToast('Dibatalkan', 'Reset log dibatalkan.', 'error');
                 return;
             }
@@ -1546,7 +1464,7 @@
                             </div>
                         </div>
                         <div class="activity-hover-actions" onclick="event.stopPropagation()">
-                            <button class="hover-action-btn" onclick="showDetail(${startIndex + index})" title="Lihat Detail">
+                            <button class="hover-action-btn" onclick="showDetail(${startIndex + index})" title="Lihat Detail" aria-label="Lihat Detail">
                                 <i class="fas fa-eye"></i>
                             </button>
                         </div>
@@ -1578,7 +1496,7 @@
             let html = '';
 
             // Previous button
-            html += `<button class="page-btn-premium" ${currentPage === 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})">
+            html += `<button class="page-btn-premium" ${currentPage === 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})" aria-label="Halaman sebelumnya">
                 <i class="fas fa-chevron-left"></i>
             </button>`;
 
@@ -1606,7 +1524,7 @@
             }
 
             // Next button
-            html += `<button class="page-btn-premium" ${currentPage === totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})">
+            html += `<button class="page-btn-premium" ${currentPage === totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})" aria-label="Halaman berikutnya">
                 <i class="fas fa-chevron-right"></i>
             </button>`;
 
@@ -1724,21 +1642,26 @@
 
                 const centerX = canvas.width / 2;
                 const centerY = canvas.height / 2;
+                const isDark = document.documentElement.dataset.theme === 'dark';
 
-                ctx.font = '16px Inter, sans-serif';
-                ctx.fillStyle = '#94a3b8';
+                ctx.font = '16px system-ui, -apple-system, sans-serif';
+                ctx.fillStyle = isDark ? '#F5F2EC' : '#1E201E';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText('Belum Ada Data Aktivitas', centerX, centerY);
 
-                ctx.font = '13px Inter, sans-serif';
-                ctx.fillStyle = '#64748b';
+                ctx.font = '13px system-ui, -apple-system, sans-serif';
+                ctx.fillStyle = isDark ? '#B5AEA4' : '#57534E';
                 ctx.fillText(`Untuk periode ${currentDays} hari terakhir`, centerX, centerY + 25);
             }
 
+            const isDark = document.documentElement.dataset.theme === 'dark';
+            const tickColor = isDark ? '#B5AEA4' : '#57534E';
+            const gridColor = isDark ? 'rgba(181, 174, 164, 0.14)' : 'rgba(87, 83, 78, 0.14)';
+
             const gradient = ctx.createLinearGradient(0, 0, 0, 300);
-            gradient.addColorStop(0, 'rgba(99, 102, 241, 0.4)');
-            gradient.addColorStop(1, 'rgba(99, 102, 241, 0.02)');
+            gradient.addColorStop(0, 'rgba(234, 88, 12, 0.28)');
+            gradient.addColorStop(1, 'rgba(234, 88, 12, 0.02)');
 
             activityChart = new Chart(ctx, {
                 type: 'line',
@@ -1750,18 +1673,18 @@
                     datasets: [{
                         label: 'Aktivitas',
                         data: dailyTrend.map(d => d.count),
-                        borderColor: '#6366f1',
+                        borderColor: '#EA580C',
                         backgroundColor: gradient,
                         borderWidth: 3,
                         fill: true,
                         tension: 0.4,
-                        pointBackgroundColor: '#6366f1',
-                        pointBorderColor: '#1e293b',
+                        pointBackgroundColor: '#EA580C',
+                        pointBorderColor: isDark ? '#1F1D1A' : '#FFFFFF',
                         pointBorderWidth: 3,
                         pointRadius: 5,
                         pointHoverRadius: 8,
-                        pointHoverBackgroundColor: '#818cf8',
-                        pointHoverBorderColor: '#fff'
+                        pointHoverBackgroundColor: '#F97316',
+                        pointHoverBorderColor: '#FFFFFF'
                     }]
                 },
                 options: {
@@ -1774,10 +1697,10 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
-                            titleColor: '#fff',
-                            bodyColor: '#94a3b8',
-                            borderColor: 'rgba(99, 102, 241, 0.4)',
+                            backgroundColor: '#1F1D1A',
+                            titleColor: '#F5F2EC',
+                            bodyColor: '#B5AEA4',
+                            borderColor: '#EA580C',
                             borderWidth: 1,
                             padding: 12,
                             cornerRadius: 10,
@@ -1802,22 +1725,22 @@
                     scales: {
                         x: {
                             grid: {
-                                color: 'rgba(255, 255, 255, 0.03)',
+                                color: gridColor,
                                 drawBorder: false
                             },
                             ticks: {
-                                color: '#64748b',
+                                color: tickColor,
                                 font: { size: 11 }
                             }
                         },
                         y: {
                             beginAtZero: true,
                             grid: {
-                                color: 'rgba(255, 255, 255, 0.03)',
+                                color: gridColor,
                                 drawBorder: false
                             },
                             ticks: {
-                                color: '#64748b',
+                                color: tickColor,
                                 font: { size: 11 },
                                 padding: 10
                             }
@@ -1980,21 +1903,21 @@
 
                 // Violations - PC/Browser
                 'violation': 'melakukan pelanggaran',
-                'violation_tab_switch': '⚠️ Pindah Tab',
-                'violation_screenshot': '⚠️ Screenshot/PrintScreen',
-                'violation_copy_paste': '⚠️ Copy/Paste',
-                'violation_devtools': '🚨 Membuka DevTools',
-                'violation_right_click': '⚠️ Klik Kanan',
-                'violation_focus_lost': '⚠️ Kehilangan Fokus',
-                'violation_minimize': '⚠️ Browser Minimize',
+                'violation_tab_switch': 'Pindah Tab',
+                'violation_screenshot': 'Screenshot/PrintScreen',
+                'violation_copy_paste': 'Copy/Paste',
+                'violation_devtools': 'Membuka DevTools',
+                'violation_right_click': 'Klik Kanan',
+                'violation_focus_lost': 'Kehilangan Fokus',
+                'violation_minimize': 'Browser Minimize',
 
                 // Violations - Mobile/Android
-                'violation_overlay_app': '🚨 Overlay App Terdeteksi',
-                'violation_screen_recording': '🚨 Screen Recording Aktif',
-                'violation_external_display': '🚨 Display Eksternal (HDMI)',
-                'violation_accessibility': '🚨 Accessibility Service Mencurigakan',
-                'violation_apk_tampering': '🔴 APK Dimodifikasi!',
-                'violation_security_warning': '⚠️ Masalah Keamanan Perangkat',
+                'violation_overlay_app': 'Overlay App Terdeteksi',
+                'violation_screen_recording': 'Screen Recording Aktif',
+                'violation_external_display': 'Display Eksternal (HDMI)',
+                'violation_accessibility': 'Accessibility Service Mencurigakan',
+                'violation_apk_tampering': 'APK Dimodifikasi!',
+                'violation_security_warning': 'Masalah Keamanan Perangkat',
 
                 // Export
                 'export_data': 'mengexport data',
@@ -2010,7 +1933,7 @@
             if (!isAdmin) {
                 document.getElementById('activity-list').innerHTML = `
                     <div class="empty-state-premium">
-                        <i class="fas fa-lock" style="color: #f59e0b;"></i>
+                        <i class="fas fa-lock" style="color: var(--status-amber);"></i>
                         <h3>Akses Terbatas</h3>
                         <p>Log aktivitas lengkap hanya tersedia untuk administrator.</p>
                     </div>
@@ -2060,8 +1983,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(4px);
+            background: rgba(30, 32, 30, 0.65);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -2069,7 +1991,7 @@
             padding: 1rem;
             opacity: 0;
             visibility: hidden;
-            transition: all 0.3s ease;
+            transition: all 0.25s ease;
         }
 
         .modal-overlay.active {
@@ -2078,15 +2000,16 @@
         }
 
         .modal {
-            background: linear-gradient(145deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.99));
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
             width: 100%;
             max-width: 600px;
             max-height: 90vh;
             overflow-y: auto;
-            transform: scale(0.9) translateY(20px);
-            transition: all 0.3s ease;
+            transform: scale(0.95) translateY(16px);
+            transition: all 0.25s ease;
+            box-shadow: var(--shadow-md);
         }
 
         .modal-overlay.active .modal {
@@ -2098,7 +2021,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 1.5rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .modal-title {
@@ -2114,8 +2037,8 @@
             width: 36px;
             height: 36px;
             border-radius: 10px;
-            border: none;
-            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-surface-alt);
             color: var(--text-secondary);
             cursor: pointer;
             display: flex;
@@ -2126,8 +2049,9 @@
         }
 
         .modal-close:hover {
-            background: rgba(239, 68, 68, 0.2);
-            color: #ef4444;
+            background: var(--status-red-soft);
+            color: var(--status-red-text);
+            border-color: var(--status-red);
         }
 
         .modal-body {
@@ -2160,11 +2084,11 @@
         }
 
         .detail-json {
-            background: rgba(15, 23, 42, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: var(--bg-surface-alt);
+            border: 1px solid var(--border-subtle);
             border-radius: 10px;
             padding: 1rem;
-            font-family: 'Monaco', 'Consolas', monospace;
+            font-family: var(--font-mono);
             font-size: 0.8rem;
             color: var(--text-secondary);
             overflow-x: auto;
@@ -2183,14 +2107,14 @@
         }
 
         .toast {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.99));
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
             border-radius: 12px;
             padding: 1rem 1.25rem;
             display: flex;
             align-items: center;
             gap: 0.75rem;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            box-shadow: var(--shadow-md);
             transform: translateX(120%);
             transition: transform 0.3s ease;
             min-width: 300px;
@@ -2211,13 +2135,13 @@
         }
 
         .toast.success .toast-icon {
-            background: rgba(34, 197, 94, 0.2);
-            color: #22c55e;
+            background: var(--status-green-soft);
+            color: var(--status-green-text);
         }
 
         .toast.error .toast-icon {
-            background: rgba(239, 68, 68, 0.2);
-            color: #ef4444;
+            background: var(--status-red-soft);
+            color: var(--status-red-text);
         }
 
         .toast-content {

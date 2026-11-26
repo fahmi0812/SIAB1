@@ -1,5 +1,6 @@
-/* Exam Builder Styles - Google Form-like UI */
+/* Exam Builder Styles - Warm Paper 60-30-10 + Cheerful Tangerine */
 
+@layer components {
 /* Header Bar */
 .main-content {
     padding: 1rem 1.5rem 2rem;
@@ -20,8 +21,10 @@
     align-items: center;
     justify-content: space-between;
     padding: 1rem;
-    background: rgba(30, 41, 59, 0.8);
-    border-radius: 1rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
     margin-bottom: 1.5rem;
     gap: 1rem;
     flex-wrap: wrap;
@@ -52,32 +55,35 @@
     font-weight: 600;
     padding: 0.5rem;
     width: 100%;
-    transition: all 0.3s;
+    transition: border-color var(--transition-fast);
 }
 
 .exam-title-input:hover {
-    border-bottom-color: var(--border-color);
+    border-bottom-color: var(--border-subtle);
 }
 
 .exam-title-input:focus {
     outline: none;
-    border-bottom-color: var(--primary);
+    box-shadow: var(--focus-ring);
+    border-bottom-color: var(--cta-primary);
 }
 
 .save-status {
     font-size: 0.8rem;
-    color: var(--success);
+    color: var(--status-green-text);
     display: flex;
     align-items: center;
     gap: 0.25rem;
 }
 
 .save-status.saving {
-    color: var(--warning);
+    color: var(--status-amber-text);
 }
 
-.save-status.saving i {
-    animation: spin 1s linear infinite;
+@media (prefers-reduced-motion: no-preference) {
+    .save-status.saving i {
+        animation: spin 1s linear infinite;
+    }
 }
 
 /* Settings Card */
@@ -115,11 +121,13 @@
 .setting-input-group input {
     width: 70px;
     padding: 0.35rem 0.5rem;
-    background: var(--dark);
-    border: 1px solid var(--border-color);
-    border-radius: 0.5rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
     color: var(--text-primary);
     text-align: center;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
 }
 
 .setting-input-group span {
@@ -148,10 +156,10 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: var(--dark);
+    background-color: var(--bg-surface-alt);
     border-radius: 24px;
-    transition: 0.3s;
-    border: 1px solid var(--border-color);
+    transition: background-color var(--transition-base), border-color var(--transition-base);
+    border: 1px solid var(--border-strong);
 }
 
 .toggle-slider:before {
@@ -163,17 +171,17 @@
     bottom: 2px;
     background-color: var(--text-secondary);
     border-radius: 50%;
-    transition: 0.3s;
+    transition: transform var(--transition-base), background-color var(--transition-base);
 }
 
-.toggle-switch input:checked+.toggle-slider {
-    background-color: var(--primary);
-    border-color: var(--primary);
+.toggle-switch input:checked + .toggle-slider {
+    background-color: var(--cta-primary);
+    border-color: var(--cta-primary);
 }
 
-.toggle-switch input:checked+.toggle-slider:before {
+.toggle-switch input:checked + .toggle-slider:before {
     transform: translateX(20px);
-    background-color: white;
+    background-color: var(--on-accent);
 }
 
 /* Questions Container */
@@ -185,21 +193,22 @@
 
 /* Question Card */
 .question-card {
-    background: rgba(30, 41, 59, 0.7);
-    border: 2px solid var(--border-color);
-    border-radius: 1rem;
+    background: var(--bg-surface);
+    border: 2px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
     padding: 1.5rem;
-    transition: all 0.3s;
+    box-shadow: var(--shadow-xs);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast);
     position: relative;
 }
 
 .question-card:hover {
-    border-color: rgba(99, 102, 241, 0.4);
+    border-color: var(--cta-primary-border);
 }
 
 .question-card.active {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    border-color: var(--cta-primary);
+    box-shadow: var(--focus-ring);
 }
 
 .question-card.dragging {
@@ -221,7 +230,7 @@
     cursor: grab;
     color: var(--text-secondary);
     opacity: 0;
-    transition: opacity 0.2s;
+    transition: opacity var(--transition-fast);
 }
 
 .question-card:hover .drag-handle {
@@ -242,8 +251,8 @@
 }
 
 .question-number {
-    background: var(--primary);
-    color: white;
+    background: var(--cta-primary);
+    color: var(--on-accent);
     width: 28px;
     height: 28px;
     border-radius: 50%;
@@ -252,6 +261,8 @@
     justify-content: center;
     font-weight: 600;
     font-size: 0.85rem;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     flex-shrink: 0;
 }
 
@@ -271,35 +282,34 @@
     min-width: 34px;
     height: 30px;
     padding: 0 0.5rem;
-    border-radius: 0.45rem;
-    border: 1px solid var(--border-color);
-    background: var(--dark-lighter);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-alt);
     color: var(--text-primary);
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.18s ease;
+    transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .question-format-btn:hover {
-    border-color: var(--primary);
-    color: var(--primary);
+    border-color: var(--cta-primary);
+    color: var(--cta-primary);
     transform: translateY(-1px);
 }
 
 .question-format-btn.is-active,
 .question-format-btn[aria-pressed="true"] {
-    border-color: #22c55e;
-    color: #22c55e;
-    background: rgba(34, 197, 94, 0.16);
-    box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.18);
+    border-color: var(--status-green);
+    color: var(--status-green-text);
+    background: var(--status-green-soft);
 }
 
 .question-format-btn.is-active:hover,
 .question-format-btn[aria-pressed="true"]:hover {
-    border-color: #22c55e;
-    color: #22c55e;
-    background: rgba(34, 197, 94, 0.22);
+    border-color: var(--status-green);
+    color: var(--status-green-text);
+    background: var(--status-green-soft);
 }
 
 .question-format-btn:active {
@@ -327,14 +337,14 @@
     color: var(--text-primary);
     font-size: 1rem;
     padding: 0.25rem 0;
-    transition: border-color 0.2s;
+    transition: border-color var(--transition-fast);
     resize: none;
     min-height: 48px;
     line-height: 1.6;
     overflow: hidden;
     word-break: break-word;
     white-space: pre-wrap;
-    font-family: 'Inter', 'Traditional Arabic', 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', sans-serif;
+    font-family: var(--font-sans), 'Traditional Arabic', 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', sans-serif;
 }
 
 .question-rich-input {
@@ -360,22 +370,23 @@
 
 .question-text-input:hover,
 .question-rich-input:hover {
-    border-bottom-color: var(--border-color);
+    border-bottom-color: var(--border-subtle);
 }
 
 .question-text-input:focus,
 .question-rich-input:focus {
     outline: none;
-    border-bottom-color: var(--primary);
+    box-shadow: var(--focus-ring);
+    border-bottom-color: var(--cta-primary);
 }
 
 .question-text-input::placeholder {
-    color: var(--text-secondary);
+    color: var(--text-muted);
 }
 
 .question-rich-input:empty::before {
     content: attr(data-placeholder);
-    color: var(--text-secondary);
+    color: var(--text-muted);
     pointer-events: none;
 }
 
@@ -402,9 +413,9 @@
 
 .type-selector {
     padding: 0.35rem 0.75rem;
-    background: var(--dark);
-    border: 1px solid var(--border-color);
-    border-radius: 0.5rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
     color: var(--text-primary);
     font-size: 0.8rem;
     cursor: pointer;
@@ -412,18 +423,25 @@
 
 .type-selector:focus {
     outline: none;
-    border-color: var(--primary);
+    border-color: var(--cta-primary);
 }
 
 .points-input {
     width: 70px;
     padding: 0.35rem;
-    background: var(--dark);
-    border: 1px solid var(--border-color);
-    border-radius: 0.5rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
     color: var(--text-primary);
     text-align: center;
     font-size: 0.85rem;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.points-input:focus {
+    outline: none;
+    border-color: var(--cta-primary);
 }
 
 /* Question Actions */
@@ -438,17 +456,17 @@
     border: none;
     color: var(--text-secondary);
     cursor: pointer;
-    border-radius: 0.25rem;
-    transition: all 0.2s;
+    border-radius: var(--radius-sm);
+    transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .question-actions button:hover {
-    background: var(--dark);
+    background: var(--bg-surface-hover);
     color: var(--text-primary);
 }
 
 .question-actions button.delete:hover {
-    color: var(--danger);
+    color: var(--status-red-text);
 }
 
 /* Options Container */
@@ -464,20 +482,20 @@
     align-items: center;
     gap: 0.75rem;
     padding: 0.75rem;
-    border-radius: 0.5rem;
-    transition: all 0.2s;
-    border: 1px solid transparent;
-    background: rgba(255, 255, 255, 0.02);
+    border-radius: var(--radius-sm);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-alt);
 }
 
 .option-item:hover {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: var(--border-color);
+    background: var(--bg-surface-hover);
+    border-color: var(--border-strong);
 }
 
 .option-item.correct-answer {
-    background: rgba(34, 197, 94, 0.1);
-    border-color: var(--success);
+    background: var(--status-green-soft);
+    border-color: var(--status-green);
 }
 
 .option-label {
@@ -486,9 +504,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--dark);
-    border: 2px solid var(--border-color);
-    border-radius: 0.5rem;
+    background: var(--bg-surface);
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-sm);
     font-weight: 700;
     font-size: 0.9rem;
     color: var(--text-secondary);
@@ -496,37 +514,37 @@
 }
 
 .option-item.correct-answer .option-label {
-    background: var(--success);
-    border-color: var(--success);
-    color: white;
+    background: var(--status-green);
+    border-color: var(--status-green);
+    color: var(--on-accent);
 }
 
 .option-radio {
     width: 28px;
     height: 28px;
-    border: 2px solid var(--border-color);
+    border: 2px solid var(--border-strong);
     border-radius: 50%;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    background: var(--dark);
+    background: var(--bg-surface);
 }
 
 .option-radio:hover {
-    border-color: var(--primary);
-    background: rgba(99, 102, 241, 0.1);
+    border-color: var(--cta-primary);
+    background: var(--cta-primary-soft);
 }
 
 .option-radio.correct {
-    border-color: var(--success);
-    background: var(--success);
+    border-color: var(--status-green);
+    background: var(--status-green);
 }
 
 .option-radio.correct i {
-    color: white;
+    color: var(--on-accent);
     font-size: 0.8rem;
 }
 
@@ -538,32 +556,33 @@
     border-bottom: 1px solid transparent;
     color: var(--text-primary);
     padding: 0.25rem 0;
-    transition: all 0.2s;
+    transition: border-color var(--transition-fast);
 }
 
 .option-input:hover {
-    border-bottom-color: var(--border-color);
+    border-bottom-color: var(--border-strong);
 }
 
 .option-input:focus {
     outline: none;
-    border-bottom-color: var(--primary);
+    box-shadow: var(--focus-ring);
+    border-bottom-color: var(--cta-primary);
 }
 
 .option-delete {
     padding: 0.35rem 0.5rem;
-    background: rgba(239, 68, 68, 0.1);
+    background: var(--status-red-soft);
     border: none;
-    color: var(--text-secondary);
+    color: var(--status-red-text);
     cursor: pointer;
-    border-radius: 0.375rem;
-    transition: all 0.2s;
+    border-radius: var(--radius-sm);
+    transition: background-color var(--transition-fast), color var(--transition-fast);
     opacity: 1;
 }
 
 .option-delete:hover {
-    background: rgba(239, 68, 68, 0.2);
-    color: var(--danger);
+    background: var(--status-red);
+    color: var(--on-accent);
 }
 
 /* Add Option */
@@ -572,25 +591,26 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem;
-    color: var(--primary);
+    color: var(--cta-primary);
     background: transparent;
     border: none;
     cursor: pointer;
     font-size: 0.85rem;
-    transition: all 0.2s;
+    font-weight: 600;
+    transition: color var(--transition-fast);
 }
 
 .add-option-btn:hover {
-    color: var(--secondary);
+    color: var(--cta-primary-hover);
 }
 
 /* Essay Preview */
 .essay-preview {
     margin-top: 1rem;
     padding: 1rem;
-    background: var(--dark);
-    border: 1px dashed var(--border-color);
-    border-radius: 0.5rem;
+    background: var(--bg-surface-alt);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
     color: var(--text-secondary);
     font-size: 0.85rem;
     font-style: italic;
@@ -606,21 +626,22 @@
 .tf-option {
     flex: 1;
     padding: 1rem;
-    background: var(--dark);
-    border: 2px solid var(--border-color);
-    border-radius: 0.75rem;
+    background: var(--bg-surface-alt);
+    border: 2px solid var(--border-subtle);
+    border-radius: var(--radius-md);
     text-align: center;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    color: var(--text-primary);
 }
 
 .tf-option:hover {
-    border-color: rgba(99, 102, 241, 0.4);
+    border-color: var(--cta-primary-border);
 }
 
 .tf-option.correct {
-    border-color: var(--success);
-    background: rgba(34, 197, 94, 0.1);
+    border-color: var(--status-green);
+    background: var(--status-green-soft);
 }
 
 .tf-option i {
@@ -629,11 +650,11 @@
 }
 
 .tf-option.true i {
-    color: var(--success);
+    color: var(--status-green);
 }
 
 .tf-option.false i {
-    color: var(--danger);
+    color: var(--status-red);
 }
 
 /* Add Question Section */
@@ -656,18 +677,24 @@
     align-items: center;
     gap: 0.5rem;
     padding: 1rem 1.5rem;
-    background: rgba(99, 102, 241, 0.1);
-    border: 2px dashed rgba(99, 102, 241, 0.3);
-    border-radius: 0.75rem;
-    color: var(--primary);
+    background: var(--cta-primary-soft);
+    border: 2px dashed var(--cta-primary-border);
+    border-radius: var(--radius-md);
+    color: var(--cta-primary-hover);
     cursor: pointer;
-    transition: all 0.3s;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
     min-width: 100px;
 }
 
+:root[data-theme="dark"] .add-question-btn,
+:root.dark .add-question-btn,
+body.dark .add-question-btn {
+    color: var(--cta-primary-bright);
+}
+
 .add-question-btn:hover {
-    background: rgba(99, 102, 241, 0.2);
-    border-color: var(--primary);
+    background: var(--bg-surface-hover);
+    border-color: var(--cta-primary);
     transform: translateY(-2px);
 }
 
@@ -699,15 +726,17 @@
 
 /* Preview Styles */
 .preview-question {
-    background: var(--dark);
+    background: var(--bg-surface-alt);
+    border: 1px solid var(--border-subtle);
     padding: 1.25rem;
-    border-radius: 0.75rem;
+    border-radius: var(--radius-md);
     margin-bottom: 1rem;
 }
 
 .preview-question-text {
     font-weight: 500;
     margin-bottom: 1rem;
+    color: var(--text-primary);
 }
 
 .preview-option {
@@ -715,13 +744,13 @@
     align-items: center;
     gap: 0.75rem;
     padding: 0.5rem;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background-color var(--transition-fast);
 }
 
 .preview-option:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--bg-surface-hover);
 }
 
 /* Responsive */
@@ -763,15 +792,14 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(4px);
+    background: rgba(30, 32, 30, 0.55);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 1000;
     opacity: 0;
     visibility: hidden;
-    transition: all 0.3s ease;
+    transition: opacity var(--transition-base), visibility var(--transition-base);
 }
 
 .modal-overlay.active {
@@ -780,15 +808,16 @@
 }
 
 .modal {
-    background: var(--dark-card, #1e293b);
-    border-radius: 1rem;
-    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+    background: var(--bg-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-md);
     width: 90%;
     max-width: 600px;
     max-height: 90vh;
     overflow: hidden;
-    transform: scale(0.9) translateY(-20px);
-    transition: transform 0.3s ease;
+    transform: scale(0.95) translateY(-12px);
+    transition: transform var(--transition-base);
 }
 
 .modal-overlay.active .modal {
@@ -800,13 +829,13 @@
     justify-content: space-between;
     align-items: center;
     padding: 1rem 1.5rem;
-    border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 .modal-title {
     font-size: 1.1rem;
     font-weight: 600;
-    color: var(--text-primary, #f8fafc);
+    color: var(--text-primary);
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -815,17 +844,17 @@
 .modal-close {
     background: transparent;
     border: none;
-    color: var(--text-secondary, #94a3b8);
+    color: var(--text-secondary);
     font-size: 1.5rem;
     cursor: pointer;
     padding: 0.25rem 0.5rem;
-    border-radius: 0.25rem;
-    transition: all 0.2s;
+    border-radius: var(--radius-sm);
+    transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .modal-close:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--text-primary, #f8fafc);
+    background: var(--bg-surface-hover);
+    color: var(--text-primary);
 }
 
 .modal-body {
@@ -834,14 +863,20 @@
 }
 
 .tutorial-entry-btn {
-    border-color: rgba(56, 189, 248, 0.45);
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(8, 145, 178, 0.22));
-    color: #e0f2fe;
+    border-color: var(--cta-primary-border);
+    background: var(--cta-primary-soft);
+    color: var(--cta-primary-hover);
+}
+
+:root[data-theme="dark"] .tutorial-entry-btn,
+:root.dark .tutorial-entry-btn,
+body.dark .tutorial-entry-btn {
+    color: var(--cta-primary-bright);
 }
 
 .tutorial-entry-btn:hover {
-    border-color: rgba(56, 189, 248, 0.9);
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(8, 145, 178, 0.32));
+    border-color: var(--cta-primary);
+    background: var(--bg-surface-hover);
 }
 
 .tutorial-modal {
@@ -851,15 +886,12 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid rgba(56, 189, 248, 0.3);
-    background:
-        radial-gradient(circle at top right, rgba(14, 165, 233, 0.14), transparent 45%),
-        radial-gradient(circle at top left, rgba(37, 99, 235, 0.14), transparent 45%),
-        var(--dark-card, #1e293b);
+    border: 1px solid var(--cta-primary-border);
+    background: var(--bg-surface);
 }
 
 .tutorial-header {
-    border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 .tutorial-body {
@@ -872,9 +904,9 @@
 .tutorial-progress {
     width: 100%;
     height: 10px;
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface-alt);
+    border: 1px solid var(--border-subtle);
     overflow: hidden;
 }
 
@@ -882,26 +914,28 @@
     height: 100%;
     width: 0%;
     border-radius: inherit;
-    background: linear-gradient(90deg, #0ea5e9, #2563eb);
-    transition: width 0.3s ease;
+    background: var(--cta-primary);
+    transition: width var(--transition-base);
 }
 
 .tutorial-step-counter {
-    color: #cbd5e1;
+    color: var(--text-secondary);
     font-size: 0.82rem;
     font-weight: 600;
     letter-spacing: 0.02em;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
 }
 
 .tutorial-slide {
-    border: 1px solid rgba(59, 130, 246, 0.28);
-    border-radius: 0.9rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
     padding: 1rem;
-    background: rgba(15, 23, 42, 0.6);
+    background: var(--bg-surface-alt);
 }
 
 .tutorial-slide.animate {
-    animation: tutorialSlideIn 0.35s ease;
+    animation: tutorialSlideIn 0.3s ease;
 }
 
 .tutorial-card-title {
@@ -919,12 +953,13 @@
     align-items: center;
     gap: 0.55rem;
     font-size: 1rem;
+    color: var(--text-primary);
 }
 
 .tutorial-status-pill {
     font-size: 0.74rem;
     padding: 0.22rem 0.55rem;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -932,20 +967,20 @@
 }
 
 .tutorial-status-pill.done {
-    background: rgba(34, 197, 94, 0.2);
-    color: #86efac;
-    border: 1px solid rgba(34, 197, 94, 0.45);
+    background: var(--status-green-soft);
+    color: var(--status-green-text);
+    border: 1px solid var(--status-green);
 }
 
 .tutorial-status-pill.todo {
-    background: rgba(245, 158, 11, 0.18);
-    color: #fcd34d;
-    border: 1px solid rgba(245, 158, 11, 0.42);
+    background: var(--status-amber-soft);
+    color: var(--status-amber-text);
+    border: 1px solid var(--status-amber);
 }
 
 .tutorial-desc {
     margin: 0;
-    color: #dbeafe;
+    color: var(--text-primary);
     line-height: 1.55;
 }
 
@@ -960,35 +995,35 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 0.6rem;
-    border-radius: 0.55rem;
+    border-radius: var(--radius-sm);
     border: 1px solid transparent;
     font-size: 0.86rem;
 }
 
 .tutorial-check-row.ok {
-    color: #bbf7d0;
-    background: rgba(34, 197, 94, 0.12);
-    border-color: rgba(34, 197, 94, 0.3);
+    color: var(--status-green-text);
+    background: var(--status-green-soft);
+    border-color: var(--status-green);
 }
 
 .tutorial-check-row.missing {
-    color: #fde68a;
-    background: rgba(245, 158, 11, 0.12);
-    border-color: rgba(245, 158, 11, 0.3);
+    color: var(--status-amber-text);
+    background: var(--status-amber-soft);
+    border-color: var(--status-amber);
 }
 
 .tutorial-tips {
     margin-top: 0.85rem;
     padding: 0.75rem;
-    border-radius: 0.65rem;
-    border: 1px solid rgba(148, 163, 184, 0.25);
-    background: rgba(15, 23, 42, 0.55);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
 }
 
 .tutorial-tips h5 {
     margin: 0 0 0.45rem;
     font-size: 0.82rem;
-    color: #bfdbfe;
+    color: var(--text-primary);
 }
 
 .tutorial-tips ul {
@@ -996,17 +1031,17 @@
     padding-left: 1rem;
     display: grid;
     gap: 0.3rem;
-    color: #e2e8f0;
+    color: var(--text-secondary);
     font-size: 0.84rem;
 }
 
 .tutorial-action-box {
     margin-top: 0.75rem;
     padding: 0.68rem 0.75rem;
-    border-radius: 0.6rem;
-    border: 1px solid rgba(14, 165, 233, 0.35);
-    background: rgba(14, 165, 233, 0.12);
-    color: #bae6fd;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--cta-primary-border);
+    background: var(--cta-primary-soft);
+    color: var(--text-primary);
     font-size: 0.85rem;
     display: flex;
     align-items: flex-start;
@@ -1014,24 +1049,12 @@
 }
 
 .tutorial-footer {
-    border-top: 1px solid rgba(56, 189, 248, 0.2);
+    border-top: 1px solid var(--border-subtle);
     padding: 0.9rem 1.2rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.55rem;
-}
-
-@keyframes tutorialSlideIn {
-    from {
-        opacity: 0;
-        transform: translateY(8px) scale(0.98);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
 }
 
 @media (max-width: 768px) {
@@ -1052,9 +1075,9 @@
 .short-answer-preview {
     margin-top: 1rem;
     padding: 1rem;
-    background: var(--dark);
-    border: 1px dashed var(--border-color);
-    border-radius: 0.5rem;
+    background: var(--bg-surface-alt);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
 }
 
 /* Matching Preview */
@@ -1062,8 +1085,26 @@
     margin-top: 1rem;
 }
 
-/* Fix date picker icon color for dark theme */
+/* Date picker icon visibility */
 input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-    filter: invert(1);
     cursor: pointer;
+}
+
+:root[data-theme="dark"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+:root.dark input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+body.dark input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+}
+}
+
+@keyframes tutorialSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }

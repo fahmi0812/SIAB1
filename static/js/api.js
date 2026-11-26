@@ -1213,20 +1213,25 @@ const UIComponents = {
             info: 'fa-info-circle'
         };
 
+        const safeType = ['success', 'error', 'warning', 'info', 'danger'].includes(type) ? type : 'info';
         const toast = document.createElement('div');
-        toast.className = `ui-toast ui-toast-${type}`;
+        toast.className = `ui-toast ui-toast-${safeType}`;
         toast.innerHTML = `
             <div class="toast-icon">
-                <i class="fas ${iconMap[type] || iconMap.info}"></i>
+                <i class="fas ${iconMap[safeType] || (safeType === 'danger' ? iconMap.error : iconMap.info)}"></i>
             </div>
             <div class="toast-body">
-                <span class="toast-message">${message}</span>
+                <span class="toast-message" style="color: inherit;"></span>
             </div>
-            <button class="toast-close" onclick="this.parentElement.remove()">
+            <button class="toast-close" type="button" aria-label="Tutup notifikasi" onclick="this.parentElement.remove()">
                 <i class="fas fa-times"></i>
             </button>
             <div class="toast-progress"></div>
         `;
+        const messageEl = toast.querySelector('.toast-message');
+        if (messageEl) {
+            messageEl.textContent = message == null ? '' : String(message);
+        }
 
         if (!document.getElementById('ui-toast-styles')) {
             const style = document.createElement('style');
@@ -1240,67 +1245,74 @@ const UIComponents = {
                     max-width: 420px;
                     padding: 0;
                     border-radius: 12px;
-                    color: white;
+                    color: var(--on-accent);
                     z-index: 10000;
                     animation: toastSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
                     box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.2);
                     display: flex;
                     align-items: stretch;
                     overflow: hidden;
-                    backdrop-filter: blur(10px);
-                    border: 1px solid rgba(255,255,255,0.1);
+                    border: 1px solid transparent;
                 }
-                .toast-icon {
+                .ui-toast .toast-icon {
                     display: flex;
                     align-items: center;
                     justify-content: center;
                     padding: 1rem;
                     font-size: 1.25rem;
                 }
-                .toast-body {
+                .ui-toast .toast-body {
                     flex: 1;
                     display: flex;
                     align-items: center;
                     padding: 1rem 0.5rem;
                 }
-                .toast-message {
+                .ui-toast .toast-message {
+                    color: inherit;
                     font-size: 0.95rem;
                     font-weight: 500;
                     line-height: 1.4;
                 }
-                .toast-close {
+                .ui-toast .toast-close {
                     background: transparent;
                     border: none;
-                    color: rgba(255,255,255,0.7);
+                    color: currentColor;
+                    opacity: 0.75;
                     padding: 1rem;
                     cursor: pointer;
                     transition: all 0.2s ease;
                     display: flex;
                     align-items: center;
                 }
-                .toast-close:hover {
-                    color: white;
-                    background: rgba(255,255,255,0.1);
+                .ui-toast .toast-close:hover {
+                    opacity: 1;
                 }
-                .toast-progress {
+                .ui-toast .toast-close:focus-visible {
+                    outline: 2px solid currentColor;
+                    outline-offset: -4px;
+                    opacity: 1;
+                }
+                .ui-toast .toast-progress {
                     position: absolute;
                     bottom: 0;
                     left: 0;
                     height: 3px;
-                    background: rgba(255,255,255,0.4);
+                    background: currentColor;
+                    opacity: 0.4;
                     animation: toastProgress ${duration}ms linear forwards;
                 }
                 .ui-toast-success {
-                    background: linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(5, 150, 105, 0.95));
+                    background: var(--status-green, #16A34A);
                 }
-                .ui-toast-error {
-                    background: linear-gradient(135deg, rgba(239, 68, 68, 0.95), rgba(220, 38, 38, 0.95));
+                .ui-toast-error,
+                .ui-toast-danger {
+                    background: var(--status-red, #DC2626);
                 }
                 .ui-toast-warning {
-                    background: linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(217, 119, 6, 0.95));
+                    background: var(--status-amber, #D97706);
                 }
                 .ui-toast-info {
-                    background: linear-gradient(135deg, rgba(59, 130, 246, 0.95), rgba(37, 99, 235, 0.95));
+                    background: var(--status-teal, #0D9488);
                 }
                 @keyframes toastSlideIn {
                     from { transform: translateX(100%) scale(0.9); opacity: 0; }

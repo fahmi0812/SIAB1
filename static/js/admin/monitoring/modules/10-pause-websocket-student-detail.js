@@ -198,7 +198,7 @@
 
             monitorSocket.onopen = () => {
                 console.log('✅ Monitor WebSocket Connected');
-                document.querySelector('.online-indicator').style.background = '#10b981'; // Green
+                document.querySelector('.online-indicator').style.background = 'var(--status-green)'; // Green
                 document.querySelector('.online-indicator').title = "Real-time Connected";
 
                 // Reset reconnect attempts on successful connection
@@ -230,7 +230,7 @@
 
             monitorSocket.onclose = (e) => {
                 console.warn('⚠️ Monitor WebSocket Disconnected', e.reason);
-                document.querySelector('.online-indicator').style.background = '#ef4444'; // Red
+                document.querySelector('.online-indicator').style.background = 'var(--status-red)'; // Red
                 document.querySelector('.online-indicator').title = "Disconnected (Reconnecting...)";
 
                 // Clear ping interval
@@ -940,7 +940,7 @@
             const confirmed = await showConfirm(
                 'Hapus semua sesi sementara untuk ujian ini?\n\nHanya sesi yang belum selesai (temporary sessions) yang akan dihapus.',
                 'Cleanup Sesi',
-                { type: 'warning', confirmText: 'Ya, Cleanup', cancelText: 'Batal' }
+                { type: 'danger', confirmText: 'Ya, Cleanup', cancelText: 'Batal' }
             );
 
             if (!confirmed) return;

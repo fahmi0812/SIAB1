@@ -4,15 +4,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
+    </script>
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
     <title>Buat Ujian - SIAB1</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/admin.css">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
     <!-- Responsive -->
-    <link rel="stylesheet" href="/static/css/responsive.css">
+    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
-    <link rel="stylesheet" href="/static/css/exam-builder.css?v=20260418-richtext4">
+    <link rel="stylesheet" href="/static/css/exam-builder.css?v=20261126-ui4">
 </head>
 
 <body>
@@ -65,7 +70,7 @@
                                 <option value="">-- Pilih --</option>
                             </select>
                             <button class="btn btn-sm btn-secondary" onclick="addNewSubject()"
-                                title="Tambah bidang studi baru" style="padding: 0.3rem 0.5rem;">
+                                title="Tambah bidang studi baru" aria-label="Tambah bidang studi baru" style="padding: 0.3rem 0.5rem;">
                                 <i class="fas fa-plus"></i>
                             </button>
                         </div>
@@ -76,14 +81,14 @@
                             <select id="exam-type" class="form-control" onchange="handleExamTypeChange()"
                                 style="padding: 0.4rem 0.6rem; font-size: 0.85rem; min-width: 150px;">
                                 <option value="">-- Pilih Tipe --</option>
-                                <option value="Ujian Harian">📝 Ujian Harian</option>
-                                <option value="Ujian Mingguan">📅 Ujian Mingguan</option>
-                                <option value="Ujian Bulanan">📆 Ujian Bulanan</option>
-                                <option value="Ujian Tengah Semester">📋 UTS</option>
-                                <option value="Ujian Semester Ganjil">📘 UAS Ganjil</option>
-                                <option value="Ujian Semester Genap">📗 UAS Genap</option>
-                                <option value="Ujian Akhir Madrasah">🕌 Ujian Akhir Madrasah</option>
-                                <option value="custom">✏️ Custom...</option>
+                                <option value="Ujian Harian">Ujian Harian</option>
+                                <option value="Ujian Mingguan">Ujian Mingguan</option>
+                                <option value="Ujian Bulanan">Ujian Bulanan</option>
+                                <option value="Ujian Tengah Semester">UTS</option>
+                                <option value="Ujian Semester Ganjil">UAS Ganjil</option>
+                                <option value="Ujian Semester Genap">UAS Genap</option>
+                                <option value="Ujian Akhir Madrasah">Ujian Akhir Madrasah</option>
+                                <option value="custom">Lainnya...</option>
                             </select>
                             <input type="text" id="exam-type-custom" class="form-control"
                                 placeholder="Ketik tipe ujian..."
@@ -234,7 +239,7 @@
 
             <!-- Empty State -->
             <div class="empty-questions" id="empty-state">
-                <div class="empty-icon">📝</div>
+                <div class="empty-icon"><i class="fas fa-file-lines" aria-hidden="true"></i></div>
                 <h3>Belum Ada Soal</h3>
                 <p>Klik tombol di atas untuk menambahkan soal pertama</p>
             </div>
@@ -251,7 +256,7 @@
             <div class="modal-body">
                 <!-- Duration Info -->
                 <div
-                    style="background: rgba(99, 102, 241, 0.1); padding: 0.75rem 1rem; border-radius: 0.5rem; margin-bottom: 1rem; border-left: 3px solid var(--primary);">
+                    style="background: var(--cta-primary-soft); padding: 0.75rem 1rem; border-radius: 0.5rem; margin-bottom: 1rem; border-left: 3px solid var(--primary);">
                     <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
                         <i class="fas fa-clock" style="color: var(--primary);"></i>
                         <strong style="font-size: 0.9rem;">Durasi Ujian: <span id="duration-display">60</span>
@@ -270,8 +275,8 @@
                     <label class="form-label">Waktu Selesai</label>
                     <input type="datetime-local" id="end-time" class="form-control" onchange="checkDurationMismatch()">
                     <div id="duration-warning"
-                        style="display: none; margin-top: 0.5rem; padding: 0.5rem; background: rgba(245, 158, 11, 0.1); border-radius: 0.25rem; border-left: 3px solid #f59e0b;">
-                        <small style="color: #f59e0b;">
+                        style="display: none; margin-top: 0.5rem; padding: 0.5rem; background: var(--status-amber-soft); border-radius: 0.25rem; border-left: 3px solid var(--status-amber);">
+                        <small style="color: var(--status-amber-text);">
                             <i class="fas fa-exclamation-triangle"></i>
                             Durasi antara waktu mulai dan selesai (<span id="calculated-duration">0</span> menit) tidak
                             sesuai dengan durasi ujian yang diatur
@@ -356,7 +361,7 @@
                     Atur perilaku default soal baru agar pembuatan ujian lebih cepat dan konsisten.
                 </p>
 
-                <div style="padding:0.75rem; border:1px solid var(--border-color); border-radius:0.55rem; background:rgba(15,23,42,0.35);">
+                <div style="padding:0.75rem; border:1px solid var(--border-color); border-radius:0.55rem; background:var(--bg-surface-alt);">
                     <strong style="display:block; margin-bottom:0.55rem; font-size:0.86rem;">Default Mode Cepat</strong>
                     <label style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.45rem; cursor:pointer;">
                         <input type="checkbox" id="default-mc-key-only">
@@ -368,7 +373,7 @@
                     </label>
                 </div>
 
-                <div style="padding:0.75rem; border:1px solid var(--border-color); border-radius:0.55rem; background:rgba(15,23,42,0.35);">
+                <div style="padding:0.75rem; border:1px solid var(--border-color); border-radius:0.55rem; background:var(--bg-surface-alt);">
                     <strong style="display:block; margin-bottom:0.55rem; font-size:0.86rem;">Default Soal Bergambar</strong>
                     <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
                         <span style="font-size:0.84rem; min-width:160px;">Saat soal pakai gambar:</span>
@@ -378,7 +383,7 @@
                     </label>
                 </div>
 
-                <div style="padding:0.75rem; border:1px solid var(--border-color); border-radius:0.55rem; background:rgba(15,23,42,0.35);">
+                <div style="padding:0.75rem; border:1px solid var(--border-color); border-radius:0.55rem; background:var(--bg-surface-alt);">
                     <strong style="display:block; margin-bottom:0.55rem; font-size:0.86rem;">Bantuan Cerdas Acak</strong>
                     <label style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.45rem; cursor:pointer;">
                         <input type="checkbox" id="smart-auto-shuffle-options">
@@ -393,7 +398,7 @@
                     </small>
                 </div>
 
-                <div style="padding:0.75rem; border:1px solid var(--border-color); border-radius:0.55rem; background:rgba(15,23,42,0.35);">
+                <div style="padding:0.75rem; border:1px solid var(--border-color); border-radius:0.55rem; background:var(--bg-surface-alt);">
                     <strong style="display:block; margin-bottom:0.55rem; font-size:0.86rem;">Terapkan Sekarang</strong>
                     <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
                         <input type="checkbox" id="apply-defaults-existing" checked>
@@ -402,7 +407,7 @@
                 </div>
 
                 <div id="builder-defaults-summary"
-                    style="padding:0.7rem; border-radius:0.5rem; border:1px solid rgba(56,189,248,0.3); background:rgba(56,189,248,0.08); color:#bae6fd; font-size:0.84rem;">
+                    style="padding:0.7rem; border-radius:0.5rem; border:1px solid var(--status-teal); background:var(--status-teal-soft); color:var(--status-teal-text); font-size:0.84rem;">
                     Ringkasan default akan tampil di sini.
                 </div>
             </div>
@@ -460,16 +465,16 @@
     <div class="modal-overlay" id="publish-modal">
         <div class="modal"
             style="max-width: 800px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;">
-            <div class="modal-header" style="background: linear-gradient(135deg, var(--primary), var(--secondary));">
-                <h3 class="modal-title" style="color: white;">
+            <div class="modal-header" style="background: var(--cta-primary);">
+                <h3 class="modal-title" style="color: var(--on-accent);">
                     <i class="fas fa-rocket"></i> Publish Ujian
                 </h3>
-                <button class="modal-close" onclick="closePublishModal()" style="color: white;">&times;</button>
+                <button class="modal-close" onclick="closePublishModal()" style="color: var(--on-accent);">&times;</button>
             </div>
             <div class="modal-body" style="padding: 0; flex: 1; overflow-y: auto;">
                 <!-- Step Indicator -->
                 <div
-                    style="display: flex; padding: 1rem 1.5rem; background: var(--dark-card); border-bottom: 1px solid var(--border-color);">
+                    style="display: flex; padding: 1rem 1.5rem; background: var(--bg-surface-alt); border-bottom: 1px solid var(--border-color);">
                     <div class="publish-step active" id="step-1-indicator">
                         <span class="step-number">1</span>
                         <span class="step-label">Pilih Kelas</span>
@@ -486,7 +491,7 @@
 
                 <!-- Exam Info Banner -->
                 <div
-                    style="padding: 1rem 1.5rem; background: rgba(99, 102, 241, 0.1); border-bottom: 1px solid var(--border-color);">
+                    style="padding: 1rem 1.5rem; background: var(--cta-primary-soft); border-bottom: 1px solid var(--border-color);">
                     <div style="display: flex; align-items: center; gap: 1rem;">
                         <i class="fas fa-file-alt" style="font-size: 1.5rem; color: var(--primary);"></i>
                         <div>
@@ -514,8 +519,8 @@
                     </div>
 
                     <div
-                        style="margin-top: 1rem; padding: 0.75rem; background: rgba(59, 130, 246, 0.1); border-radius: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
-                        <i class="fas fa-info-circle" style="color: #60a5fa;"></i>
+                        style="margin-top: 1rem; padding: 0.75rem; background: var(--status-teal-soft); border-radius: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-info-circle" style="color: var(--status-teal);"></i>
                         <small style="color: var(--text-secondary);">Anda dapat memilih satu atau lebih kelas</small>
                     </div>
                 </div>
@@ -559,18 +564,18 @@
                         Konfirmasi Publish
                     </h4>
 
-                    <div class="card" style="background: rgba(34, 197, 94, 0.1); border-color: rgba(34, 197, 94, 0.3);">
+                    <div class="card" style="background: var(--status-green-soft); border-color: var(--status-green);">
                         <div style="display: grid; gap: 1rem;">
                             <div>
-                                <strong style="color: var(--success);"><i class="fas fa-book"></i> Ujian:</strong>
+                                <strong style="color: var(--status-green-text);"><i class="fas fa-book"></i> Ujian:</strong>
                                 <div id="confirm-exam-title" style="margin-top: 0.25rem;"></div>
                             </div>
                             <div>
-                                <strong style="color: var(--success);"><i class="fas fa-users"></i> Kelas:</strong>
+                                <strong style="color: var(--status-green-text);"><i class="fas fa-users"></i> Kelas:</strong>
                                 <div id="confirm-classes" style="margin-top: 0.25rem;"></div>
                             </div>
                             <div>
-                                <strong style="color: var(--success);"><i class="fas fa-user-graduate"></i> Jumlah
+                                <strong style="color: var(--status-green-text);"><i class="fas fa-user-graduate"></i> Jumlah
                                     Siswa:</strong>
                                 <div id="confirm-student-count" style="margin-top: 0.25rem;"></div>
                             </div>
@@ -578,8 +583,8 @@
                     </div>
 
                     <div
-                        style="margin-top: 1rem; padding: 1rem; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 0.5rem;">
-                        <p style="color: #f59e0b; font-weight: 500; margin-bottom: 0.5rem;">
+                        style="margin-top: 1rem; padding: 1rem; background: var(--status-amber-soft); border: 1px solid var(--status-amber); border-radius: 0.5rem;">
+                        <p style="color: var(--status-amber-text); font-weight: 500; margin-bottom: 0.5rem;">
                             <i class="fas fa-exclamation-triangle"></i> Perhatian:
                         </p>
                         <ul
@@ -638,12 +643,12 @@
 
         .publish-step.active .step-number {
             background: var(--primary);
-            color: white;
+            color: var(--on-accent);
         }
 
         .publish-step.completed .step-number {
             background: var(--success);
-            color: white;
+            color: var(--on-accent);
         }
 
         .class-checkbox-item {
@@ -651,7 +656,7 @@
             align-items: center;
             gap: 0.75rem;
             padding: 1rem;
-            background: var(--dark-card);
+            background: var(--bg-surface-alt);
             border: 2px solid var(--border-color);
             border-radius: 0.5rem;
             cursor: pointer;
@@ -660,12 +665,12 @@
 
         .class-checkbox-item:hover {
             border-color: var(--primary);
-            background: rgba(99, 102, 241, 0.1);
+            background: var(--cta-primary-soft);
         }
 
         .class-checkbox-item.selected {
             border-color: var(--primary);
-            background: rgba(99, 102, 241, 0.15);
+            background: var(--cta-primary-soft);
         }
 
         .class-checkbox-item input[type="checkbox"] {
@@ -684,7 +689,7 @@
         }
 
         .student-item:hover {
-            background: rgba(99, 102, 241, 0.05);
+            background: var(--bg-surface-hover);
         }
 
         .student-item:last-child {
@@ -735,7 +740,7 @@
                 <!-- Pilihan Ganda -->
                 <div class="form-group" style="margin-bottom: 1rem;">
                     <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-                        <i class="fas fa-list-ul" style="color: #22c55e;"></i>
+                        <i class="fas fa-list-ul" style="color: var(--status-green);"></i>
                         Pilihan Ganda
                     </label>
                     <input type="number" id="points-multiple_choice" class="form-control" value="2" min="0.1" step="0.1"
@@ -745,7 +750,7 @@
                 <!-- PG Kompleks -->
                 <div class="form-group" style="margin-bottom: 1rem;">
                     <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-                        <i class="fas fa-list-check" style="color: #8b5cf6;"></i>
+                        <i class="fas fa-list-check" style="color: var(--cta-primary);"></i>
                         PG Kompleks (MCMA)
                     </label>
                     <input type="number" id="points-multiple_choice_complex" class="form-control" value="3.2" min="0.1"
@@ -755,7 +760,7 @@
                 <!-- Benar/Salah -->
                 <div class="form-group" style="margin-bottom: 1rem;">
                     <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-                        <i class="fas fa-check-double" style="color: #f59e0b;"></i>
+                        <i class="fas fa-check-double" style="color: var(--status-amber);"></i>
                         Benar / Salah
                     </label>
                     <input type="number" id="points-true_false" class="form-control" value="3" min="0.1" step="0.1"
@@ -765,7 +770,7 @@
                 <!-- Isian Singkat -->
                 <div class="form-group" style="margin-bottom: 1rem;">
                     <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-                        <i class="fas fa-pen-to-square" style="color: #06b6d4;"></i>
+                        <i class="fas fa-pen-to-square" style="color: var(--status-teal);"></i>
                         Isian Singkat
                     </label>
                     <input type="number" id="points-short_answer" class="form-control" value="2.5" min="0.1" step="0.1"
@@ -775,7 +780,7 @@
                 <!-- Essay -->
                 <div class="form-group" style="margin-bottom: 1rem;">
                     <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-                        <i class="fas fa-align-left" style="color: #ef4444;"></i>
+                        <i class="fas fa-align-left" style="color: var(--status-red);"></i>
                         Essay / Uraian
                     </label>
                     <input type="number" id="points-essay" class="form-control" value="5" min="0.1" step="0.1"
@@ -784,7 +789,7 @@
 
                 <!-- Info -->
                 <div
-                    style="background: rgba(99, 102, 241, 0.1); padding: 0.75rem; border-radius: 0.5rem; margin-top: 1rem; font-size: 0.85rem; color: var(--text-secondary);">
+                    style="background: var(--cta-primary-soft); padding: 0.75rem; border-radius: 0.5rem; margin-top: 1rem; font-size: 0.85rem; color: var(--text-secondary);">
                     <i class="fas fa-info-circle" style="color: var(--primary);"></i>
                     Nilai akan otomatis diterapkan ke soal baru. Klik "Terapkan" untuk mengupdate soal yang sudah ada.
                 </div>
@@ -807,17 +812,17 @@
         </div>
     </div>
 
-    <script src="/static/js/api.js?v=20260423-devmenu1"></script>
+    <script src="/static/js/api.js?v=20261126-ui4"></script>
     <script src="/static/js/auth.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-    <script src="/static/js/sidebar-loader.js"></script>
+    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
     <script>
         // Role-based access control
         if (!auth.requireAuth(['admin', 'developer', 'teacher'])) {
             // Redirect handled by requireAuth
         }
     </script>
-    <script src="/static/js/exam-builder.js?v=20260831-pgk-stimulus1"></script>
+    <script src="/static/js/exam-builder.js?v=20261126-ui4"></script>
     <script src="/static/js/universal-modal-fix.js"></script>
 </body>
 

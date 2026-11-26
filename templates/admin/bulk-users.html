@@ -4,29 +4,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
+    </script>
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <title>Tambah User Massal - Admin SIAB1</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="/static/css/admin.css" rel="stylesheet">
-    <link href="/static/css/responsive.css" rel="stylesheet">
+    <title>Tambah User Massal - Admin Panel | SIAB1</title>
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
     <style>
-        /* Spreadsheet Specific Styles matching admin.css theme */
+        /* Spreadsheet Specific Styles matching Warm Paper tokens */
         .spreadsheet-container {
-            background: var(--dark-card);
-            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
             border-radius: 1rem;
             overflow: hidden;
             display: flex;
             flex-direction: column;
             height: calc(100vh - 180px);
-            /* Fill remaining space */
         }
 
         .spreadsheet-toolbar {
             padding: 1rem;
-            background: rgba(0, 0, 0, 0.2);
-            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-surface-alt);
+            border-bottom: 1px solid var(--border-subtle);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -53,13 +57,13 @@
         }
 
         .spreadsheet-table th {
-            background: rgba(30, 41, 59, 0.95);
+            background: var(--bg-surface-alt);
             color: var(--text-secondary);
             font-weight: 600;
             font-size: 0.8rem;
             text-transform: uppercase;
             padding: 0.75rem 1rem;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-subtle);
             position: sticky;
             top: 0;
             z-index: 10;
@@ -67,13 +71,13 @@
         }
 
         .spreadsheet-table td {
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-subtle);
             padding: 0;
             background: transparent;
         }
 
         .spreadsheet-table tr:hover td {
-            background: rgba(99, 102, 241, 0.05);
+            background: var(--bg-surface-hover);
         }
 
         .cell-input {
@@ -89,14 +93,14 @@
         }
 
         .cell-input:focus {
-            background: rgba(99, 102, 241, 0.1);
+            background: var(--cta-primary-soft);
             outline: none;
-            box-shadow: inset 0 -2px 0 var(--primary);
+            box-shadow: inset 0 -2px 0 var(--cta-primary);
         }
 
         .cell-input.invalid {
-            background: rgba(239, 68, 68, 0.1);
-            box-shadow: inset 0 -2px 0 var(--danger);
+            background: var(--status-red-soft);
+            box-shadow: inset 0 -2px 0 var(--status-red);
         }
 
         .cell-select {
@@ -113,7 +117,7 @@
         }
 
         .cell-select option {
-            background: var(--dark-bg);
+            background: var(--bg-surface);
             color: var(--text-primary);
         }
 
@@ -122,24 +126,24 @@
             color: var(--text-muted);
             font-size: 0.8rem;
             width: 50px;
-            background: rgba(0, 0, 0, 0.1);
+            background: var(--bg-surface-alt);
         }
 
         .row-role-student {
-            border-left: 3px solid #22c55e;
+            border-left: 3px solid var(--status-green);
         }
 
         .row-role-teacher {
-            border-left: 3px solid #f59e0b;
+            border-left: 3px solid var(--status-amber);
         }
 
         /* Custom Number Input for Amount */
         .number-control {
             display: flex;
             align-items: center;
-            background: rgba(255, 255, 255, 0.05);
+            background: var(--bg-surface);
             border-radius: 0.5rem;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
             padding: 0.25rem;
         }
 
@@ -157,15 +161,16 @@
         }
 
         .number-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
+            background: var(--bg-surface-hover);
+            color: var(--text-primary);
         }
 
         .number-input {
-            width: 40px;
+            width: 48px;
+            min-width: 48px;
             background: transparent;
             border: none;
-            color: white;
+            color: var(--text-primary);
             text-align: center;
             font-weight: 600;
             appearance: none;
@@ -185,8 +190,8 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(4px);
+            background: rgba(30, 32, 30, 0.82);
+            color: var(--on-accent);
             z-index: 1000;
             display: flex;
             flex-direction: column;
@@ -214,14 +219,14 @@
         <div id="loading-overlay" class="loading-overlay">
             <div class="spinner" style="width: 50px; height: 50px; border-width: 4px; margin-bottom: 1rem;"></div>
             <div style="font-size: 1.1rem; font-weight: 500;">Menyimpan Data...</div>
-            <div style="color: var(--text-secondary); font-size: 0.9rem;" id="loading-progress">Mohon tunggu sebentar
+            <div style="color: rgba(255, 255, 255, 0.85); font-size: 0.9rem;" id="loading-progress">Mohon tunggu sebentar
             </div>
         </div>
 
         <main class="main-content">
             <div class="page-header">
                 <h1 class="page-title">
-                    <i class="fas fa-users-cog" style="color: var(--primary);"></i> Input User Massal
+                    <i class="fas fa-users-cog" style="color: var(--cta-primary);"></i> Input User Massal
                 </h1>
                 <div class="header-actions">
                     <a href="/admin/users.html" class="btn btn-secondary">
@@ -248,12 +253,12 @@
                         </div>
 
                         <button class="btn btn-sm"
-                            style="background: rgba(245, 158, 11, 0.1); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.2);"
+                            style="background: var(--status-amber-soft); color: var(--status-amber-text); border: 1px solid var(--status-amber);"
                             onclick="addCustomRows('teacher')">
                             <i class="fas fa-chalkboard-user"></i> + Guru
                         </button>
                         <button class="btn btn-sm"
-                            style="background: rgba(34, 197, 94, 0.1); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.2);"
+                            style="background: var(--status-green-soft); color: var(--status-green-text); border: 1px solid var(--status-green);"
                             onclick="addCustomRows('student')">
                             <i class="fas fa-user-graduate"></i> + Siswa
                         </button>
@@ -262,16 +267,16 @@
                     <!-- Center: Class Preset -->
                     <div class="toolbar-group">
                         <div
-                            style="display: flex; align-items: center; background: rgba(255, 255, 255, 0.05); border-radius: 0.5rem; padding: 0.25rem 0.75rem; border: 1px solid var(--border-color);">
+                            style="display: flex; align-items: center; background: var(--bg-surface); border-radius: 0.5rem; padding: 0.25rem 0.75rem; border: 1px solid var(--border-subtle);">
                             <i class="fas fa-filter"
                                 style="color: var(--text-secondary); margin-right: 0.5rem; font-size: 0.8rem;"></i>
                             <select id="default-class-select"
-                                style="background: transparent; border: none; color: white; outline: none; font-size: 0.9rem;">
+                                style="background: transparent; border: none; color: var(--text-primary); outline: none; font-size: 0.9rem;">
                                 <option value="">- Set Kelas Otomatis -</option>
                                 <!-- Populated via JS -->
                             </select>
                             <button onclick="addNewClassPreset()"
-                                style="background: transparent; border: none; color: var(--primary); margin-left: 0.5rem; cursor: pointer;">
+                                style="background: transparent; border: none; color: var(--cta-primary); margin-left: 0.5rem; cursor: pointer;">
                                 <i class="fas fa-circle-plus"></i>
                             </button>
                         </div>
@@ -302,10 +307,10 @@
                                 </th>
                                 <th style="width: 50px; text-align: center;">#</th>
                                 <th style="width: 120px;">Role</th>
-                                <th>Nama Lengkap <span style="color: var(--danger)">*</span></th>
-                                <th>Username <span style="color: var(--danger)">*</span></th>
-                                <th>Kelas / Jabatan <span style="color: var(--danger)">*</span></th>
-                                <th>Password <span style="color: var(--danger)">*</span></th>
+                                <th>Nama Lengkap <span style="color: var(--status-red-text)">*</span></th>
+                                <th>Username <span style="color: var(--status-red-text)">*</span></th>
+                                <th>Kelas / Jabatan <span style="color: var(--status-red-text)">*</span></th>
+                                <th>Password <span style="color: var(--status-red-text)">*</span></th>
                                 <th style="width: 50px; text-align: center;">Hapus</th>
                             </tr>
                         </thead>
@@ -316,8 +321,8 @@
                 </div>
 
                 <div
-                    style="padding: 0.75rem 1.5rem; border-top: 1px solid var(--border-color); font-size: 0.85rem; color: var(--text-secondary); display: flex; justify-content: space-between;">
-                    <div>Total: <strong id="total-rows" style="color: white;">0</strong> baris</div>
+                    style="padding: 0.75rem 1.5rem; border-top: 1px solid var(--border-subtle); font-size: 0.85rem; color: var(--text-secondary); display: flex; justify-content: space-between;">
+                    <div>Total: <strong id="total-rows" style="color: var(--text-primary);">0</strong> baris</div>
                     <div><i class="fas fa-circle-info"></i> Username & Password akan di-generate otomatis jika
                         dikosongkan (Auto-Fill)</div>
                 </div>
@@ -326,11 +331,11 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/static/js/api.js?v=20260423-devmenu1"></script>
+    <script src="/static/js/api.js?v=20261126-ui4"></script>
     <script src="/static/js/auth.js?v=20260423-devmenu1"></script>
-    <script src="/static/js/sidebar-loader.js?v=20260423-devmenu1"></script>
+    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
     <!-- Modern Modal Library -->
-    <script src="/static/js/modern-modals.js?v=20260306-phase10"></script>
+    <script src="/static/js/modern-modals.js?v=20261126-ui4"></script>
     <script src="/static/js/universal-modal-fix.js"></script>
 
     <script>
@@ -433,7 +438,7 @@
                     <td class="row-num">${rowCounter}</td>
                     <td>
                         <select class="cell-select" data-field="role" onchange="handleRoleChange(this)"
-                                style="color: ${role === 'teacher' ? '#fbbf24' : '#4ade80'}; font-weight: 600;">
+                                style="color: ${role === 'teacher' ? 'var(--status-amber-text)' : 'var(--status-green-text)'}; font-weight: 600;">
                             <option value="student" ${role === 'student' ? 'selected' : ''}>Siswa</option>
                             <option value="teacher" ${role === 'teacher' ? 'selected' : ''}>Guru</option>
                             <option value="gurupengawas" ${role === 'gurupengawas' ? 'selected' : ''}>Guru Pengawas</option>
@@ -444,7 +449,7 @@
                     <td><input type="text" class="cell-input" data-field="dynamic_info" placeholder="${infoPlaceholder}" value="${infoVal}"></td>
                     <td><input type="text" class="cell-input" data-field="password" placeholder="Password (Auto)"></td>
                     <td style="text-align: center;">
-                        <button class="btn btn-sm btn-icon" onclick="removeRow('${tr.id}')" style="color: var(--danger);">
+                        <button class="btn btn-sm btn-icon" onclick="removeRow('${tr.id}')" aria-label="Hapus baris" style="color: var(--status-red-text);">
                             <i class="fas fa-xmark"></i>
                         </button>
                     </td>
@@ -460,7 +465,7 @@
             const infoInput = row.querySelector('[data-field="dynamic_info"]');
 
             row.className = `row-role-${role}`;
-            select.style.color = role === 'teacher' || role === 'gurupengawas' ? '#fbbf24' : '#4ade80';
+            select.style.color = role === 'teacher' || role === 'gurupengawas' ? 'var(--status-amber-text)' : 'var(--status-green-text)';
 
             if (role === 'teacher' || role === 'gurupengawas') {
                 infoInput.placeholder = role === 'gurupengawas' ? 'Jabatan (Pengawas)' : 'Jabatan (Wali Kelas)';

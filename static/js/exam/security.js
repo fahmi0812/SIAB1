@@ -46,6 +46,8 @@ class ExamSystem {
         this.wsReconnectTimer = null;
         this.wsReconnectEnabled = true;
         this.wsAuthFailed = false;
+        this._wsOnlineListener = null;
+        this._lastTimerState = null;
         this.lastNativeTimerSyncAt = 0;
         this.lastNativeStateSyncAt = 0;
 
@@ -82,7 +84,7 @@ class ExamSystem {
         // Setup clipboard protection
         this.setupClipboardProtection();
 
-        this.saveSessionToStorage();
+        this.saveSessionToStorage(true);
 
         // Notify Flutter app that session has started (for security features)
         this.notifyFlutterSessionStart();
@@ -454,7 +456,7 @@ class ExamSystem {
         }
     }
 
-    saveSessionToStorage() {
+    saveSessionToStorage(forceNativeSync = false) {
         try {
             // Skip if times are not initialized yet
             if (!this.startTime || !this.endTime) {
@@ -470,7 +472,7 @@ class ExamSystem {
                 timestamp: Date.now()
             };
             localStorage.setItem('active_exam_session', JSON.stringify(sessionData));
-            this.pushRuntimeStateToNative(true);
+            this.pushRuntimeStateToNative(Boolean(forceNativeSync));
         } catch (error) {
             console.warn('Failed to save session to localStorage:', error);
         }
@@ -484,7 +486,7 @@ class ExamSystem {
 
     pushRuntimeStateToNative(force = false) {
         const now = Date.now();
-        if (!force && (now - this.lastNativeStateSyncAt) < 1500) {
+        if (!force && (now - this.lastNativeStateSyncAt) < 10000) {
             return;
         }
         this.lastNativeStateSyncAt = now;
@@ -500,7 +502,7 @@ class ExamSystem {
 
     pushTimerStateToNative(force = false) {
         const now = Date.now();
-        if (!force && (now - this.lastNativeTimerSyncAt) < 5000) {
+        if (!force && (now - this.lastNativeTimerSyncAt) < 30000) {
             return;
         }
         this.lastNativeTimerSyncAt = now;
@@ -643,51 +645,43 @@ class ExamSystem {
             <div style="
                 position: fixed;
                 top: 0; left: 0; right: 0; bottom: 0;
-                background: rgba(0, 0, 0, 0.95);
+                background: rgba(30, 32, 30, 0.72);
                 display: flex;
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
                 z-index: 999999;
-                color: white;
-                font-family: 'Inter', sans-serif;
+                color: var(--text-primary, #1E201E);
+                font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+                padding: 1.5rem;
                 pointer-events: auto;
             ">
                 <div style="
-                    background: linear-gradient(135deg, rgba(30,30,50,0.95), rgba(20,20,40,0.98));
-                    border: 1px solid rgba(255, 200, 50, 0.3);
-                    border-radius: 20px;
-                    padding: 3rem;
+                    background: var(--bg-surface, #FFFFFF);
+                    color: var(--text-primary, #1E201E);
+                    border: 2px solid var(--status-amber, #D97706);
+                    border-radius: var(--radius-xl, 20px);
+                    padding: 2.5rem;
                     text-align: center;
                     max-width: 500px;
-                    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-                    animation: pulseGlow 2s infinite;
+                    width: 100%;
+                    box-shadow: var(--shadow-md, 0 6px 18px rgba(30, 32, 30, 0.08));
                 ">
-                    <style>
-                        @keyframes pulseGlow {
-                            0%, 100% { box-shadow: 0 0 30px rgba(255, 200, 50, 0.3); }
-                            50% { box-shadow: 0 0 50px rgba(255, 200, 50, 0.5); }
-                        }
-                        @keyframes pulse {
-                            0%, 100% { transform: scale(1); }
-                            50% { transform: scale(1.1); }
-                        }
-                    </style>
-                    <div style="font-size: 4rem; margin-bottom: 1rem; animation: pulse 2s infinite;">⏸️</div>
-                    <h2 style="font-size: 2rem; margin-bottom: 1rem; color: #ffc832;">UJIAN DI-PAUSE</h2>
-                    <p style="font-size: 1.2rem; margin-bottom: 1.5rem; color: #ccc;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">⏸️</div>
+                    <h2 style="font-size: 2rem; margin-bottom: 1rem; color: var(--status-amber, #D97706);">UJIAN DI-PAUSE</h2>
+                    <p style="font-size: 1.15rem; margin-bottom: 1.5rem; color: var(--text-secondary, #57534E);">
                         ${message || 'Ujian sedang di-pause oleh pengawas'}
                     </p>
-                    ${pausedBy ? `<p style="font-size: 0.9rem; color: #888;">Oleh: ${pausedBy}</p>` : ''}
-                    <div style="margin-top: 2rem; padding: 1rem; background: rgba(255,200,50,0.1); border-radius: 10px;">
+                    ${pausedBy ? `<p style="font-size: 0.9rem; color: var(--text-muted, #78716C);">Oleh: ${pausedBy}</p>` : ''}
+                    <div style="margin-top: 2rem; padding: 1rem; background: var(--status-amber-soft, #FEF3C7); color: var(--status-amber-text, #92400E); border: 1px solid var(--status-amber, #D97706); border-radius: var(--radius-md, 12px);">
                         <i class="fas fa-info-circle" style="margin-right: 0.5rem;"></i>
                         Timer dihentikan. Tunggu sampai pengawas melanjutkan ujian.
                     </div>
-                    <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(255,100,100,0.15); border-radius: 10px; border: 1px solid rgba(255,100,100,0.3);">
-                        <i class="fas fa-ban" style="margin-right: 0.5rem; color: #ff6b6b;"></i>
-                        <span style="color: #ff9999;">Semua aksi dinonaktifkan selama pause</span>
+                    <div style="margin-top: 1rem; padding: 0.75rem; background: var(--status-red-soft, #FEE2E2); border-radius: var(--radius-md, 12px); border: 1px solid var(--status-red, #DC2626);">
+                        <i class="fas fa-ban" style="margin-right: 0.5rem; color: var(--status-red, #DC2626);"></i>
+                        <span style="color: var(--status-red-text, #991B1B);">Semua aksi dinonaktifkan selama pause</span>
                     </div>
-                    <div style="margin-top: 1.5rem; font-size: 0.85rem; color: #666;">
+                    <div style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-muted, #78716C);">
                         <span id="pause-elapsed-timer">00:00</span> sejak di-pause
                     </div>
                 </div>

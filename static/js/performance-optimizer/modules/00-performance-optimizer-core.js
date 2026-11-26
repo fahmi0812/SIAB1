@@ -68,10 +68,10 @@ const PerformanceOptimizer = {
 
         preloads.forEach(resource => {
             const alreadyLoaded = document.querySelector(
-                `link[href="${resource.href}"], script[src="${resource.href}"]`
+                `link[href*="${resource.href}"], script[src*="${resource.href}"]`
             );
             const alreadyPreloaded = document.querySelector(
-                `link[rel="preload"][href="${resource.href}"]`
+                `link[rel="preload"][href*="${resource.href}"]`
             );
             if (alreadyLoaded || alreadyPreloaded) return;
 
@@ -165,7 +165,6 @@ const PerformanceOptimizer = {
     addResourceHints() {
         // DNS prefetch for external resources
         const dnsPrefetch = [
-            'https://fonts.googleapis.com',
             'https://cdnjs.cloudflare.com'
         ];
 

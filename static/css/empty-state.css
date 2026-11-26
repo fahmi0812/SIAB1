@@ -1,5 +1,6 @@
 /* Empty State Component Styles */
 
+@layer components {
 .empty-state {
     display: flex;
     flex-direction: column;
@@ -18,27 +19,14 @@
     justify-content: center;
     font-size: 48px;
     margin-bottom: 1.5rem;
-    background: rgba(99, 102, 241, 0.1);
+    background: var(--cta-primary-soft);
+    color: var(--cta-primary);
+    border: 1px solid var(--cta-primary-border);
     border-radius: 50%;
-    animation: empty-pulse 2s ease-in-out infinite;
 }
 
 .empty-state-icon i {
-    opacity: 0.8;
-}
-
-@keyframes empty-pulse {
-
-    0%,
-    100% {
-        transform: scale(1);
-        opacity: 0.8;
-    }
-
-    50% {
-        transform: scale(1.05);
-        opacity: 1;
-    }
+    opacity: 0.9;
 }
 
 .empty-state-title {
@@ -100,9 +88,8 @@
 
 /* Loading skeleton in empty state */
 .empty-state-loading .empty-state-icon {
-    background: linear-gradient(90deg, var(--dark-lighter) 25%, var(--dark-hover) 50%, var(--dark-lighter) 75%);
-    background-size: 200% 100%;
-    animation: skeleton-loading 1.5s infinite;
+    background: var(--bg-surface-alt);
+    border-color: var(--border-subtle);
 }
 
 .empty-state-loading .empty-state-icon i {
@@ -111,18 +98,22 @@
 
 /* Success variant */
 .empty-state.success .empty-state-icon {
-    background: rgba(34, 197, 94, 0.1);
-    color: var(--success);
+    background: var(--status-green-soft);
+    color: var(--status-green-text);
+    border-color: transparent;
 }
 
 /* Warning variant */
 .empty-state.warning .empty-state-icon {
-    background: rgba(245, 158, 11, 0.1);
-    color: var(--warning);
+    background: var(--status-amber-soft);
+    color: var(--status-amber-text);
+    border-color: transparent;
 }
 
 /* Error variant */
 .empty-state.error .empty-state-icon {
-    background: rgba(239, 68, 68, 0.1);
-    color: var(--danger);
+    background: var(--status-red-soft);
+    color: var(--status-red-text);
+    border-color: transparent;
+}
 }
