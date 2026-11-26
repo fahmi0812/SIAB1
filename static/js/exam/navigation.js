@@ -185,7 +185,7 @@
                         data-option-id="${escapeAttribute(optionId)}"
                         data-label="${escapeAttribute(displayLabel)}"
                         onclick="event.stopPropagation(); ${clickHandler}"
-                        style="position:absolute; left:${slot.x}%; top:${slot.y}%; transform:translate(-50%, -50%); width:44px; height:44px; border-radius:999px; border:2px solid ${isSelected ? 'var(--status-green, #16A34A)' : 'var(--border-strong, #D5CCC0)'}; background:${isSelected ? 'var(--status-green, #16A34A)' : 'var(--bg-surface, #FFFFFF)'}; color:${isSelected ? 'var(--on-accent, #FFFFFF)' : 'var(--text-primary, #1E201E)'}; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:var(--shadow-sm, 0 2px 6px rgba(30, 32, 30, 0.06)); z-index:3;">
+                        style="position:absolute; left:${slot.x}%; top:${slot.y}%; transform:translate(-50%, -50%); width:44px; height:44px; border-radius:999px; border:2px solid ${isSelected ? 'var(--status-green, #C6F36B)' : 'var(--border-strong, #2E2E2E)'}; background:${isSelected ? 'var(--status-green, #C6F36B)' : 'var(--bg-surface, #1A1A1A)'}; color:${isSelected ? 'var(--on-accent, #111111)' : 'var(--text-primary, #F5F5F2)'}; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:var(--shadow-sm, 0 2px 6px rgba(0, 0, 0, 0.25)); z-index:3;">
                     <span class="model2-hotspot-badge">${isSelected ? '✓' : safeLabel}</span>
                 </button>
             `;
@@ -195,11 +195,11 @@
             const rawLabel = (opt.option_text || '').trim();
             const fallbackLabel = letters[idx] || `${idx + 1}`;
             const displayLabel = rawLabel ? rawLabel : fallbackLabel;
-            return `<span style="padding:0.2rem 0.45rem; border:1px solid var(--border-subtle, #E8E3DA); border-radius:var(--radius-sm, 8px); background:var(--bg-surface-alt, #F3EFE8); color:var(--text-secondary, #57534E); font-size:0.74rem;">${escapeHtml(displayLabel)}</span>`;
+            return `<span style="padding:0.2rem 0.45rem; border:1px solid var(--border-subtle, #2E2E2E); border-radius:var(--radius-sm, 8px); background:var(--bg-surface-alt, #242424); color:var(--text-secondary, #9A9A96); font-size:0.74rem;">${escapeHtml(displayLabel)}</span>`;
         }).join('');
 
         return `
-            <div style="margin-bottom:0.65rem; padding:0.5rem 0.6rem; border:1px solid var(--status-teal, #0D9488); border-radius:var(--radius-sm, 8px); background:var(--status-teal-soft, #CCFBF1); color:var(--status-teal-text, #115E59); font-size:0.8rem;">
+            <div style="margin-bottom:0.65rem; padding:0.5rem 0.6rem; border:1px solid var(--status-teal, #14B8A6); border-radius:var(--radius-sm, 8px); background:var(--status-teal-soft, rgba(20, 184, 166, 0.14)); color:var(--status-teal-text, #5EEAD4); font-size:0.8rem;">
                 <i class="fas fa-image"></i> Soal bergambar ditampilkan dalam mode normal.
             </div>
             <div style="position:relative; display:inline-block; max-width:100%;">
@@ -247,8 +247,8 @@
         const typeLabel = isTrueFalse ? 'Benar / Salah' : 'Pilihan Ganda';
         // Neutral surface for Multiple Choice, Amber (--status-amber-soft) for True/False
         const badgeStyle = isTrueFalse
-            ? 'background: var(--status-amber-soft, #FEF3C7); color: var(--status-amber-text, #92400E); border: 1px solid var(--status-amber, #D97706);'
-            : 'background: var(--bg-surface-alt, #F3EFE8); color: var(--text-secondary, #57534E); border: 1px solid var(--border-subtle, #E8E3DA);';
+            ? 'background: var(--status-amber-soft, rgba(247, 148, 29, 0.14)); color: var(--status-amber-text, #F7941D); border: 1px solid var(--status-amber, #F7941D);'
+            : 'background: var(--bg-surface-alt, #242424); color: var(--text-secondary, #9A9A96); border: 1px solid var(--border-subtle, #2E2E2E);';
 
         return `
             <div class="question-card fade-in">
@@ -428,14 +428,14 @@
         const audioHtml = renderQuestionAudio(
             question.audio_url,
             'margin: 1.5rem 0;',
-            'width: 100%; max-width: 600px; border-radius: var(--radius-sm, 8px); box-shadow: var(--shadow-sm, 0 2px 6px rgba(30, 32, 30, 0.06));'
+            'width: 100%; max-width: 600px; border-radius: var(--radius-sm, 8px); box-shadow: var(--shadow-sm, 0 2px 6px rgba(0, 0, 0, 0.25));'
         );
 
         return `
             <div class="question-card fade-in essay">
                 <div class="question-header">
                     <span class="question-number">Soal ${index + 1} dari ${this.questions.length}</span>
-                    <span class="question-badge" style="background: var(--status-teal-soft, #CCFBF1); color: var(--status-teal-text, #115E59); border: 1px solid var(--status-teal, #0D9488); padding: 0.25rem 0.625rem; border-radius: var(--radius-sm, 8px); font-size: 0.75rem;">Essay</span>
+                    <span class="question-badge" style="background: var(--status-teal-soft, rgba(20, 184, 166, 0.14)); color: var(--status-teal-text, #5EEAD4); border: 1px solid var(--status-teal, #14B8A6); padding: 0.25rem 0.625rem; border-radius: var(--radius-sm, 8px); font-size: 0.75rem;">Essay</span>
                 </div>
                 <div class="question-text">${renderExamRichText(question.question_text)}</div>
                 ${this.renderQuestionBehaviorHint(question)}
@@ -448,7 +448,7 @@
                         style="min-height: 200px; width: 100%; resize: vertical;"
                         placeholder="Ketik jawaban Anda di sini..."
                         oninput="window.examSystem.updateTextAnswer(${question.id}, this.value)">${escapeHtml(savedAnswer)}</textarea>
-                    ${minWords > 0 ? `<small style="color: var(--text-muted, #78716C);">Minimal ${minWords} kata</small>` : ''}
+                    ${minWords > 0 ? `<small style="color: var(--text-muted, #9A9A96);">Minimal ${minWords} kata</small>` : ''}
                 </div>
             </div>
             ${this.renderNavigationButtons(index)}
@@ -465,14 +465,14 @@
         const audioHtml = renderQuestionAudio(
             question.audio_url,
             'margin: 1.5rem 0;',
-            'width: 100%; max-width: 600px; border-radius: var(--radius-sm, 8px); box-shadow: var(--shadow-sm, 0 2px 6px rgba(30, 32, 30, 0.06));'
+            'width: 100%; max-width: 600px; border-radius: var(--radius-sm, 8px); box-shadow: var(--shadow-sm, 0 2px 6px rgba(0, 0, 0, 0.25));'
         );
 
         return `
             <div class="question-card fade-in short-answer">
                 <div class="question-header">
                     <span class="question-number">Soal ${index + 1} dari ${this.questions.length}</span>
-                    <span class="question-badge" style="background: var(--status-green-soft, #DCFCE7); color: var(--status-green-text, #15803D); border: 1px solid var(--status-green, #16A34A); padding: 0.25rem 0.625rem; border-radius: var(--radius-sm, 8px); font-size: 0.75rem;">Isian Singkat</span>
+                    <span class="question-badge" style="background: var(--status-green-soft, rgba(198, 243, 107, 0.14)); color: var(--status-green-text, #C6F36B); border: 1px solid var(--status-green, #C6F36B); padding: 0.25rem 0.625rem; border-radius: var(--radius-sm, 8px); font-size: 0.75rem;">Isian Singkat</span>
                 </div>
                 <div class="question-text">${renderExamRichText(question.question_text)}</div>
                 ${this.renderQuestionBehaviorHint(question)}
@@ -524,13 +524,13 @@
             container.querySelectorAll('.model2-hotspot').forEach((item) => {
                 const isSelected = item.dataset.optionId == String(optionId);
                 item.classList.toggle('selected', isSelected);
-                item.style.border = isSelected ? '2px solid var(--status-green, #16A34A)' : '2px solid var(--border-strong, #D5CCC0)';
+                item.style.border = isSelected ? '2px solid var(--status-green, #C6F36B)' : '2px solid var(--border-strong, #2E2E2E)';
                 item.style.background = isSelected
-                    ? 'var(--status-green, #16A34A)'
-                    : 'var(--bg-surface, #FFFFFF)';
+                    ? 'var(--status-green, #C6F36B)'
+                    : 'var(--bg-surface, #1A1A1A)';
                 item.style.color = isSelected
-                    ? 'var(--on-accent, #FFFFFF)'
-                    : 'var(--text-primary, #1E201E)';
+                    ? 'var(--on-accent, #111111)'
+                    : 'var(--text-primary, #F5F5F2)';
                 const badge = item.querySelector('.model2-hotspot-badge');
                 if (badge) badge.textContent = isSelected ? '✓' : (item.dataset.label || '?');
             });
@@ -566,11 +566,11 @@
 
                 // Update visual styling directly
                 item.style.background = isThisSelected
-                    ? 'var(--cta-primary-soft, #FFF7ED)'
-                    : 'var(--bg-surface, #FFFFFF)';
+                    ? 'var(--cta-primary-soft, rgba(198, 243, 107, 0.14))'
+                    : 'var(--bg-surface, #1A1A1A)';
                 item.style.border = isThisSelected
-                    ? '1.5px solid var(--cta-primary, #EA580C)'
-                    : '1.5px solid var(--border-subtle, #E8E3DA)';
+                    ? '1.5px solid var(--cta-primary, #C6F36B)'
+                    : '1.5px solid var(--border-subtle, #2E2E2E)';
 
                 // Update letter/checkmark indicator
                 const letterDiv = item.querySelector('div[style*="width: 44px"]');
@@ -579,9 +579,9 @@
                     const itemIndex = Array.from(container.querySelectorAll('.option-item.checkbox-option')).indexOf(item);
                     letterDiv.textContent = isThisSelected ? '✓' : (letters[itemIndex] || (itemIndex + 1));
                     letterDiv.style.background = isThisSelected
-                        ? 'var(--cta-primary, #EA580C)'
-                        : 'var(--bg-surface-alt, #F3EFE8)';
-                    letterDiv.style.color = isThisSelected ? 'var(--on-accent, #FFFFFF)' : 'var(--text-secondary, #57534E)';
+                        ? 'var(--cta-primary, #C6F36B)'
+                        : 'var(--bg-surface-alt, #242424)';
+                    letterDiv.style.color = isThisSelected ? 'var(--on-accent, #111111)' : 'var(--text-secondary, #9A9A96)';
                 }
 
                 // Update hidden checkbox state
@@ -595,13 +595,13 @@
                 const itemOptionId = item.dataset.optionId;
                 const isThisSelected = this.answers[questionId].some(id => String(id) === String(itemOptionId));
                 item.classList.toggle('selected', isThisSelected);
-                item.style.border = isThisSelected ? '2px solid var(--status-green, #16A34A)' : '2px solid var(--border-strong, #D5CCC0)';
+                item.style.border = isThisSelected ? '2px solid var(--status-green, #C6F36B)' : '2px solid var(--border-strong, #2E2E2E)';
                 item.style.background = isThisSelected
-                    ? 'var(--status-green, #16A34A)'
-                    : 'var(--bg-surface, #FFFFFF)';
+                    ? 'var(--status-green, #C6F36B)'
+                    : 'var(--bg-surface, #1A1A1A)';
                 item.style.color = isThisSelected
-                    ? 'var(--on-accent, #FFFFFF)'
-                    : 'var(--text-primary, #1E201E)';
+                    ? 'var(--on-accent, #111111)'
+                    : 'var(--text-primary, #F5F5F2)';
                 const badge = item.querySelector('.model2-hotspot-badge');
                 if (badge) badge.textContent = isThisSelected ? '✓' : (item.dataset.label || '?');
             });

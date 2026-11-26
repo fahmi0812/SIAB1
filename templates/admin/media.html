@@ -43,7 +43,7 @@
 
         .media-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            box-shadow: var(--shadow-md);
             border-color: var(--color-primary);
         }
 
@@ -71,8 +71,8 @@
             position: absolute;
             top: 0.5rem;
             right: 0.5rem;
-            background: rgba(0, 0, 0, 0.7);
-            color: white;
+            background: var(--overlay-bg, rgba(11, 11, 11, 0.78));
+            color: #F5F5F2;
             font-size: 0.7rem;
             padding: 0.25rem 0.5rem;
             border-radius: 0.25rem;
@@ -300,7 +300,7 @@
 
 {% block scripts %}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-    <script src="/static/js/media-library.js?v=20261126-ui5"></script>
+    <script src="/static/js/media-library.js?v=20261127-ui6"></script>
     <script>
         // Check auth
         document.addEventListener('DOMContentLoaded', async () => {

@@ -645,43 +645,43 @@ class ExamSystem {
             <div style="
                 position: fixed;
                 top: 0; left: 0; right: 0; bottom: 0;
-                background: rgba(30, 32, 30, 0.72);
+                background: rgba(11, 11, 11, 0.72);
                 display: flex;
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
                 z-index: 999999;
-                color: var(--text-primary, #1E201E);
+                color: var(--text-primary, #F5F5F2);
                 font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
                 padding: 1.5rem;
                 pointer-events: auto;
             ">
                 <div style="
-                    background: var(--bg-surface, #FFFFFF);
-                    color: var(--text-primary, #1E201E);
-                    border: 2px solid var(--status-amber, #D97706);
+                    background: var(--bg-surface, #1A1A1A);
+                    color: var(--text-primary, #F5F5F2);
+                    border: 2px solid var(--status-amber, #F7941D);
                     border-radius: var(--radius-xl, 20px);
                     padding: 2.5rem;
                     text-align: center;
                     max-width: 500px;
                     width: 100%;
-                    box-shadow: var(--shadow-md, 0 6px 18px rgba(30, 32, 30, 0.08));
+                    box-shadow: var(--shadow-md, 0 6px 18px rgba(0, 0, 0, 0.35));
                 ">
                     <div style="font-size: 4rem; margin-bottom: 1rem;">⏸️</div>
-                    <h2 style="font-size: 2rem; margin-bottom: 1rem; color: var(--status-amber, #D97706);">UJIAN DI-PAUSE</h2>
-                    <p style="font-size: 1.15rem; margin-bottom: 1.5rem; color: var(--text-secondary, #57534E);">
+                    <h2 style="font-size: 2rem; margin-bottom: 1rem; color: var(--status-amber, #F7941D);">UJIAN DI-PAUSE</h2>
+                    <p style="font-size: 1.15rem; margin-bottom: 1.5rem; color: var(--text-secondary, #9A9A96);">
                         ${message || 'Ujian sedang di-pause oleh pengawas'}
                     </p>
-                    ${pausedBy ? `<p style="font-size: 0.9rem; color: var(--text-muted, #78716C);">Oleh: ${pausedBy}</p>` : ''}
-                    <div style="margin-top: 2rem; padding: 1rem; background: var(--status-amber-soft, #FEF3C7); color: var(--status-amber-text, #92400E); border: 1px solid var(--status-amber, #D97706); border-radius: var(--radius-md, 12px);">
+                    ${pausedBy ? `<p style="font-size: 0.9rem; color: var(--text-muted, #9A9A96);">Oleh: ${pausedBy}</p>` : ''}
+                    <div style="margin-top: 2rem; padding: 1rem; background: var(--status-amber-soft, rgba(247, 148, 29, 0.14)); color: var(--status-amber-text, #F7941D); border: 1px solid var(--status-amber, #F7941D); border-radius: var(--radius-md, 12px);">
                         <i class="fas fa-info-circle" style="margin-right: 0.5rem;"></i>
                         Timer dihentikan. Tunggu sampai pengawas melanjutkan ujian.
                     </div>
-                    <div style="margin-top: 1rem; padding: 0.75rem; background: var(--status-red-soft, #FEE2E2); border-radius: var(--radius-md, 12px); border: 1px solid var(--status-red, #DC2626);">
-                        <i class="fas fa-ban" style="margin-right: 0.5rem; color: var(--status-red, #DC2626);"></i>
-                        <span style="color: var(--status-red-text, #991B1B);">Semua aksi dinonaktifkan selama pause</span>
+                    <div style="margin-top: 1rem; padding: 0.75rem; background: var(--status-red-soft, rgba(255, 90, 78, 0.14)); border-radius: var(--radius-md, 12px); border: 1px solid var(--status-red, #FF5A4E);">
+                        <i class="fas fa-ban" style="margin-right: 0.5rem; color: var(--status-red, #FF5A4E);"></i>
+                        <span style="color: var(--status-red-text, #FF5A4E);">Semua aksi dinonaktifkan selama pause</span>
                     </div>
-                    <div style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-muted, #78716C);">
+                    <div style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-muted, #9A9A96);">
                         <span id="pause-elapsed-timer">00:00</span> sejak di-pause
                     </div>
                 </div>

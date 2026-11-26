@@ -1,4 +1,4 @@
-/* Exam Builder Styles - Warm Paper 60-30-10 + Cheerful Tangerine */
+/* Exam Builder Styles - Charcoal Lime (Dark Default) */
 
 @layer components {
 /* Header Bar */
@@ -22,9 +22,9 @@
     justify-content: space-between;
     padding: 1rem;
     background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card, 20px);
+    box-shadow: none;
     margin-bottom: 1.5rem;
     gap: 1rem;
     flex-wrap: wrap;
@@ -185,11 +185,11 @@
 /* Question Card */
 .question-card {
     background: var(--bg-surface);
-    border: 2px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-card, 20px);
     padding: 1.5rem;
-    box-shadow: var(--shadow-xs);
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast);
+    box-shadow: none;
+    transition: border-color var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast);
     position: relative;
 }
 
@@ -671,16 +671,10 @@
     background: var(--cta-primary-soft);
     border: 2px dashed var(--cta-primary-border);
     border-radius: var(--radius-md);
-    color: var(--cta-primary-hover);
+    color: var(--cta-primary);
     cursor: pointer;
     transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
     min-width: 100px;
-}
-
-:root[data-theme="dark"] .add-question-btn,
-:root.dark .add-question-btn,
-body.dark .add-question-btn {
-    color: var(--cta-primary-bright);
 }
 
 .add-question-btn:hover {
@@ -783,7 +777,7 @@ body.dark .add-question-btn {
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(30, 32, 30, 0.55);
+    background: var(--overlay-bg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -800,9 +794,9 @@ body.dark .add-question-btn {
 
 .modal {
     background: var(--bg-surface);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border-subtle);
-    box-shadow: var(--shadow-md);
+    border-radius: var(--radius-card, 20px);
+    border: 1px solid var(--border);
+    box-shadow: none;
     width: 90%;
     max-width: 600px;
     max-height: 90vh;
@@ -820,12 +814,15 @@ body.dark .add-question-btn {
     justify-content: space-between;
     align-items: center;
     padding: 1rem 1.5rem;
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border);
 }
 
 .modal-title {
-    font-size: 1.1rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
     font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
     color: var(--text-primary);
     display: flex;
     align-items: center;
@@ -856,13 +853,7 @@ body.dark .add-question-btn {
 .tutorial-entry-btn {
     border-color: var(--cta-primary-border);
     background: var(--cta-primary-soft);
-    color: var(--cta-primary-hover);
-}
-
-:root[data-theme="dark"] .tutorial-entry-btn,
-:root.dark .tutorial-entry-btn,
-body.dark .tutorial-entry-btn {
-    color: var(--cta-primary-bright);
+    color: var(--cta-primary);
 }
 
 .tutorial-entry-btn:hover {
@@ -1079,12 +1070,13 @@ body.dark .tutorial-entry-btn {
 /* Date picker icon visibility */
 input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
+    filter: invert(1);
 }
 
-:root[data-theme="dark"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
-:root.dark input[type="datetime-local"]::-webkit-calendar-picker-indicator,
-body.dark input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-    filter: invert(1);
+:root[data-theme="light"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+:root.light input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+body.light input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: none;
 }
 }
 

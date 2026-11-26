@@ -1,6 +1,18 @@
-/* Live Monitoring Styles - Warm Paper 60-30-10 + Cheerful Tangerine */
+/* Live Monitoring Styles - Charcoal Lime (Dark Default) */
 
 @layer components {
+.header-actions .btn,
+.ops-header-row .btn {
+    min-height: 44px;
+    min-width: 44px;
+    border-radius: var(--radius-pill, 999px);
+}
+
+.header-actions select.form-control,
+#exam-filter {
+    min-height: 44px;
+}
+
 .session-card {
     position: relative;
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
@@ -77,14 +89,8 @@
 
 .quick-stat.completed {
     background: var(--cta-primary-soft);
-    color: var(--cta-primary-hover);
+    color: var(--cta-primary);
     border: 1px solid var(--cta-primary-border);
-}
-
-:root[data-theme="dark"] .quick-stat.completed,
-:root.dark .quick-stat.completed,
-body.dark .quick-stat.completed {
-    color: var(--cta-primary-bright);
 }
 
 .quick-stat:hover {
@@ -101,41 +107,25 @@ body.dark .quick-stat.completed {
 
 .stats-grid .stat-card {
     background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card, 20px);
     padding: 1.5rem;
-    transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
+    transition: transform var(--transition-base), border-color var(--transition-base);
     position: relative;
     overflow: hidden;
-    box-shadow: var(--shadow-sm);
-}
-
-.stats-grid .stat-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: var(--cta-primary);
-    opacity: 0;
-    transition: opacity var(--transition-base);
+    box-shadow: none;
 }
 
 .stats-grid .stat-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+    box-shadow: none;
     border-color: var(--cta-primary-border);
-}
-
-.stats-grid .stat-card:hover::before {
-    opacity: 1;
 }
 
 .stats-grid .stat-icon {
     width: 50px;
     height: 50px;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-pill, 999px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -164,21 +154,23 @@ body.dark .quick-stat.completed {
 }
 
 .stats-grid .stat-info h3 {
-    font-size: 2rem;
-    font-weight: 700;
+    font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+    font-weight: 600;
     color: var(--text-primary);
     margin: 0 0 0.25rem;
-    line-height: 1;
-    font-family: var(--font-mono);
+    line-height: 1.1;
+    font-family: var(--font-display);
+    letter-spacing: 0.03em;
     font-variant-numeric: tabular-nums;
 }
 
 .stats-grid .stat-info p {
-    font-size: 0.85rem;
-    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
     margin: 0;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.05em;
 }
 
 .ops-section {
@@ -416,6 +408,7 @@ body.dark .quick-stat.completed {
     background: var(--bg-surface);
     color: var(--text-primary);
     padding: 0.75rem 0.85rem;
+    min-height: 44px;
 }
 
 .auto-restart-field input:focus {
@@ -461,6 +454,7 @@ body.dark .quick-stat.completed {
 
 .pause-btn {
     padding: 1rem 2rem;
+    min-height: 44px;
     font-size: 1.1rem;
     font-weight: 600;
     border-radius: var(--radius-sm);
@@ -520,7 +514,7 @@ body.dark .quick-stat.completed {
     color: var(--text-secondary);
 }
 
-/* Override Bootstrap .text-light placed in templates on Warm Paper light surfaces */
+/* Override Bootstrap .text-light placed in templates on themed surfaces */
 .exam-info-banner .text-light {
     color: var(--text-secondary) !important;
 }
@@ -561,7 +555,12 @@ body.dark .quick-stat.completed {
     background: var(--bg-surface);
     color: var(--text-secondary);
     border-radius: var(--radius-pill);
-    padding: 0.3rem 0.75rem;
+    padding: 0.5rem 0.875rem;
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
@@ -583,6 +582,7 @@ body.dark .quick-stat.completed {
 .session-search-input {
     min-width: 250px;
     max-width: 360px;
+    min-height: 44px;
     background: var(--bg-surface);
     border: 1px solid var(--border-strong);
     color: var(--text-primary);
@@ -653,10 +653,11 @@ body.dark .quick-stat.completed {
 
 .status-count {
     font-size: 2.5rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--text-primary);
     line-height: 1;
-    font-family: var(--font-mono);
+    font-family: var(--font-display);
+    letter-spacing: 0.03em;
     font-variant-numeric: tabular-nums;
 }
 
@@ -710,28 +711,24 @@ body.dark .quick-stat.completed {
 }
 
 .monitor-action-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-sm);
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--radius-pill, 999px);
     border: 1px solid transparent;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     transition: transform var(--transition-fast), filter var(--transition-fast);
-    font-size: 0.8rem;
+    font-size: 0.85rem;
 }
 
 .monitor-action-btn.emergency {
     background: var(--cta-primary-soft);
     border-color: var(--cta-primary-border);
-    color: var(--cta-primary-hover);
-}
-
-:root[data-theme="dark"] .monitor-action-btn.emergency,
-:root.dark .monitor-action-btn.emergency,
-body.dark .monitor-action-btn.emergency {
-    color: var(--cta-primary-bright);
+    color: var(--cta-primary);
 }
 
 .monitor-action-btn.kick {
@@ -790,10 +787,15 @@ body.dark .monitor-action-btn.emergency {
 }
 
 .recovery-action-btn {
-    border-radius: var(--radius-sm);
-    font-size: 0.74rem;
+    border-radius: var(--radius-pill, 999px);
+    font-size: 0.75rem;
     font-weight: 700;
-    padding: 0.35rem 0.6rem;
+    padding: 0.5rem 0.75rem;
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border: 1px solid transparent;
     cursor: pointer;
 }
@@ -815,7 +817,9 @@ body.dark .monitor-action-btn.emergency {
     background: var(--status-red-soft);
     color: var(--status-red-text);
     border-radius: var(--radius-pill);
-    padding: 0.35rem 0.7rem;
+    padding: 0.5rem 0.875rem;
+    min-height: 44px;
+    min-width: 44px;
     font-weight: 700;
     font-size: 0.78rem;
     display: inline-flex;
@@ -889,8 +893,8 @@ body.dark .monitor-action-btn.emergency {
 /* Status Badges */
 .status-badge {
     display: inline-block;
-    padding: 0.4rem 0.8rem;
-    border-radius: var(--radius-sm);
+    padding: 0.4rem 0.85rem;
+    border-radius: var(--radius-pill, 999px);
     font-size: 0.75rem;
     font-weight: 600;
     white-space: nowrap;
@@ -978,8 +982,12 @@ body.dark .monitor-action-btn.emergency {
 }
 
 .fm-header h1 {
+    font-family: var(--font-display);
     color: var(--text-primary);
     font-size: 1.5rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -994,8 +1002,13 @@ body.dark .monitor-action-btn.emergency {
     background: var(--status-red-soft);
     border: 1px solid var(--status-red);
     color: var(--status-red-text);
-    padding: 0.75rem 1.5rem;
-    border-radius: var(--radius-sm);
+    padding: 0.625rem 1.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-pill, 999px);
     cursor: pointer;
     font-weight: 600;
     transition: background-color var(--transition-fast), color var(--transition-fast);
@@ -1161,15 +1174,17 @@ body.dark .monitor-action-btn.emergency {
 }
 
 .fm-action-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-sm);
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--radius-pill, 999px);
     border: 1px solid transparent;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     transition: transform var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
 }
 
@@ -1180,13 +1195,7 @@ body.dark .monitor-action-btn.emergency {
 .fm-action-btn.view {
     background: var(--cta-primary-soft);
     border-color: var(--cta-primary-border);
-    color: var(--cta-primary-hover);
-}
-
-:root[data-theme="dark"] .fm-action-btn.view,
-:root.dark .fm-action-btn.view,
-body.dark .fm-action-btn.view {
-    color: var(--cta-primary-bright);
+    color: var(--cta-primary);
 }
 
 .fm-action-btn.view:hover {
@@ -1339,14 +1348,16 @@ body.dark .fm-action-btn.view {
     background: var(--status-green);
     color: var(--on-accent);
     border: none;
-    padding: 0.75rem 1.5rem;
-    border-radius: var(--radius-sm);
+    padding: 0.625rem 1.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    border-radius: var(--radius-pill, 999px);
     font-weight: 600;
     cursor: pointer;
     display: none;
     align-items: center;
     gap: 0.5rem;
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    transition: transform var(--transition-fast);
     animation: slideIn 0.25s ease;
 }
 
@@ -1363,17 +1374,16 @@ body.dark .fm-action-btn.view {
 .fm-sound-toggle {
     background: var(--cta-primary-soft);
     border: 1px solid var(--cta-primary-border);
-    color: var(--cta-primary-hover);
+    color: var(--cta-primary);
     padding: 0.5rem 1rem;
-    border-radius: var(--radius-sm);
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-pill, 999px);
     cursor: pointer;
     transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
-:root[data-theme="dark"] .fm-sound-toggle,
-:root.dark .fm-sound-toggle,
-body.dark .fm-sound-toggle {
-    color: var(--cta-primary-bright);
 }
 
 .fm-sound-toggle.active {

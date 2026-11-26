@@ -1421,43 +1421,43 @@ class ExamSystem {
             <div style="
                 position: fixed;
                 top: 0; left: 0; right: 0; bottom: 0;
-                background: rgba(30, 32, 30, 0.72);
+                background: rgba(11, 11, 11, 0.72);
                 display: flex;
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
                 z-index: 999999;
-                color: var(--text-primary, #1E201E);
+                color: var(--text-primary, #F5F5F2);
                 font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
                 padding: 1.5rem;
                 pointer-events: auto;
             ">
                 <div style="
-                    background: var(--bg-surface, #FFFFFF);
-                    color: var(--text-primary, #1E201E);
-                    border: 2px solid var(--status-amber, #D97706);
+                    background: var(--bg-surface, #1A1A1A);
+                    color: var(--text-primary, #F5F5F2);
+                    border: 2px solid var(--status-amber, #F7941D);
                     border-radius: var(--radius-xl, 20px);
                     padding: 2.5rem;
                     text-align: center;
                     max-width: 500px;
                     width: 100%;
-                    box-shadow: var(--shadow-md, 0 6px 18px rgba(30, 32, 30, 0.08));
+                    box-shadow: var(--shadow-md, 0 6px 18px rgba(0, 0, 0, 0.35));
                 ">
                     <div style="font-size: 4rem; margin-bottom: 1rem;">⏸️</div>
-                    <h2 style="font-size: 2rem; margin-bottom: 1rem; color: var(--status-amber, #D97706);">UJIAN DI-PAUSE</h2>
-                    <p style="font-size: 1.15rem; margin-bottom: 1.5rem; color: var(--text-secondary, #57534E);">
+                    <h2 style="font-size: 2rem; margin-bottom: 1rem; color: var(--status-amber, #F7941D);">UJIAN DI-PAUSE</h2>
+                    <p style="font-size: 1.15rem; margin-bottom: 1.5rem; color: var(--text-secondary, #9A9A96);">
                         ${message || 'Ujian sedang di-pause oleh pengawas'}
                     </p>
-                    ${pausedBy ? `<p style="font-size: 0.9rem; color: var(--text-muted, #78716C);">Oleh: ${pausedBy}</p>` : ''}
-                    <div style="margin-top: 2rem; padding: 1rem; background: var(--status-amber-soft, #FEF3C7); color: var(--status-amber-text, #92400E); border: 1px solid var(--status-amber, #D97706); border-radius: var(--radius-md, 12px);">
+                    ${pausedBy ? `<p style="font-size: 0.9rem; color: var(--text-muted, #9A9A96);">Oleh: ${pausedBy}</p>` : ''}
+                    <div style="margin-top: 2rem; padding: 1rem; background: var(--status-amber-soft, rgba(247, 148, 29, 0.14)); color: var(--status-amber-text, #F7941D); border: 1px solid var(--status-amber, #F7941D); border-radius: var(--radius-md, 12px);">
                         <i class="fas fa-info-circle" style="margin-right: 0.5rem;"></i>
                         Timer dihentikan. Tunggu sampai pengawas melanjutkan ujian.
                     </div>
-                    <div style="margin-top: 1rem; padding: 0.75rem; background: var(--status-red-soft, #FEE2E2); border-radius: var(--radius-md, 12px); border: 1px solid var(--status-red, #DC2626);">
-                        <i class="fas fa-ban" style="margin-right: 0.5rem; color: var(--status-red, #DC2626);"></i>
-                        <span style="color: var(--status-red-text, #991B1B);">Semua aksi dinonaktifkan selama pause</span>
+                    <div style="margin-top: 1rem; padding: 0.75rem; background: var(--status-red-soft, rgba(255, 90, 78, 0.14)); border-radius: var(--radius-md, 12px); border: 1px solid var(--status-red, #FF5A4E);">
+                        <i class="fas fa-ban" style="margin-right: 0.5rem; color: var(--status-red, #FF5A4E);"></i>
+                        <span style="color: var(--status-red-text, #FF5A4E);">Semua aksi dinonaktifkan selama pause</span>
                     </div>
-                    <div style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-muted, #78716C);">
+                    <div style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-muted, #9A9A96);">
                         <span id="pause-elapsed-timer">00:00</span> sejak di-pause
                     </div>
                 </div>
@@ -1761,7 +1761,7 @@ class ExamSystem {
                 left: 0;
                 right: 0;
                 bottom: 0;
-                background: rgba(30, 32, 30, 0.72);
+                background: rgba(11, 11, 11, 0.72);
                 z-index: 99999;
                 display: flex;
                 align-items: center;
@@ -1775,32 +1775,32 @@ class ExamSystem {
                     text-align: center;
                     max-width: 500px;
                     width: 100%;
-                    background: var(--bg-surface, #FFFFFF);
-                    color: var(--text-primary, #1E201E);
-                    border: 2px solid var(--status-red, #DC2626);
+                    background: var(--bg-surface, #1A1A1A);
+                    color: var(--text-primary, #F5F5F2);
+                    border: 2px solid var(--status-red, #FF5A4E);
                     border-radius: var(--radius-xl, 20px);
                     padding: 2.5rem;
-                    box-shadow: var(--shadow-md, 0 6px 18px rgba(30, 32, 30, 0.08));
+                    box-shadow: var(--shadow-md, 0 6px 18px rgba(0, 0, 0, 0.35));
                 ">
                     <div style="font-size: 5rem; margin-bottom: 1rem;">🚫</div>
                     <h1 style="
-                        color: var(--status-red, #DC2626);
+                        color: var(--status-red, #FF5A4E);
                         font-size: 2rem;
                         margin-bottom: 1rem;
                         font-weight: 700;
                     ">Anda Dikeluarkan dari Ujian</h1>
                     <p style="
-                        color: var(--text-secondary, #57534E);
+                        color: var(--text-secondary, #9A9A96);
                         font-size: 1.1rem;
                         margin-bottom: 1.5rem;
                         line-height: 1.6;
                     ">${reason}</p>
                     <div style="
-                        background: var(--status-red-soft, #FEE2E2);
-                        border: 1px solid var(--status-red, #DC2626);
+                        background: var(--status-red-soft, rgba(255, 90, 78, 0.14));
+                        border: 1px solid var(--status-red, #FF5A4E);
                         border-radius: var(--radius-md, 12px);
                         padding: 1rem;
-                        color: var(--status-red-text, #991B1B);
+                        color: var(--status-red-text, #FF5A4E);
                         font-size: 0.9rem;
                     ">
                         <i class="fas fa-info-circle"></i>
@@ -1842,7 +1842,7 @@ class ExamSystem {
                 left: 0;
                 right: 0;
                 bottom: 0;
-                background: rgba(30, 32, 30, 0.72);
+                background: rgba(11, 11, 11, 0.72);
                 z-index: 999999;
                 display: flex;
                 align-items: center;
@@ -1856,37 +1856,37 @@ class ExamSystem {
                     text-align: center;
                     max-width: 500px;
                     width: 100%;
-                    background: var(--bg-surface, #FFFFFF);
-                    color: var(--text-primary, #1E201E);
-                    border: 2px solid var(--status-amber, #D97706);
+                    background: var(--bg-surface, #1A1A1A);
+                    color: var(--text-primary, #F5F5F2);
+                    border: 2px solid var(--status-amber, #F7941D);
                     border-radius: var(--radius-xl, 20px);
                     padding: 2.5rem;
-                    box-shadow: var(--shadow-md, 0 6px 18px rgba(30, 32, 30, 0.08));
+                    box-shadow: var(--shadow-md, 0 6px 18px rgba(0, 0, 0, 0.35));
                 ">
                     <div style="font-size: 5rem; margin-bottom: 1rem;">⏸️</div>
                     <h1 style="
-                        color: var(--status-amber, #D97706);
+                        color: var(--status-amber, #F7941D);
                         font-size: 1.8rem;
                         margin-bottom: 1rem;
                         font-weight: 700;
                     ">Ujian Ditunda / Dibatalkan</h1>
                     <p style="
-                        color: var(--text-secondary, #57534E);
+                        color: var(--text-secondary, #9A9A96);
                         font-size: 1.1rem;
                         margin-bottom: 1rem;
                         line-height: 1.6;
                     ">${reason || 'Ujian telah dibatalkan atau ditunda oleh pengawas.'}</p>
                     ${cancelledBy ? `<p style="
-                        color: var(--text-muted, #78716C);
+                        color: var(--text-muted, #9A9A96);
                         font-size: 0.9rem;
                         margin-bottom: 1.5rem;
                     ">Oleh: <strong>${cancelledBy}</strong></p>` : ''}
                     <div style="
-                        background: var(--status-amber-soft, #FEF3C7);
-                        border: 1px solid var(--status-amber, #D97706);
+                        background: var(--status-amber-soft, rgba(247, 148, 29, 0.14));
+                        border: 1px solid var(--status-amber, #F7941D);
                         border-radius: var(--radius-md, 12px);
                         padding: 1rem;
-                        color: var(--status-amber-text, #92400E);
+                        color: var(--status-amber-text, #F7941D);
                         font-size: 0.9rem;
                         margin-bottom: 1.5rem;
                     ">
@@ -1894,8 +1894,8 @@ class ExamSystem {
                         Silakan hubungi pengawas untuk informasi lebih lanjut.
                     </div>
                     <button id="cancelled-ok-btn" style="
-                        background: var(--cta-primary, #EA580C);
-                        color: var(--on-accent, #FFFFFF);
+                        background: var(--cta-primary, #C6F36B);
+                        color: var(--on-accent, #111111);
                         border: none;
                         padding: 0.875rem 2.5rem;
                         font-size: 1rem;
@@ -1903,7 +1903,7 @@ class ExamSystem {
                         border-radius: var(--radius-md, 12px);
                         cursor: pointer;
                         transition: background-color 0.15s ease, transform 0.15s ease;
-                        box-shadow: var(--shadow-primary, 0 2px 0 0 #C2410C);
+                        box-shadow: var(--shadow-primary, 0 2px 0 0 #4D7C0F);
                     ">OK, SAYA MENGERTI</button>
                 </div>
             </div>
@@ -1913,7 +1913,7 @@ class ExamSystem {
                     to { opacity: 1; }
                 }
                 #cancelled-ok-btn:hover {
-                    background: var(--cta-primary-hover, #C2410C);
+                    background: var(--cta-primary-hover, #B4E356);
                     transform: translateY(-1px);
                 }
             </style>
@@ -2273,7 +2273,7 @@ class ExamSystem {
                         data-option-id="${escapeAttribute(optionId)}"
                         data-label="${escapeAttribute(displayLabel)}"
                         onclick="event.stopPropagation(); ${clickHandler}"
-                        style="position:absolute; left:${slot.x}%; top:${slot.y}%; transform:translate(-50%, -50%); width:44px; height:44px; border-radius:999px; border:2px solid ${isSelected ? 'var(--status-green, #16A34A)' : 'var(--border-strong, #D5CCC0)'}; background:${isSelected ? 'var(--status-green, #16A34A)' : 'var(--bg-surface, #FFFFFF)'}; color:${isSelected ? 'var(--on-accent, #FFFFFF)' : 'var(--text-primary, #1E201E)'}; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:var(--shadow-sm, 0 2px 6px rgba(30, 32, 30, 0.06)); z-index:3;">
+                        style="position:absolute; left:${slot.x}%; top:${slot.y}%; transform:translate(-50%, -50%); width:44px; height:44px; border-radius:999px; border:2px solid ${isSelected ? 'var(--status-green, #C6F36B)' : 'var(--border-strong, #2E2E2E)'}; background:${isSelected ? 'var(--status-green, #C6F36B)' : 'var(--bg-surface, #1A1A1A)'}; color:${isSelected ? 'var(--on-accent, #111111)' : 'var(--text-primary, #F5F5F2)'}; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:var(--shadow-sm, 0 2px 6px rgba(0, 0, 0, 0.25)); z-index:3;">
                     <span class="model2-hotspot-badge">${isSelected ? '✓' : safeLabel}</span>
                 </button>
             `;
@@ -2283,11 +2283,11 @@ class ExamSystem {
             const rawLabel = (opt.option_text || '').trim();
             const fallbackLabel = letters[idx] || `${idx + 1}`;
             const displayLabel = rawLabel ? rawLabel : fallbackLabel;
-            return `<span style="padding:0.2rem 0.45rem; border:1px solid var(--border-subtle, #E8E3DA); border-radius:var(--radius-sm, 8px); background:var(--bg-surface-alt, #F3EFE8); color:var(--text-secondary, #57534E); font-size:0.74rem;">${escapeHtml(displayLabel)}</span>`;
+            return `<span style="padding:0.2rem 0.45rem; border:1px solid var(--border-subtle, #2E2E2E); border-radius:var(--radius-sm, 8px); background:var(--bg-surface-alt, #242424); color:var(--text-secondary, #9A9A96); font-size:0.74rem;">${escapeHtml(displayLabel)}</span>`;
         }).join('');
 
         return `
-            <div style="margin-bottom:0.65rem; padding:0.5rem 0.6rem; border:1px solid var(--status-teal, #0D9488); border-radius:var(--radius-sm, 8px); background:var(--status-teal-soft, #CCFBF1); color:var(--status-teal-text, #115E59); font-size:0.8rem;">
+            <div style="margin-bottom:0.65rem; padding:0.5rem 0.6rem; border:1px solid var(--status-teal, #14B8A6); border-radius:var(--radius-sm, 8px); background:var(--status-teal-soft, rgba(20, 184, 166, 0.14)); color:var(--status-teal-text, #5EEAD4); font-size:0.8rem;">
                 <i class="fas fa-image"></i> Soal bergambar ditampilkan dalam mode normal.
             </div>
             <div style="position:relative; display:inline-block; max-width:100%;">
@@ -2335,8 +2335,8 @@ class ExamSystem {
         const typeLabel = isTrueFalse ? 'Benar / Salah' : 'Pilihan Ganda';
         // Neutral surface for Multiple Choice, Amber (--status-amber-soft) for True/False
         const badgeStyle = isTrueFalse
-            ? 'background: var(--status-amber-soft, #FEF3C7); color: var(--status-amber-text, #92400E); border: 1px solid var(--status-amber, #D97706);'
-            : 'background: var(--bg-surface-alt, #F3EFE8); color: var(--text-secondary, #57534E); border: 1px solid var(--border-subtle, #E8E3DA);';
+            ? 'background: var(--status-amber-soft, rgba(247, 148, 29, 0.14)); color: var(--status-amber-text, #F7941D); border: 1px solid var(--status-amber, #F7941D);'
+            : 'background: var(--bg-surface-alt, #242424); color: var(--text-secondary, #9A9A96); border: 1px solid var(--border-subtle, #2E2E2E);';
 
         return `
             <div class="question-card fade-in">
@@ -2516,14 +2516,14 @@ class ExamSystem {
         const audioHtml = renderQuestionAudio(
             question.audio_url,
             'margin: 1.5rem 0;',
-            'width: 100%; max-width: 600px; border-radius: var(--radius-sm, 8px); box-shadow: var(--shadow-sm, 0 2px 6px rgba(30, 32, 30, 0.06));'
+            'width: 100%; max-width: 600px; border-radius: var(--radius-sm, 8px); box-shadow: var(--shadow-sm, 0 2px 6px rgba(0, 0, 0, 0.25));'
         );
 
         return `
             <div class="question-card fade-in essay">
                 <div class="question-header">
                     <span class="question-number">Soal ${index + 1} dari ${this.questions.length}</span>
-                    <span class="question-badge" style="background: var(--status-teal-soft, #CCFBF1); color: var(--status-teal-text, #115E59); border: 1px solid var(--status-teal, #0D9488); padding: 0.25rem 0.625rem; border-radius: var(--radius-sm, 8px); font-size: 0.75rem;">Essay</span>
+                    <span class="question-badge" style="background: var(--status-teal-soft, rgba(20, 184, 166, 0.14)); color: var(--status-teal-text, #5EEAD4); border: 1px solid var(--status-teal, #14B8A6); padding: 0.25rem 0.625rem; border-radius: var(--radius-sm, 8px); font-size: 0.75rem;">Essay</span>
                 </div>
                 <div class="question-text">${renderExamRichText(question.question_text)}</div>
                 ${this.renderQuestionBehaviorHint(question)}
@@ -2536,7 +2536,7 @@ class ExamSystem {
                         style="min-height: 200px; width: 100%; resize: vertical;"
                         placeholder="Ketik jawaban Anda di sini..."
                         oninput="window.examSystem.updateTextAnswer(${question.id}, this.value)">${escapeHtml(savedAnswer)}</textarea>
-                    ${minWords > 0 ? `<small style="color: var(--text-muted, #78716C);">Minimal ${minWords} kata</small>` : ''}
+                    ${minWords > 0 ? `<small style="color: var(--text-muted, #9A9A96);">Minimal ${minWords} kata</small>` : ''}
                 </div>
             </div>
             ${this.renderNavigationButtons(index)}
@@ -2553,14 +2553,14 @@ class ExamSystem {
         const audioHtml = renderQuestionAudio(
             question.audio_url,
             'margin: 1.5rem 0;',
-            'width: 100%; max-width: 600px; border-radius: var(--radius-sm, 8px); box-shadow: var(--shadow-sm, 0 2px 6px rgba(30, 32, 30, 0.06));'
+            'width: 100%; max-width: 600px; border-radius: var(--radius-sm, 8px); box-shadow: var(--shadow-sm, 0 2px 6px rgba(0, 0, 0, 0.25));'
         );
 
         return `
             <div class="question-card fade-in short-answer">
                 <div class="question-header">
                     <span class="question-number">Soal ${index + 1} dari ${this.questions.length}</span>
-                    <span class="question-badge" style="background: var(--status-green-soft, #DCFCE7); color: var(--status-green-text, #15803D); border: 1px solid var(--status-green, #16A34A); padding: 0.25rem 0.625rem; border-radius: var(--radius-sm, 8px); font-size: 0.75rem;">Isian Singkat</span>
+                    <span class="question-badge" style="background: var(--status-green-soft, rgba(198, 243, 107, 0.14)); color: var(--status-green-text, #C6F36B); border: 1px solid var(--status-green, #C6F36B); padding: 0.25rem 0.625rem; border-radius: var(--radius-sm, 8px); font-size: 0.75rem;">Isian Singkat</span>
                 </div>
                 <div class="question-text">${renderExamRichText(question.question_text)}</div>
                 ${this.renderQuestionBehaviorHint(question)}
@@ -2612,13 +2612,13 @@ class ExamSystem {
             container.querySelectorAll('.model2-hotspot').forEach((item) => {
                 const isSelected = item.dataset.optionId == String(optionId);
                 item.classList.toggle('selected', isSelected);
-                item.style.border = isSelected ? '2px solid var(--status-green, #16A34A)' : '2px solid var(--border-strong, #D5CCC0)';
+                item.style.border = isSelected ? '2px solid var(--status-green, #C6F36B)' : '2px solid var(--border-strong, #2E2E2E)';
                 item.style.background = isSelected
-                    ? 'var(--status-green, #16A34A)'
-                    : 'var(--bg-surface, #FFFFFF)';
+                    ? 'var(--status-green, #C6F36B)'
+                    : 'var(--bg-surface, #1A1A1A)';
                 item.style.color = isSelected
-                    ? 'var(--on-accent, #FFFFFF)'
-                    : 'var(--text-primary, #1E201E)';
+                    ? 'var(--on-accent, #111111)'
+                    : 'var(--text-primary, #F5F5F2)';
                 const badge = item.querySelector('.model2-hotspot-badge');
                 if (badge) badge.textContent = isSelected ? '✓' : (item.dataset.label || '?');
             });
@@ -2654,11 +2654,11 @@ class ExamSystem {
 
                 // Update visual styling directly
                 item.style.background = isThisSelected
-                    ? 'var(--cta-primary-soft, #FFF7ED)'
-                    : 'var(--bg-surface, #FFFFFF)';
+                    ? 'var(--cta-primary-soft, rgba(198, 243, 107, 0.14))'
+                    : 'var(--bg-surface, #1A1A1A)';
                 item.style.border = isThisSelected
-                    ? '1.5px solid var(--cta-primary, #EA580C)'
-                    : '1.5px solid var(--border-subtle, #E8E3DA)';
+                    ? '1.5px solid var(--cta-primary, #C6F36B)'
+                    : '1.5px solid var(--border-subtle, #2E2E2E)';
 
                 // Update letter/checkmark indicator
                 const letterDiv = item.querySelector('div[style*="width: 44px"]');
@@ -2667,9 +2667,9 @@ class ExamSystem {
                     const itemIndex = Array.from(container.querySelectorAll('.option-item.checkbox-option')).indexOf(item);
                     letterDiv.textContent = isThisSelected ? '✓' : (letters[itemIndex] || (itemIndex + 1));
                     letterDiv.style.background = isThisSelected
-                        ? 'var(--cta-primary, #EA580C)'
-                        : 'var(--bg-surface-alt, #F3EFE8)';
-                    letterDiv.style.color = isThisSelected ? 'var(--on-accent, #FFFFFF)' : 'var(--text-secondary, #57534E)';
+                        ? 'var(--cta-primary, #C6F36B)'
+                        : 'var(--bg-surface-alt, #242424)';
+                    letterDiv.style.color = isThisSelected ? 'var(--on-accent, #111111)' : 'var(--text-secondary, #9A9A96)';
                 }
 
                 // Update hidden checkbox state
@@ -2683,13 +2683,13 @@ class ExamSystem {
                 const itemOptionId = item.dataset.optionId;
                 const isThisSelected = this.answers[questionId].some(id => String(id) === String(itemOptionId));
                 item.classList.toggle('selected', isThisSelected);
-                item.style.border = isThisSelected ? '2px solid var(--status-green, #16A34A)' : '2px solid var(--border-strong, #D5CCC0)';
+                item.style.border = isThisSelected ? '2px solid var(--status-green, #C6F36B)' : '2px solid var(--border-strong, #2E2E2E)';
                 item.style.background = isThisSelected
-                    ? 'var(--status-green, #16A34A)'
-                    : 'var(--bg-surface, #FFFFFF)';
+                    ? 'var(--status-green, #C6F36B)'
+                    : 'var(--bg-surface, #1A1A1A)';
                 item.style.color = isThisSelected
-                    ? 'var(--on-accent, #FFFFFF)'
-                    : 'var(--text-primary, #1E201E)';
+                    ? 'var(--on-accent, #111111)'
+                    : 'var(--text-primary, #F5F5F2)';
                 const badge = item.querySelector('.model2-hotspot-badge');
                 if (badge) badge.textContent = isThisSelected ? '✓' : (item.dataset.label || '?');
             });

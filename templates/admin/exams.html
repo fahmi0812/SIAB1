@@ -15,7 +15,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(22, 21, 19, 0.72);
+            background: var(--overlay-bg, rgba(11, 11, 11, 0.78));
             z-index: 99999;
             display: flex;
             align-items: center;
@@ -156,6 +156,35 @@
             to {
                 transform: scale(0.85) translateY(30px);
                 opacity: 0;
+            }
+        }
+
+        .card > .table-container,
+        #archive-modal .table-container {
+            border: none;
+            border-radius: 0;
+            background: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        .card > .table-container > table,
+        #archive-modal .table-container > table {
+            margin-top: 0;
+        }
+
+        .mobile-scroll-hint {
+            display: none;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            margin: 0 0 0.75rem 0;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        @media (max-width: 767px) {
+            .mobile-scroll-hint {
+                display: flex;
             }
         }
     </style>
@@ -406,7 +435,7 @@
             <div class="card" id="draft-section"
                 style="margin-bottom: 1.5rem; border: 1px solid var(--status-amber); display: none;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                    <h3 style="margin: 0; display: flex; align-items: center; gap: 0.75rem;">
+                    <h2 style="margin: 0; font-size: 1.17rem; display: flex; align-items: center; gap: 0.75rem;">
                         <div
                             style="background: var(--status-amber-soft); padding: 0.5rem; border-radius: 0.5rem;">
                             <i class="fas fa-pen-to-square" style="color: var(--status-amber);"></i>
@@ -414,7 +443,7 @@
                         <span>Ujian Draft</span>
                         <span id="draft-section-count" class="badge"
                             style="background: var(--status-amber); color: var(--on-accent);">0</span>
-                    </h3>
+                    </h2>
                     <small style="color: var(--text-secondary);">Ujian yang belum dipublish</small>
                 </div>
                 <div class="table-container">
@@ -469,10 +498,11 @@
 
             <!-- Published Exams Table -->
             <div class="card">
-                <h3 style="margin: 0 0 1rem 0; display: flex; align-items: center; gap: 0.5rem;">
+                <h2 style="margin: 0 0 1rem 0; font-size: 1.17rem; display: flex; align-items: center; gap: 0.5rem;">
                     <i class="fas fa-circle-check" style="color: var(--success);"></i>
                     Ujian Published
-                </h3>
+                </h2>
+                <small class="mobile-scroll-hint"><i class="fas fa-arrow-right-arrow-left" aria-hidden="true"></i> Geser tabel ke samping untuk melihat seluruh kolom</small>
                 <div class="table-container">
                     <table>
                         <thead>
@@ -531,7 +561,7 @@
             </div>
             <div class="modal-body">
                 <p style="margin-bottom: 1rem; color: var(--text-secondary);">APK resmi adalah runtime utama ujian siswa. Konfigurasi SEB ini hanya untuk fallback PC/Desktop legacy.</p>
-                <div style="margin-bottom: 1.5rem; padding: 0.85rem; background: rgba(245, 158, 11, 0.12); border-left: 4px solid var(--warning); border-radius: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                <div style="margin-bottom: 1.5rem; padding: 0.85rem; background: var(--status-amber-soft); border-left: 4px solid var(--warning); border-radius: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">
                     <strong style="color: var(--warning);"><i class="fas fa-triangle-exclamation"></i> Opsional:</strong>
                     gunakan hanya jika panitia memang membuka sesi Windows/macOS/iOS lama.
                 </div>
@@ -554,7 +584,7 @@
                 </div>
 
                 <div
-                    style="margin-top: 1.5rem; padding: 1rem; background: rgba(52, 211, 153, 0.1); border-radius: 0.5rem;">
+                    style="margin-top: 1.5rem; padding: 1rem; background: var(--status-green-soft); border-radius: 0.5rem;">
                     <p style="color: var(--success); font-weight: 500; margin-bottom: 0.5rem;"><i
                             class="fas fa-circle-info"></i> Petunjuk:</p>
                     <ul style="margin: 0; padding-left: 1.25rem; color: var(--text-secondary); font-size: 0.875rem;">
@@ -644,7 +674,7 @@
                 <!-- Archive Table -->
                 <div
                     style="background: var(--bg-surface); border-radius: 16px; overflow: hidden; border: 1px solid var(--border-subtle);">
-                    <div class="table-container" style="border-radius: 16px; overflow: hidden;">
+                    <div class="table-container" style="border-radius: 16px; overflow-x: auto; overflow-y: hidden;">
                         <table style="margin: 0;">
                             <thead>
                                 <tr style="background: var(--bg-surface-alt);">
@@ -850,7 +880,7 @@
 {% endblock %}
 
 {% block scripts %}
-    <script src="/static/js/exam-scheduling.js?v=20261126-ui5"></script>
+    <script src="/static/js/exam-scheduling.js?v=20261127-ui6"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
     <script>
         // ========================================
@@ -1049,7 +1079,7 @@
                             <td colspan="8">
                                 <div style="text-align: center; padding: 3rem;">
                                     <i class="fas fa-file-alt" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
-                                    <h3>Belum Ada Ujian</h3>
+                                    <h2 style="font-size: 1.17rem;">Belum Ada Ujian</h2>
                                     <p style="color: var(--text-secondary);">${isPengawas ? 'Belum ada ujian published yang bisa dimonitor.' : 'Anda belum membuat ujian. Klik tombol "Buat Ujian Baru" untuk memulai.'}</p>
                                 </div>
                             </td>
@@ -1335,8 +1365,8 @@
                         <td style="text-align: center;">${formatDuration(exam.duration_minutes)}</td>
                         <td>
                             <div style="font-size: 0.8rem; line-height: 1.4;">
-                                <span style="color: var(--success);">▶</span> ${formatCompact(startDate)}<br>
-                                <span style="color: var(--status-red-text);">■</span> ${formatCompact(endDate)}
+                                <i class="fas fa-play" style="color: var(--cta-primary);" aria-hidden="true"></i> ${formatCompact(startDate)}<br>
+                                <i class="fas fa-circle-stop" style="color: var(--status-red);" aria-hidden="true"></i> ${formatCompact(endDate)}
                             </div>
                         </td>
                         <td><span class="badge badge-${status.class}" style="font-size: 0.7rem;">${status.label}</span></td>
@@ -1425,7 +1455,7 @@
         async function pauseExam(examId) {
             const confirmed = await showConfirm(
                 'Timer SEMUA siswa yang sedang ujian akan dihentikan sementara hingga Anda melanjutkan.\n\nGunakan fitur ini saat terjadi gangguan jaringan atau situasi darurat.',
-                '⏸️ Pause Ujian',
+                'Pause Ujian',
                 { type: 'warning', confirmText: 'Ya, Pause Sekarang', cancelText: 'Batal' }
             );
 
@@ -1449,7 +1479,7 @@
         async function resumeExam(examId) {
             const confirmed = await showConfirm(
                 'Timer SEMUA siswa akan dilanjutkan. Waktu pause akan dikompensasi otomatis (siswa mendapat tambahan waktu sesuai durasi pause).',
-                '▶️ Lanjutkan Ujian',
+                'Lanjutkan Ujian',
                 { type: 'success', confirmText: 'Ya, Lanjutkan', cancelText: 'Batal' }
             );
 
@@ -1611,8 +1641,8 @@
                         <td style="text-align: center;">${formatDuration(exam.duration_minutes)}</td>
                         <td>
                             <div style="font-size: 0.8rem; line-height: 1.4;">
-                                <span style="color: var(--success);">▶</span> ${formatCompact(startDate)}<br>
-                                <span style="color: var(--status-red-text);">■</span> ${formatCompact(endDate)}
+                                <i class="fas fa-play" style="color: var(--cta-primary);" aria-hidden="true"></i> ${formatCompact(startDate)}<br>
+                                <i class="fas fa-circle-stop" style="color: var(--status-red);" aria-hidden="true"></i> ${formatCompact(endDate)}
                             </div>
                         </td>
                         <td>

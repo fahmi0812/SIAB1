@@ -5,19 +5,24 @@
     <meta charset="UTF-8">
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-    <meta name="color-scheme" content="light dark">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0B0B0B">
     <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (_) {}
+      try {
+        if (localStorage.getItem('siab1_theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) themeMeta.setAttribute('content', '#F4F4F0');
+        }
+      } catch (_) {}
     </script>
-    <meta name="theme-color" content="#FAF8F5" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <title>Dashboard - SIAB1</title>
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui5">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui5">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui5">
-    <link rel="stylesheet" href="/static/css/student.css?v=20261126-ui5">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/student.css?v=20261127-ui6">
 </head>
 
 <body>
@@ -35,9 +40,9 @@
                     <span id="user-name">Siswa</span>
                 </span>
                 <button type="button" id="student-theme-toggle" class="btn btn-secondary btn-sm theme-toggle-btn"
-                    aria-pressed="false" title="Ganti tema terang atau gelap">
+                    aria-pressed="false" title="Beralih ke mode terang">
                     <i class="fas fa-lightbulb" aria-hidden="true"></i>
-                    <span>Mode Gelap</span>
+                    <span>Mode Terang</span>
                 </button>
                 <button type="button" onclick="logout()" class="btn btn-secondary btn-sm">
                     <i class="fas fa-right-from-bracket" aria-hidden="true"></i> Logout
@@ -133,60 +138,65 @@
         </div>
     </dialog>
 
-    <script src="/static/js/api.js?v=20261126-ui5"></script>
-    <script src="/static/js/auth.js?v=20261126-ui5"></script>
+    <script src="/static/js/api.js?v=20261127-ui6"></script>
+    <script src="/static/js/auth.js?v=20261127-ui6"></script>
     <script>
         if (!auth.requireAuth(['student', 'guruplus'])) {
             throw new Error('AUTH_REQUIRED');
         }
 
-        // Theme toggle handler (persists to localStorage('siab1_theme'))
+        // Theme toggle handler (dark-default + optional light, persists to localStorage('siab1_theme'))
         (function initStudentThemeToggle() {
             const toggleBtn = document.getElementById('student-theme-toggle');
+            const themeMeta = document.querySelector('meta[name="theme-color"]');
             if (!toggleBtn) return;
 
-            function syncThemeUI(isDark) {
-                toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+            function syncThemeUI(isLight) {
+                toggleBtn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+                toggleBtn.title = isLight ? 'Beralih ke mode gelap' : 'Beralih ke mode terang';
                 const label = toggleBtn.querySelector('span');
                 if (label) {
-                    label.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+                    label.textContent = isLight ? 'Mode Gelap' : 'Mode Terang';
+                }
+                if (themeMeta) {
+                    themeMeta.setAttribute('content', isLight ? '#F4F4F0' : '#0B0B0B');
                 }
             }
 
-            let isDark = document.documentElement.dataset.theme === 'dark';
+            let isLight = document.documentElement.dataset.theme === 'light';
             try {
-                isDark = localStorage.getItem('siab1_theme') === 'dark';
+                isLight = localStorage.getItem('siab1_theme') === 'light';
             } catch (_) { }
 
-            if (isDark) {
-                document.documentElement.dataset.theme = 'dark';
+            if (isLight) {
+                document.documentElement.dataset.theme = 'light';
             } else {
                 delete document.documentElement.dataset.theme;
             }
-            syncThemeUI(isDark);
+            syncThemeUI(isLight);
 
             toggleBtn.addEventListener('click', () => {
-                const nextDark = document.documentElement.dataset.theme !== 'dark';
-                if (nextDark) {
-                    document.documentElement.dataset.theme = 'dark';
+                const nextLight = document.documentElement.dataset.theme !== 'light';
+                if (nextLight) {
+                    document.documentElement.dataset.theme = 'light';
                 } else {
                     delete document.documentElement.dataset.theme;
                 }
                 try {
-                    localStorage.setItem('siab1_theme', nextDark ? 'dark' : 'light');
+                    localStorage.setItem('siab1_theme', nextLight ? 'light' : 'dark');
                 } catch (_) { }
-                syncThemeUI(nextDark);
+                syncThemeUI(nextLight);
             });
 
             window.addEventListener('storage', (e) => {
                 if (e.key === 'siab1_theme') {
-                    const storageDark = e.newValue === 'dark';
-                    if (storageDark) {
-                        document.documentElement.dataset.theme = 'dark';
+                    const storageLight = e.newValue === 'light';
+                    if (storageLight) {
+                        document.documentElement.dataset.theme = 'light';
                     } else {
                         delete document.documentElement.dataset.theme;
                     }
-                    syncThemeUI(storageDark);
+                    syncThemeUI(storageLight);
                 }
             });
         })();

@@ -9,7 +9,7 @@
 
 {% block styles %}
     <style>
-        /* System Monitor - Warm Paper 60-30-10 + Cheerful Tangerine */
+        /* System Monitor - Charcoal Lime */
         .monitor-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -491,17 +491,73 @@
         })();
 
         function initSystemMonitor() {
+            function resolveThemeColor(varName, darkHex, lightHex) {
+                const isLight = document.documentElement.dataset.theme === 'light';
+                const fallback = isLight ? lightHex : darkHex;
+                const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+                if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw) || /^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/i.test(raw)) {
+                    return raw;
+                }
+                if (document.body) {
+                    const probe = document.createElement('span');
+                    probe.style.position = 'absolute';
+                    probe.style.visibility = 'hidden';
+                    probe.style.pointerEvents = 'none';
+                    probe.style.color = `var(${varName})`;
+                    document.body.appendChild(probe);
+                    const resolved = getComputedStyle(probe).color;
+                    probe.remove();
+                    if (/^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/i.test(resolved)) {
+                        return resolved;
+                    }
+                }
+                return fallback;
+            }
 
-            // Initialize charts with Warm Paper + Tangerine palette
+            function withAlpha(color, alpha) {
+                const str = String(color || '').trim();
+                const rgbMatch = str.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+                if (rgbMatch) {
+                    return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${alpha})`;
+                }
+                let clean = str.replace('#', '');
+                if (clean.length === 3) {
+                    clean = clean.split('').map(c => c + c).join('');
+                }
+                if (clean.length === 6) {
+                    const r = parseInt(clean.slice(0, 2), 16);
+                    const g = parseInt(clean.slice(2, 4), 16);
+                    const b = parseInt(clean.slice(4, 6), 16);
+                    if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+                        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+                    }
+                }
+                return str;
+            }
+
+            function getChartPalette() {
+                return {
+                    series1Color: resolveThemeColor('--accent', '#C6F36B', '#3F6212'),
+                    series2Color: resolveThemeColor('--accent-secondary', '#F7941D', '#92400E'),
+                    chartTextColor: resolveThemeColor('--text-muted', '#9A9A96', '#5A5A55'),
+                    chartGridColor: resolveThemeColor('--border', '#2E2E2E', '#D6D6CE'),
+                    tooltipBg: resolveThemeColor('--bg-surface', '#1A1A1A', '#FFFFFF'),
+                    tooltipTitle: resolveThemeColor('--text-primary', '#F5F5F2', '#111111')
+                };
+            }
+
+            // Initialize charts with Charcoal Lime CSS tokens
             const ctx = document.getElementById('cpuMemoryChart').getContext('2d');
             const maxDataPoints = 12; // 60 seconds / 5 second intervals
-            const isDarkTheme = document.documentElement.dataset.theme === 'dark';
-            const chartTextColor = isDarkTheme ? '#B5AEA4' : '#57534E';
-            const chartGridColor = isDarkTheme ? 'rgba(245, 242, 236, 0.1)' : 'rgba(30, 32, 30, 0.1)';
-            const tooltipBg = isDarkTheme ? '#1F1D1A' : '#FFFFFF';
-            const tooltipTitle = isDarkTheme ? '#F5F2EC' : '#1E201E';
-            const tooltipBody = isDarkTheme ? '#B5AEA4' : '#57534E';
-            const tooltipBorder = isDarkTheme ? '#3A3630' : '#E8E3DA';
+            const pal = getChartPalette();
+            const series1Color = pal.series1Color;
+            const series2Color = pal.series2Color;
+            const chartTextColor = pal.chartTextColor;
+            const chartGridColor = pal.chartGridColor;
+            const tooltipBg = pal.tooltipBg;
+            const tooltipTitle = pal.tooltipTitle;
+            const tooltipBody = chartTextColor;
+            const tooltipBorder = chartGridColor;
 
             const cpuMemoryChart = new Chart(ctx, {
                 type: 'line',
@@ -511,26 +567,26 @@
                         {
                             label: 'CPU Usage (%)',
                             data: [],
-                            borderColor: '#EA580C',
-                            backgroundColor: 'rgba(234, 88, 12, 0.14)',
+                            borderColor: series1Color,
+                            backgroundColor: withAlpha(series1Color, 0.16),
                             borderWidth: 2,
                             tension: 0.4,
                             fill: true,
                             pointRadius: 0,
                             pointHoverRadius: 6,
-                            pointHoverBackgroundColor: '#EA580C'
+                            pointHoverBackgroundColor: series1Color
                         },
                         {
                             label: 'Memory Usage (%)',
                             data: [],
-                            borderColor: '#0D9488',
-                            backgroundColor: 'rgba(13, 148, 136, 0.14)',
+                            borderColor: series2Color,
+                            backgroundColor: withAlpha(series2Color, 0.16),
                             borderWidth: 2,
                             tension: 0.4,
                             fill: true,
                             pointRadius: 0,
                             pointHoverRadius: 6,
-                            pointHoverBackgroundColor: '#0D9488'
+                            pointHoverBackgroundColor: series2Color
                         }
                     ]
                 },
@@ -823,6 +879,26 @@
             document.addEventListener('DOMContentLoaded', () => {
                 updateMetrics();
             });
+
+            new MutationObserver(() => {
+                const nextPal = getChartPalette();
+                cpuMemoryChart.data.datasets[0].borderColor = nextPal.series1Color;
+                cpuMemoryChart.data.datasets[0].backgroundColor = withAlpha(nextPal.series1Color, 0.16);
+                cpuMemoryChart.data.datasets[0].pointHoverBackgroundColor = nextPal.series1Color;
+                cpuMemoryChart.data.datasets[1].borderColor = nextPal.series2Color;
+                cpuMemoryChart.data.datasets[1].backgroundColor = withAlpha(nextPal.series2Color, 0.16);
+                cpuMemoryChart.data.datasets[1].pointHoverBackgroundColor = nextPal.series2Color;
+                cpuMemoryChart.options.scales.y.grid.color = nextPal.chartGridColor;
+                cpuMemoryChart.options.scales.y.ticks.color = nextPal.chartTextColor;
+                cpuMemoryChart.options.scales.x.grid.color = nextPal.chartGridColor;
+                cpuMemoryChart.options.scales.x.ticks.color = nextPal.chartTextColor;
+                cpuMemoryChart.options.plugins.legend.labels.color = nextPal.chartTextColor;
+                cpuMemoryChart.options.plugins.tooltip.backgroundColor = nextPal.tooltipBg;
+                cpuMemoryChart.options.plugins.tooltip.titleColor = nextPal.tooltipTitle;
+                cpuMemoryChart.options.plugins.tooltip.bodyColor = nextPal.chartTextColor;
+                cpuMemoryChart.options.plugins.tooltip.borderColor = nextPal.chartGridColor;
+                cpuMemoryChart.update('none');
+            }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
         }
     </script>
 {% endblock %}

@@ -5,20 +5,26 @@
     <meta charset="UTF-8">
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-    <meta name="theme-color" content="#FAF8F5">
-    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#0B0B0B">
+    <meta name="color-scheme" content="dark light">
     <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (_) {}
+      try {
+        if (localStorage.getItem('siab1_theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) themeMeta.setAttribute('content', '#F4F4F0');
+        }
+      } catch (_) {}
     </script>
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="format-detection" content="telephone=no">
     <title>Mengerjakan Ujian - SIAB1</title>
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui5">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui5">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui5">
-    <link rel="stylesheet" href="/static/css/exam.css?v=20261126-ui5">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/exam.css?v=20261127-ui6">
     <style>
         .image-zoom-modal[hidden] {
             display: none !important;
@@ -271,15 +277,15 @@
         <button type="button" class="zoom-close-btn" aria-label="Tutup gambar" onclick="closeImageZoom(event)" ontouchend="closeImageZoom(event)"><i class="fas fa-times"></i></button>
         <div class="zoom-hint">Bisa di-zoom (cubit dua jari)</div>
         <div class="image-zoom-container" aria-label="Area gambar, ketuk area gelap untuk menutup">
-            <img id="zoomImageObj" src="" alt="Zoomed Image">
+            <img id="zoomImageObj" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Zoomed Image">
         </div>
         <button type="button" class="zoom-exit-btn" onclick="closeImageZoom(event)" ontouchend="closeImageZoom(event)">Tutup gambar</button>
     </div>
 
     <!-- Core Dependencies -->
-    <script src="/static/js/auth.js?v=20261126-ui5"></script>
-    <script src="/static/js/api.js?v=20261126-ui5"></script>
-    <script src="/static/js/exam-system.js?v=20261126-ui5"></script>
+    <script src="/static/js/auth.js?v=20261127-ui6"></script>
+    <script src="/static/js/api.js?v=20261127-ui6"></script>
+    <script src="/static/js/exam-system.js?v=20261127-ui6"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             if (!auth.requireAuth(['student', 'guruplus'])) return;
@@ -499,39 +505,47 @@
             });
         })();
 
-        // Theme toggle (Warm Paper Light <-> Warm Charcoal Dark)
+        // Theme toggle (Charcoal Lime Dark <-> Optional Light)
         (function initExamThemeToggle() {
             const toggleBtn = document.getElementById('exam-theme-toggle');
             const themeMeta = document.querySelector('meta[name="theme-color"]');
 
-            function syncThemeUI(isDark) {
+            function syncThemeUI(isLight) {
                 if (toggleBtn) {
-                    toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-                    toggleBtn.title = isDark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap';
+                    toggleBtn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+                    toggleBtn.title = isLight ? 'Beralih ke mode gelap' : 'Beralih ke mode terang';
                 }
                 if (themeMeta) {
-                    themeMeta.setAttribute('content', isDark ? '#161513' : '#FAF8F5');
+                    themeMeta.setAttribute('content', isLight ? '#F4F4F0' : '#0B0B0B');
                 }
             }
 
-            syncThemeUI(document.documentElement.dataset.theme === 'dark');
+            syncThemeUI(document.documentElement.dataset.theme === 'light');
 
             if (toggleBtn) {
                 toggleBtn.addEventListener('click', () => {
-                    const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-                    document.documentElement.dataset.theme = nextTheme;
+                    const isLight = document.documentElement.dataset.theme !== 'light';
+                    if (isLight) {
+                        document.documentElement.dataset.theme = 'light';
+                    } else {
+                        delete document.documentElement.dataset.theme;
+                    }
                     try {
-                        localStorage.setItem('siab1_theme', nextTheme);
+                        localStorage.setItem('siab1_theme', isLight ? 'light' : 'dark');
                     } catch (_) {}
-                    syncThemeUI(nextTheme === 'dark');
+                    syncThemeUI(isLight);
                 });
             }
 
             window.addEventListener('storage', (e) => {
                 if (e.key === 'siab1_theme') {
-                    const isDark = e.newValue === 'dark';
-                    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
-                    syncThemeUI(isDark);
+                    const isLight = e.newValue === 'light';
+                    if (isLight) {
+                        document.documentElement.dataset.theme = 'light';
+                    } else {
+                        delete document.documentElement.dataset.theme;
+                    }
+                    syncThemeUI(isLight);
                 }
             });
         })();

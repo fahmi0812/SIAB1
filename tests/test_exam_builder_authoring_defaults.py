@@ -35,4 +35,4 @@ def test_pgk_type_b_keeps_benar_salah_and_shuffle_opt_out() -> None:
 
 
 def test_exam_builder_cache_buster_matches_authoring_fix() -> None:
-    assert "exam-builder.js?v=20261126-ui5" in TEMPLATE
+    assert "exam-builder.js?v=20261127-ui6" in TEMPLATE

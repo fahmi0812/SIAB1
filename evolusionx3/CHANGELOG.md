@@ -2,6 +2,14 @@
 
 Semua perubahan penting pada proyek SIAB1 dicatat di file ini dengan urutan terbaru di atas (format *Keep a Changelog*).
 
+## [evolusionx3-ui6] — 2026-11-27
+
+### Changed
+- Migrasi sistem desain ke **Charcoal Lime** (`?v=20261127-ui6`, `DECISIONS.md` #008): tema gelap default (`#0B0B0B` canvas, `#1A1A1A` kartu `20px` tanpa shadow dekoratif, `#C6F36B` aksen pil lime, `#F7941D` oranye) + mode terang opsional (`#F4F4F0` / `#FFFFFF` / `#3F6212`), font display self-hosted `Oswald` OFL 1.1 (`static/fonts/oswald-600.woff2`), dan geometri tombol/filter berbentuk pil.
+- Pembaruan 18 halaman panel admin bersidebar (`?v=20261127-ui6`), pembacaan token CSS aktif dinamis lewat `cssVar` pada 5 halaman Chart.js (`analytics`, `violations`, `system-monitor`, `exam-analytics`, `activity`), pembersihan overlay `rgba` Warm Paper ke `var(--overlay-bg)` serta perbaikan kontras checkbox `users.html` dan scroll tabel mobile `360px` di `exams.html` (tanpa mengubah CSS cetakan kertas PDF/Word).
+- Penyelarasan Android Native Kiosk (`android-kiosk/app/src/main/res/`) ke **Charcoal Lime** (`Theme.MaterialComponents.NoActionBar`, `windowLightStatusBar=false`, pil `bg_button` `999dp` + teks `@color/on_accent`, `bg_input` `14dp` `#242424`, `bg_banner` `20dp` `#1A1A1A`, serta kontras teks `@color/text_primary` / `@color/text_secondary` di seluruh layout).
+- Pembaruan 4 file tes pengunci cache-buster (`ui5` → `ui6`) dan *Living Docs* (`DECISIONS.md` #008, `DESIGN_SYSTEM.md`, `CHANGELOG.md`).
+
 ## [evolusionx3-ui5] — 2026-11-26
 
 ### Changed

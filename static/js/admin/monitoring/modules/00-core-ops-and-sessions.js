@@ -643,7 +643,7 @@
                     messageEl.textContent = `Gagal memuat ops summary: ${message}`;
                 }
                 if (cardEl) {
-                    cardEl.style.borderColor = 'rgba(239, 68, 68, 0.35)';
+                    cardEl.style.borderColor = 'color-mix(in srgb, var(--status-red) 35%, transparent)';
                 }
             } finally {
                 opsSummaryInFlight = false;
@@ -1220,7 +1220,7 @@
                         <h3 style="margin-bottom: 0.5rem; color: var(--text-primary);">Tidak Ada Sesi Aktif</h3>
                         <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Belum ada peserta yang sedang mengerjakan ujian saat ini.</p>
                         <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
-                            <div style="background: rgba(34, 197, 94, 0.1); padding: 0.75rem 1.25rem; border-radius: 0.5rem; color: var(--text-secondary);">
+                            <div style="background: var(--status-green-soft, rgba(198, 243, 107, 0.14)); padding: 0.75rem 1.25rem; border-radius: 0.5rem; color: var(--text-secondary);">
                                 <i class="fas fa-info-circle" style="color: var(--success);"></i>
                                 Halaman ini akan update otomatis setiap 10 detik
                             </div>

@@ -28,7 +28,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/app_name"
-            android:textColor="@color/text_dark"
+            android:textColor="@color/text_primary"
             android:textSize="32sp"
             android:textStyle="bold" />
 
@@ -38,7 +38,7 @@
             android:layout_marginTop="8dp"
             android:layout_marginBottom="28dp"
             android:text="@string/app_subtitle"
-            android:textColor="@color/text_muted"
+            android:textColor="@color/text_secondary"
             android:textSize="16sp" />
 
         <LinearLayout
@@ -64,7 +64,7 @@
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:text="@string/security_preparing"
-                android:textColor="@color/text_dark"
+                android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
             <TextView
@@ -73,7 +73,7 @@
                 android:layout_height="wrap_content"
                 android:padding="6dp"
                 android:text="@string/retry"
-                android:textColor="@color/button"
+                android:textColor="@color/primary"
                 android:textStyle="bold"
                 android:visibility="gone" />
         </LinearLayout>
@@ -102,7 +102,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
-                android:textColor="@color/text_dark"
+                android:textColor="@color/text_primary"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -133,8 +133,8 @@
                 android:imeOptions="actionNext"
                 android:importantForAutofill="yes"
                 android:inputType="textFilter|textNoSuggestions"
-                android:textColor="@color/text_dark"
-                android:textColorHint="@color/hint"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary"
                 android:textSize="16sp" />
         </LinearLayout>
 
@@ -166,8 +166,8 @@
                 android:imeOptions="actionDone"
                 android:importantForAutofill="yes"
                 android:inputType="textPassword"
-                android:textColor="@color/text_dark"
-                android:textColorHint="@color/hint"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary"
                 android:textSize="16sp" />
 
             <ImageButton
@@ -203,7 +203,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
-                android:textColor="@color/text_dark"
+                android:textColor="@color/text_primary"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -234,8 +234,8 @@
                 android:hint="@string/captcha_hint"
                 android:imeOptions="actionDone"
                 android:inputType="text"
-                android:textColor="@color/text_dark"
-                android:textColorHint="@color/hint"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary"
                 android:textSize="16sp" />
         </LinearLayout>
 
@@ -254,7 +254,7 @@
                 android:letterSpacing="0.12"
                 android:text="@string/login"
                 android:textAllCaps="false"
-                android:textColor="@color/white"
+                android:textColor="@color/on_accent"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 app:backgroundTint="@null" />
@@ -264,7 +264,7 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:layout_gravity="center"
-                android:indeterminateTint="@color/white"
+                android:indeterminateTint="@color/on_accent"
                 android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>

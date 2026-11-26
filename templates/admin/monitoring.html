@@ -3,7 +3,28 @@
 {% block title %}Monitoring - Admin Panel{% endblock %}
 
 {% block head_extra %}
-    <link rel="stylesheet" href="/static/css/admin/monitoring.css?v=20261126-ui5">
+    <link rel="stylesheet" href="/static/css/admin/monitoring.css?v=20261127-ui6">
+{% endblock %}
+
+{% block styles %}
+    <style>
+        .stats-grid .stat-info h2 {
+            font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0 0 0.25rem;
+            line-height: 1.1;
+            font-family: var(--font-display);
+            letter-spacing: 0.03em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ops-hints h3 {
+            margin: 0 0 0.45rem 0;
+            font-size: 0.88rem;
+            color: var(--text-primary);
+        }
+    </style>
 {% endblock %}
 
 {% block content %}
@@ -53,10 +74,10 @@
                 <div
                     style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                     <div>
-                        <h3 style="margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <h2 style="margin: 0 0 0.5rem 0; font-size: 1.17rem; display: flex; align-items: center; gap: 0.5rem;">
                             <i class="fas fa-pause-circle" style="color: var(--danger);"></i>
                             Kontrol Pause Ujian
-                        </h3>
+                        </h2>
                         <p style="margin: 0; color: var(--text-secondary); font-size: 0.9rem;">
                             Pause timer semua siswa saat terjadi gangguan jaringan
                         </p>
@@ -79,28 +100,28 @@
                 <div class="stat-card">
                     <div class="stat-icon active"><i class="fas fa-users"></i></div>
                     <div class="stat-info">
-                        <h3 id="total-active">0</h3>
+                        <h2 id="total-active">0</h2>
                         <p>Peserta Aktif</p>
                     </div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon exams"><i class="fas fa-file-lines"></i></div>
                     <div class="stat-info">
-                        <h3 id="total-exams">0</h3>
+                        <h2 id="total-exams">0</h2>
                         <p>Ujian Berlangsung</p>
                     </div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon pending"><i class="fas fa-triangle-exclamation"></i></div>
                     <div class="stat-info">
-                        <h3 id="total-violations">0</h3>
+                        <h2 id="total-violations">0</h2>
                         <p>Pelanggaran</p>
                     </div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon users"><i class="fas fa-circle-check"></i></div>
                     <div class="stat-info">
-                        <h3 id="total-completed">0</h3>
+                        <h2 id="total-completed">0</h2>
                         <p>Selesai</p>
                     </div>
                 </div>
@@ -157,7 +178,7 @@
                 </div>
                 <div id="ops-layer-grid" class="ops-layer-grid"></div>
                 <div class="ops-hints">
-                    <h4>Hint Akar Masalah</h4>
+                    <h3>Hint Akar Masalah</h3>
                     <ul id="ops-hints-list">
                         <li>Belum ada data.</li>
                     </ul>
@@ -499,5 +520,5 @@
 {% endblock %}
 
 {% block scripts %}
-    <script src="/static/js/admin/monitoring.js?v=20261126-ui5"></script>
+    <script src="/static/js/admin/monitoring.js?v=20261127-ui6"></script>
 {% endblock %}

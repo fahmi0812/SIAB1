@@ -707,7 +707,7 @@ function triggerAutoSave() {
     if (status) {
         status.innerHTML = '<i class="fas fa-sync-alt fa-spin"></i> Menyimpan...';
         status.classList.add('saving');
-        status.style.color = '#f59e0b';
+        status.style.color = 'var(--status-amber)';
     }
 
     if (saveTimeout) clearTimeout(saveTimeout);
@@ -731,7 +731,7 @@ async function manualSave() {
     }
     if (status) {
         status.innerHTML = '<i class="fas fa-sync-alt fa-spin"></i> Menyimpan...';
-        status.style.color = '#f59e0b';
+        status.style.color = 'var(--status-amber)';
     }
 
     try {
@@ -745,7 +745,7 @@ async function manualSave() {
         }
         if (status) {
             status.innerHTML = '<i class="fas fa-check-circle"></i> Tersimpan';
-            status.style.color = '#22c55e';
+            status.style.color = 'var(--status-green)';
         }
 
         showAlert('Draft berhasil disimpan!', 'success');
@@ -768,7 +768,7 @@ async function manualSave() {
         }
         if (status) {
             status.innerHTML = '<i class="fas fa-exclamation-circle"></i> Gagal simpan';
-            status.style.color = '#ef4444';
+            status.style.color = 'var(--status-red)';
         }
 
         showAlert('Gagal menyimpan draft: ' + (error.message || 'Unknown error'), 'danger');
@@ -877,7 +877,7 @@ async function saveExam() {
         if (saveStatus) {
             saveStatus.innerHTML = '<i class="fas fa-check-circle"></i> Tersimpan';
             saveStatus.classList.remove('saving');
-            saveStatus.style.color = '#22c55e';
+            saveStatus.style.color = 'var(--status-green)';
         }
 
     } catch (e) {
@@ -885,7 +885,7 @@ async function saveExam() {
         if (saveStatus) {
             saveStatus.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Gagal';
             saveStatus.classList.remove('saving');
-            saveStatus.style.color = '#ef4444';
+            saveStatus.style.color = 'var(--status-red)';
         }
         throw e; // Re-throw to be caught by manualSave caller
     } finally {
@@ -1028,12 +1028,12 @@ async function togglePreview(mode = 'builder') {
         if (q.type === 'multiple_choice_complex') {
             html += '<div style="padding: 1rem; background: var(--bg-main); border-radius: 0.5rem; border: 1px solid var(--border-color);">';
             html += '<div style="margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">';
-            html += '<span style="background: var(--cta-primary, #EA580C); padding: 0.15rem 0.5rem; border-radius: 0.25rem; font-size: 0.7rem; color: var(--on-accent, #FFFFFF); font-weight: bold;">HOTS</span>';
-            html += '<span style="color: var(--cta-primary, #EA580C); font-size: 0.85rem; font-weight: 600;">' + (q.pgk_type === 'table_validation' ? 'Tabel Validasi (Benar/Salah)' : 'Multiple Response (Pilihan Jamak)') + '</span>';
+            html += '<span style="background: var(--cta-primary, #C6F36B); padding: 0.15rem 0.5rem; border-radius: 0.25rem; font-size: 0.7rem; color: var(--on-accent, #111111); font-weight: bold;">HOTS</span>';
+            html += '<span style="color: var(--cta-primary, #C6F36B); font-size: 0.85rem; font-weight: 600;">' + (q.pgk_type === 'table_validation' ? 'Tabel Validasi (Benar/Salah)' : 'Multiple Response (Pilihan Jamak)') + '</span>';
             html += '</div>';
 
             if (q.use_stimulus === true && q.stimulus) {
-                html += '<div style="margin-bottom: 1rem; padding: 0.75rem; background: var(--bg-surface-alt); border-left: 3px solid #f59e0b; font-style: italic; color: var(--text-primary);">';
+                html += '<div style="margin-bottom: 1rem; padding: 0.75rem; background: var(--bg-surface-alt); border-left: 3px solid var(--status-amber); font-style: italic; color: var(--text-primary);">';
                 html += renderBuilderRichText(q.stimulus);
                 html += '</div>';
             }
@@ -1055,7 +1055,7 @@ async function togglePreview(mode = 'builder') {
             } else if (q.pgk_type === 'table_validation') {
                 html += '<div style="margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-secondary);"><i class="fas fa-table"></i> Tentukan Benar/Salah untuk setiap pernyataan:</div>';
                 html += '<table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">';
-                html += '<tr style="background: var(--bg-surface-alt, #F3EFE8); color: var(--text-primary);">';
+                html += '<tr style="background: var(--bg-surface-alt, #242424); color: var(--text-primary);">';
                 html += '<th style="padding: 0.5rem; text-align: left; border: 1px solid var(--border-color);">Pernyataan</th>';
                 html += '<th style="padding: 0.5rem; text-align: center; width: 80px; border: 1px solid var(--border-color);">Benar</th>';
                 html += '<th style="padding: 0.5rem; text-align: center; width: 80px; border: 1px solid var(--border-color);">Salah</th>';
@@ -1347,7 +1347,7 @@ function renderSimulationSummary(analysis, focusPosition = null) {
     );
 
     return `
-        <div style="padding:0.95rem; background: var(--bg-surface-alt); border-radius:0.6rem; margin-bottom:0.85rem; border:1px solid var(--border-subtle, #E8E3DA);">
+        <div style="padding:0.95rem; background: var(--bg-surface-alt); border-radius:0.6rem; margin-bottom:0.85rem; border:1px solid var(--border-subtle, #2E2E2E);">
             <h2 style="margin:0 0 0.45rem 0;">${escapeHtml(examData.title)}</h2>
             <p style="margin:0; color: var(--text-secondary); font-size:0.84rem;">
                 <i class="fas fa-clock"></i> ${analysis.simulatedData?.duration_minutes || examData.duration_minutes} menit
@@ -1357,15 +1357,15 @@ function renderSimulationSummary(analysis, focusPosition = null) {
                 <i class="fas fa-arrows-rotate"></i> Perbandingan: mode normal vs mode siswa
             </p>
         </div>
-        <div style="margin-bottom:0.85rem; padding:0.85rem; border:1px solid var(--border-subtle, #E8E3DA); border-radius:0.6rem; background:var(--bg-surface-alt, #F3EFE8);">
+        <div style="margin-bottom:0.85rem; padding:0.85rem; border:1px solid var(--border-subtle, #2E2E2E); border-radius:0.6rem; background:var(--bg-surface-alt, #242424);">
             <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:0.55rem;">
-                <span style="padding:0.2rem 0.55rem; border-radius:999px; border:1px solid ${analysis.shuffleQuestionsEnabled ? 'var(--status-green, #16A34A)' : 'var(--border-strong, #D5CCC0)'}; color:${analysis.shuffleQuestionsEnabled ? 'var(--status-green-text, #15803D)' : 'var(--text-secondary, #57534E)'}; font-size:0.76rem;">
+                <span style="padding:0.2rem 0.55rem; border-radius:999px; border:1px solid ${analysis.shuffleQuestionsEnabled ? 'var(--status-green, #C6F36B)' : 'var(--border-strong, #2E2E2E)'}; color:${analysis.shuffleQuestionsEnabled ? 'var(--status-green-text, #C6F36B)' : 'var(--text-secondary, #9A9A96)'}; font-size:0.76rem;">
                     Acak Soal: ${analysis.shuffleQuestionsEnabled ? 'ON' : 'OFF'}
                 </span>
-                <span style="padding:0.2rem 0.55rem; border-radius:999px; border:1px solid ${analysis.shuffleOptionsEnabled ? 'var(--status-green, #16A34A)' : 'var(--border-strong, #D5CCC0)'}; color:${analysis.shuffleOptionsEnabled ? 'var(--status-green-text, #15803D)' : 'var(--text-secondary, #57534E)'}; font-size:0.76rem;">
+                <span style="padding:0.2rem 0.55rem; border-radius:999px; border:1px solid ${analysis.shuffleOptionsEnabled ? 'var(--status-green, #C6F36B)' : 'var(--border-strong, #2E2E2E)'}; color:${analysis.shuffleOptionsEnabled ? 'var(--status-green-text, #C6F36B)' : 'var(--text-secondary, #9A9A96)'}; font-size:0.76rem;">
                     Acak Opsi: ${analysis.shuffleOptionsEnabled ? 'ON' : 'OFF'}
                 </span>
-                <span style="padding:0.2rem 0.55rem; border-radius:999px; border:1px solid var(--status-teal, #0D9488); color:var(--status-teal-text, #115E59); font-size:0.76rem;">
+                <span style="padding:0.2rem 0.55rem; border-radius:999px; border:1px solid var(--status-teal, #14B8A6); color:var(--status-teal-text, #5EEAD4); font-size:0.76rem;">
                     Sinkron Toggle-Default: ${toggleDefaultSync ? 'YA' : 'BELUM'}
                 </span>
             </div>
@@ -1399,20 +1399,20 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
     }
     let html = renderSimulationSummary(analysis, focusPosition);
     if (focusPosition) {
-        html += '<div style="margin-bottom:0.75rem; padding:0.6rem 0.7rem; border:1px solid var(--status-teal, #0D9488); border-radius:0.45rem; background:var(--status-teal-soft, #CCFBF1); color:var(--text-secondary); font-size:0.82rem;"><i class="fas fa-map-marker-alt"></i> Soal ini ada di urutan <strong style="color:var(--text-primary);">' + focusPosition + '</strong> pada simulasi penuh.</div>';
+        html += '<div style="margin-bottom:0.75rem; padding:0.6rem 0.7rem; border:1px solid var(--status-teal, #14B8A6); border-radius:0.45rem; background:var(--status-teal-soft, rgba(20, 184, 166, 0.14)); color:var(--text-secondary); font-size:0.82rem;"><i class="fas fa-map-marker-alt"></i> Soal ini ada di urutan <strong style="color:var(--text-primary);">' + focusPosition + '</strong> pada simulasi penuh.</div>';
     }
 
     previewImpacts.forEach((impact, i) => {
         const q = impact.question;
         const type = q.question_type;
         const pgkType = q.pgk_type || (q.question_settings && q.question_settings.pgk_type) || 'checkbox';
-        const orderBadgeColor = impact.orderChanged ? '#f59e0b' : '#22c55e';
+        const orderBadgeColor = impact.orderChanged ? 'var(--status-amber)' : 'var(--status-green)';
         const optionsChangedFlag = impact.isTableValidation ? impact.statementsChanged : impact.optionsChanged;
         const optionsChangedLabel = (
             impact.isTableValidation && optionsChangedFlag && impact.statementsChangedVisible === false
         ) ? 'BERUBAH*' : (optionsChangedFlag ? 'BERUBAH' : 'TETAP');
-        const optionsBadgeColor = optionsChangedFlag ? '#f59e0b' : '#22c55e';
-        const gradingBadgeColor = impact.gradingInfo.mode === 'manual' ? '#f59e0b' : '#22c55e';
+        const optionsBadgeColor = optionsChangedFlag ? 'var(--status-amber)' : 'var(--status-green)';
+        const gradingBadgeColor = impact.gradingInfo.mode === 'manual' ? 'var(--status-amber)' : 'var(--status-green)';
 
         html += '<div class="preview-question" style="padding: 1rem; background: var(--bg-surface); border-radius: 0.5rem; margin-bottom: 1rem; border-left: 3px solid var(--primary);">';
         html += '<div class="preview-question-text" style="margin-bottom: 0.75rem;">';
@@ -1435,7 +1435,7 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
             </div>
         `;
         html += `
-            <div style="margin-bottom:0.55rem; padding:0.55rem 0.65rem; background:var(--bg-surface-alt, #F3EFE8); border:1px solid var(--border-subtle, #E8E3DA); border-radius:0.45rem; color:var(--text-secondary); font-size:0.8rem;">
+            <div style="margin-bottom:0.55rem; padding:0.55rem 0.65rem; background:var(--bg-surface-alt, #242424); border:1px solid var(--border-subtle, #2E2E2E); border-radius:0.45rem; color:var(--text-secondary); font-size:0.8rem;">
                 <div><i class="fas fa-location-crosshairs"></i> Posisi normal: <strong style="color:var(--text-primary);">${impact.normalPosition || '-'}</strong> | Posisi simulasi: <strong style="color:var(--text-primary);">${impact.simulatedPosition}</strong></div>
                 <div style="margin-top:0.3rem;"><i class="fas fa-circle-info"></i> ${escapeHtml(impact.optionReason)}</div>
                 <div style="margin-top:0.3rem;"><i class="fas fa-graduation-cap"></i> ${escapeHtml(impact.gradingInfo.detail)}</div>
@@ -1449,16 +1449,16 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
             html += '<div style="color: var(--text-secondary); margin-bottom: 0.5rem;"><i class="fab fa-youtube" style="color: #ff0000;"></i> Video YouTube terlampir</div>';
         }
         if (q.use_stimulus === true && q.stimulus) {
-            html += '<div style="margin-bottom: 1rem; padding: 0.75rem; background: var(--bg-main); border-left: 3px solid #f59e0b; font-style: italic;">' + renderBuilderRichText(q.stimulus) + '</div>';
+            html += '<div style="margin-bottom: 1rem; padding: 0.75rem; background: var(--bg-main); border-left: 3px solid var(--status-amber); font-style: italic;">' + renderBuilderRichText(q.stimulus) + '</div>';
         }
 
         if (type === 'multiple_choice' || type === 'true_false' || (type === 'multiple_choice_complex' && pgkType === 'checkbox')) {
             const beforeLabels = impact.optionBeforeLabels.join(' -> ') || '-';
             const afterLabels = impact.optionAfterLabels.join(' -> ') || '-';
             html += `
-                <div style="margin-bottom:0.55rem; padding:0.5rem 0.6rem; border:1px solid var(--status-teal, #0D9488); border-radius:0.45rem; background:var(--status-teal-soft, #CCFBF1); color:var(--text-secondary); font-size:0.78rem;">
-                    <div><strong style="color:var(--status-teal-text, #115E59);">Normal:</strong> ${escapeHtml(beforeLabels)}</div>
-                    <div style="margin-top:0.25rem;"><strong style="color:var(--status-teal-text, #115E59);">Simulasi:</strong> ${escapeHtml(afterLabels)}</div>
+                <div style="margin-bottom:0.55rem; padding:0.5rem 0.6rem; border:1px solid var(--status-teal, #14B8A6); border-radius:0.45rem; background:var(--status-teal-soft, rgba(20, 184, 166, 0.14)); color:var(--text-secondary); font-size:0.78rem;">
+                    <div><strong style="color:var(--status-teal-text, #5EEAD4);">Normal:</strong> ${escapeHtml(beforeLabels)}</div>
+                    <div style="margin-top:0.25rem;"><strong style="color:var(--status-teal-text, #5EEAD4);">Simulasi:</strong> ${escapeHtml(afterLabels)}</div>
                 </div>
             `;
             (q.options || []).forEach((opt, j) => {
@@ -1478,14 +1478,14 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
             const beforeOrder = (impact.statementBeforeOrder || []).join(' -> ') || '-';
             const afterOrder = (impact.statementAfterOrder || []).join(' -> ') || '-';
             html += `
-                <div style="margin-bottom:0.55rem; padding:0.5rem 0.6rem; border:1px solid var(--status-teal, #0D9488); border-radius:0.45rem; background:var(--status-teal-soft, #CCFBF1); color:var(--text-secondary); font-size:0.78rem;">
-                    <div><strong style="color:var(--status-teal-text, #115E59);">Normal:</strong> ${escapeHtml(beforeStmt)}</div>
-                    <div style="margin-top:0.25rem;"><strong style="color:var(--status-teal-text, #115E59);">Simulasi:</strong> ${escapeHtml(afterStmt)}</div>
-                    <div style="margin-top:0.25rem;"><strong style="color:var(--status-teal-text, #115E59);">Urutan indeks asli:</strong> Normal ${escapeHtml(beforeOrder)} | Simulasi ${escapeHtml(afterOrder)}</div>
+                <div style="margin-bottom:0.55rem; padding:0.5rem 0.6rem; border:1px solid var(--status-teal, #14B8A6); border-radius:0.45rem; background:var(--status-teal-soft, rgba(20, 184, 166, 0.14)); color:var(--text-secondary); font-size:0.78rem;">
+                    <div><strong style="color:var(--status-teal-text, #5EEAD4);">Normal:</strong> ${escapeHtml(beforeStmt)}</div>
+                    <div style="margin-top:0.25rem;"><strong style="color:var(--status-teal-text, #5EEAD4);">Simulasi:</strong> ${escapeHtml(afterStmt)}</div>
+                    <div style="margin-top:0.25rem;"><strong style="color:var(--status-teal-text, #5EEAD4);">Urutan indeks asli:</strong> Normal ${escapeHtml(beforeOrder)} | Simulasi ${escapeHtml(afterOrder)}</div>
                 </div>
             `;
             html += '<table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">';
-            html += '<tr style="background: var(--bg-surface-alt, #F3EFE8); color: var(--text-primary);">';
+            html += '<tr style="background: var(--bg-surface-alt, #242424); color: var(--text-primary);">';
             html += '<th style="padding: 0.5rem; text-align: left; border: 1px solid var(--border-color);">Pernyataan</th>';
             html += '<th style="padding: 0.5rem; text-align: center; width: 80px; border: 1px solid var(--border-color);">Benar</th>';
             html += '<th style="padding: 0.5rem; text-align: center; width: 80px; border: 1px solid var(--border-color);">Salah</th>';
@@ -1497,7 +1497,7 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
                     : null;
                 html += '<tr>';
                 html += '<td style="padding: 0.5rem; border: 1px solid var(--border-color);">' +
-                    (sourceIndex ? `<span style="color:var(--status-teal-text, #115E59); font-weight:600; margin-right:0.35rem;">[#${sourceIndex}]</span>` : '') +
+                    (sourceIndex ? `<span style="color:var(--status-teal-text, #5EEAD4); font-weight:600; margin-right:0.35rem;">[#${sourceIndex}]</span>` : '') +
                     (escapeHtml(String(text || '-')) || '-') +
                     '</td>';
                 html += '<td style="padding: 0.5rem; text-align: center; border: 1px solid var(--border-color);"><input type="radio" disabled></td>';

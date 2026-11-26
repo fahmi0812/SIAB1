@@ -1,7 +1,7 @@
 @layer reset, tokens, base, components, utilities;
 
 /* ==========================================================
-   SIAB1 Core Stylesheet — Warm Paper + Modern Web Platform
+   SIAB1 Core Stylesheet — Charcoal Lime (Dark Default)
    ========================================================== */
 
 @layer reset {
@@ -48,6 +48,13 @@
     line-height: 1.25;
     font-weight: 700;
     color: var(--text-primary);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
   }
 
   h4, h5, h6 {
@@ -139,19 +146,19 @@
     overscroll-behavior: contain;
     background: var(--bg-surface);
     color: var(--text-primary);
-    border: 1.5px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card, 20px);
     padding: 0;
     max-inline-size: min(92vw, 34rem);
     inline-size: 100%;
     margin: auto;
-    box-shadow: var(--shadow-md);
+    box-shadow: none;
   }
 
   dialog::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
-    background: rgba(30, 32, 30, 0.52);
+    background: var(--overlay-bg);
   }
 
   dialog[open] {
@@ -202,14 +209,22 @@
   .g-4 { --row-gap: var(--space-4, 1rem); gap: var(--space-4, 1rem); }
 
   /* --- Buttons --- */
+  .btn,
+  .filter-pill,
+  .tab-btn,
+  .pill-btn {
+    border-radius: var(--radius-pill, 999px);
+  }
+
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    min-block-size: max(var(--target-size), 2.375rem);
-    border-radius: var(--radius-md);
+    padding: 0.5rem 1.125rem;
+    min-block-size: max(var(--target-size), 44px);
+    min-height: 44px;
+    border-radius: var(--radius-pill, 999px);
     border: 1.5px solid transparent;
     font-size: var(--text-sm);
     font-weight: 600;
@@ -238,7 +253,8 @@
     background-color: var(--cta-primary);
     border-color: var(--cta-primary);
     color: var(--on-accent);
-    box-shadow: var(--shadow-primary);
+    font-weight: 600;
+    box-shadow: none;
   }
 
   .btn-primary:hover:not(:disabled) {
@@ -248,8 +264,8 @@
   }
 
   .btn-secondary {
-    background-color: var(--bg-surface);
-    border-color: var(--border-strong);
+    background-color: var(--bg-surface-alt);
+    border: 1px solid var(--border);
     color: var(--text-primary);
   }
 
@@ -294,6 +310,12 @@
     color: var(--on-accent);
   }
 
+  [class*="btn-outline-"] {
+    border-radius: var(--radius-pill, 999px);
+    min-block-size: max(var(--target-size), 44px);
+    min-height: 44px;
+  }
+
   .btn-outline-primary {
     background-color: transparent;
     border-color: var(--cta-primary);
@@ -302,7 +324,7 @@
 
   .btn-outline-primary:hover:not(:disabled) {
     background-color: var(--cta-primary-soft);
-    color: var(--cta-primary-hover);
+    color: var(--cta-primary);
   }
 
   .btn-outline-secondary {
@@ -372,22 +394,27 @@
   }
 
   .btn-sm {
-    padding: 0.3125rem 0.6875rem;
-    min-block-size: max(var(--target-size), 2rem);
+    padding: 0.4375rem 0.875rem;
+    min-block-size: max(var(--target-size), 44px);
+    min-height: 44px;
     font-size: var(--text-xs);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-pill, 999px);
   }
 
   .btn-lg {
-    padding: 0.75rem 1.375rem;
+    padding: 0.75rem 1.5rem;
     min-block-size: max(var(--target-size), 2.875rem);
     font-size: var(--text-base);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-pill, 999px);
   }
 
   .btn-icon {
-    padding: 0.4375rem;
-    min-inline-size: max(var(--target-size), 2.25rem);
+    padding: 0.5rem;
+    min-inline-size: max(var(--target-size), 44px);
+    min-block-size: max(var(--target-size), 44px);
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--radius-pill, 999px);
   }
 
   .btn-block {
@@ -418,7 +445,8 @@
   .form-select {
     display: block;
     inline-size: 100%;
-    min-block-size: max(var(--target-size), 2.5rem);
+    min-block-size: max(var(--target-size), 44px);
+    min-height: 44px;
     padding: 0.5625rem 0.875rem;
     font-size: var(--text-sm);
     line-height: 1.5;
@@ -479,12 +507,14 @@
     min-inline-size: 0;
   }
 
-  /* --- Toggle Switch --- */
+  /* --- Toggle Switch (36x20 visual pill inside 44x44 tap target) --- */
   .toggle-switch {
     position: relative;
-    display: inline-block;
-    width: 36px;
-    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
     flex-shrink: 0;
     cursor: pointer;
   }
@@ -500,11 +530,11 @@
   }
 
   .toggle-slider {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    position: relative;
+    display: block;
+    width: 36px;
+    height: 20px;
+    flex-shrink: 0;
     background: var(--border-strong);
     border-radius: 20px;
     transition: background-color var(--transition-base), border-color var(--transition-base);
@@ -556,25 +586,30 @@
   .card {
     background-color: var(--bg-surface);
     color: var(--text-primary);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xs);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card, 20px);
+    box-shadow: none;
     overflow: hidden;
   }
 
   .card-header {
     padding: var(--space-4) var(--space-5);
     background-color: var(--bg-surface-alt);
-    border-block-end: 1px solid var(--border-subtle);
+    border-block-end: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
   }
 
-  .card-title {
-    font-size: var(--text-base);
-    font-weight: 700;
+  .card-title,
+  .page-title,
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
     color: var(--text-primary);
   }
 
@@ -611,7 +646,7 @@
 
   .badge-primary {
     background-color: var(--cta-primary-soft);
-    color: var(--cta-primary-hover);
+    color: var(--cta-primary);
     border-color: var(--cta-primary-border);
   }
 
@@ -687,8 +722,8 @@
     overflow-x: auto;
     max-inline-size: 100%;
     background-color: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card, 20px);
   }
 
   .table {

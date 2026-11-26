@@ -136,7 +136,7 @@ def test_pengawas_live_monitor_page_skips_admin_ops_and_busts_cache() -> None:
         encoding="utf-8"
     )
     bundle = (ROOT / "static/js/admin/monitoring.js").read_text(encoding="utf-8")
-    assert "monitoring.js?v=20261126-ui5" in template
+    assert "monitoring.js?v=20261127-ui6" in template
     for source in (core, bundle):
         assert "auth.requireAuth(['admin', 'developer', 'teacher', 'gurupengawas'])" in source
         assert "const hideOpsSummary = isTeacher || isPengawas;" in source

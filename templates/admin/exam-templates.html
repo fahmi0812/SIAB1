@@ -251,7 +251,7 @@
             }
         }
 
-        /* Template Card - Warm Paper */
+        /* Template Card - Charcoal Lime */
         .template-card {
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
@@ -636,7 +636,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(30, 32, 30, 0.55);
+            background: var(--overlay-bg, rgba(11, 11, 11, 0.78));
             z-index: 99999;
             display: flex;
             align-items: center;
@@ -896,7 +896,7 @@
 {% endblock %}
 
 {% block scripts %}
-    <script src="/static/js/exam-templates.js?v=20261126-ui5"></script>
+    <script src="/static/js/exam-templates.js?v=20261127-ui6"></script>
     <script>
         // Check authentication + role
         if (!auth.requireAuth(['admin', 'developer', 'teacher'])) {

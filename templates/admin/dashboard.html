@@ -6,7 +6,7 @@
     <style>
         .quick-action-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-color: var(--border-strong);
         }
 
         @keyframes fadeOut {
@@ -60,7 +60,7 @@
                         <i class="fas fa-users"></i>
                     </div>
                     <div class="stat-info">
-                        <h3 id="total-users">-</h3>
+                        <h2 id="total-users">-</h2>
                         <p>Total Pengguna</p>
                     </div>
                 </div>
@@ -72,7 +72,7 @@
                         <i class="fas fa-pen-to-square" style="color: var(--status-amber);"></i>
                     </div>
                     <div class="stat-info">
-                        <h3 id="draft-exams" style="color: var(--status-amber);">-</h3>
+                        <h2 id="draft-exams" style="color: var(--status-amber);">-</h2>
                         <p>Draft Ujian</p>
                     </div>
                 </div>
@@ -82,7 +82,7 @@
                         <i class="fas fa-circle-check"></i>
                     </div>
                     <div class="stat-info">
-                        <h3 id="published-exams">-</h3>
+                        <h2 id="published-exams">-</h2>
                         <p>Ujian Published</p>
                     </div>
                 </div>
@@ -91,7 +91,7 @@
                         <i class="fas fa-circle-play"></i>
                     </div>
                     <div class="stat-info">
-                        <h3 id="active-sessions">-</h3>
+                        <h2 id="active-sessions">-</h2>
                         <p>Sesi Aktif</p>
                     </div>
                 </div>
@@ -100,7 +100,7 @@
                         <i class="fas fa-clock"></i>
                     </div>
                     <div class="stat-info">
-                        <h3 id="pending-exams">-</h3>
+                        <h2 id="pending-exams">-</h2>
                         <p>Ujian Mendatang</p>
                     </div>
                 </div>
@@ -180,8 +180,8 @@
 {% endblock %}
 
 {% block scripts %}
-    <script src="/static/js/profile-modal.js?v=20261126-ui5"></script>
-    <script src="/static/js/dashboard-widgets.js?v=20261126-ui5"></script>
+    <script src="/static/js/profile-modal.js?v=20261127-ui6"></script>
+    <script src="/static/js/dashboard-widgets.js?v=20261127-ui6"></script>
     <script>
         // Check auth
         if (!auth.requireAuth(['admin', 'developer', 'teacher'])) {
@@ -227,8 +227,9 @@
             // Update avatar
             const avatarEl = document.getElementById('user-avatar');
             if (avatarEl) {
-                if (currentUser.profile_picture) {
-                    avatarEl.innerHTML = `<img src="${currentUser.profile_picture}" alt="Profile" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+                const avatarSrc = currentUser.profile_picture ? String(currentUser.profile_picture).trim() : '';
+                if (avatarSrc) {
+                    avatarEl.innerHTML = `<img src="${avatarSrc}" alt="Profile" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
                 } else {
                     avatarEl.textContent = currentUser.full_name.charAt(0).toUpperCase();
                 }

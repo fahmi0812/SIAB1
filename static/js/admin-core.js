@@ -280,36 +280,37 @@ const AdminCore = {
 
     getSavedTheme() {
         try {
-            return localStorage.getItem('siab1_theme') === 'dark' ? 'dark' : 'light';
+            return localStorage.getItem('siab1_theme') === 'light' ? 'light' : 'dark';
         } catch (_) {
-            return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+            return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
         }
     },
 
     applyTheme(theme) {
-        const isDark = theme === 'dark';
-        if (isDark) {
-            document.documentElement.dataset.theme = 'dark';
+        const isLight = theme === 'light';
+        if (isLight) {
+            document.documentElement.dataset.theme = 'light';
         } else {
             delete document.documentElement.dataset.theme;
         }
 
         const themeMeta = document.querySelector('meta[name="theme-color"]');
         if (themeMeta) {
-            themeMeta.setAttribute('content', isDark ? '#161513' : '#FAF8F5');
+            themeMeta.setAttribute('content', isLight ? '#F4F4F0' : '#0B0B0B');
         }
 
         const themeToggle = document.getElementById('sidebar-theme-toggle');
         if (themeToggle) {
-            themeToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-            themeToggle.setAttribute('title', isDark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap');
+            themeToggle.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+            themeToggle.setAttribute('title', isLight ? 'Beralih ke mode gelap' : 'Beralih ke mode terang');
             const labelEl = themeToggle.querySelector('span');
             if (labelEl) {
-                labelEl.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+                labelEl.textContent = isLight ? 'Mode Gelap' : 'Mode Terang';
             }
             const iconEl = themeToggle.querySelector('i');
             if (iconEl) {
-                iconEl.classList.toggle('is-dark', isDark);
+                iconEl.classList.toggle('is-light', isLight);
+                iconEl.classList.toggle('is-dark', !isLight);
             }
         }
     },
@@ -322,7 +323,7 @@ const AdminCore = {
         themeToggle.dataset.siabThemeBound = '1';
 
         themeToggle.addEventListener('click', () => {
-            const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            const nextTheme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
             try {
                 localStorage.setItem('siab1_theme', nextTheme);
             } catch (_) {
@@ -564,7 +565,7 @@ const AdminCore = {
 
         window.addEventListener('storage', (e) => {
             if (e.key === 'siab1_theme') {
-                this.applyTheme(e.newValue === 'dark' ? 'dark' : 'light');
+                this.applyTheme(e.newValue === 'light' ? 'light' : 'dark');
             }
         });
     }

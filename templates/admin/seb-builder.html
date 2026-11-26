@@ -444,12 +444,12 @@
                             </h3>
                             <div class="config-content">
                                 <div class="form-group">
-                                    <label for="build-name">Build Name *</label>
+                                    <label class="form-label" for="build-name">Build Name *</label>
                                     <input type="text" id="build-name" placeholder="e.g., Math Exam December 2025"
                                         required autocomplete="off">
                                 </div>
                                 <div class="form-group">
-                                    <label for="start-url">Start URL *</label>
+                                    <label class="form-label" for="start-url">Start URL *</label>
                                     <input type="url" id="start-url" placeholder="https://exam.school.edu/exam/123"
                                         required autocomplete="url">
                                 </div>
@@ -463,12 +463,12 @@
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <label for="admin-password">Admin Password</label>
+                                    <label class="form-label" for="admin-password">Admin Password</label>
                                     <input type="password" id="admin-password"
                                         placeholder="Password to access SEB settings" autocomplete="new-password">
                                 </div>
                                 <div class="form-group">
-                                    <label for="quit-password">Quit Password</label>
+                                    <label class="form-label" for="quit-password">Quit Password</label>
                                     <input type="password" id="quit-password" placeholder="Password to exit SEB"
                                         autocomplete="new-password">
                                 </div>
@@ -637,7 +637,7 @@
 
 {% block scripts %}
     {% if feature_flags.seb_desktop_legacy_enabled %}
-    <script src="/static/js/seb-builder.js?v=20261126-ui5"></script>
+    <script src="/static/js/seb-builder.js?v=20261127-ui6"></script>
     {% endif %}
     <script>
         auth.requireAuth(['admin', 'developer']);

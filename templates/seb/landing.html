@@ -4,16 +4,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="color-scheme" content="light dark">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0B0B0B">
     <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (_) {}
+      try {
+        if (localStorage.getItem('siab1_theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) themeMeta.setAttribute('content', '#F4F4F0');
+        }
+      } catch (_) {}
     </script>
     <title>Safe Exam Browser - SIAB1</title>
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui5">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui5">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui5">
-    <script src="/static/js/modern-modals.js?v=20261126-ui5"></script>
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261127-ui6">
+    <script src="/static/js/modern-modals.js?v=20261127-ui6"></script>
     <style>
         body {
             font-family: var(--font-sans);
@@ -225,7 +232,7 @@
         }
 
         .qr-code {
-            background: #FFFFFF;
+            background: var(--bg-surface);
             padding: 1rem;
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);

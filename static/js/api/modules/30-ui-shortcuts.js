@@ -42,7 +42,7 @@ const UIComponents = {
                     max-width: 100%;
                     padding: 0;
                     border-radius: 12px;
-                    color: var(--on-accent);
+                    color: var(--on-accent, #111111);
                     pointer-events: auto;
                     animation: toastSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
                     box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.2);
@@ -115,17 +115,17 @@ const UIComponents = {
                     animation-fill-mode: forwards;
                 }
                 .ui-toast-success {
-                    background: var(--status-green, #16A34A);
+                    background: var(--status-green, #C6F36B);
                 }
                 .ui-toast-error,
                 .ui-toast-danger {
-                    background: var(--status-red, #DC2626);
+                    background: var(--status-red, #FF5A4E);
                 }
                 .ui-toast-warning {
-                    background: var(--status-amber, #D97706);
+                    background: var(--status-amber, #F7941D);
                 }
                 .ui-toast-info {
-                    background: var(--status-teal, #0D9488);
+                    background: var(--status-teal, #1A1A1A);
                 }
                 @keyframes toastSlideIn {
                     from { transform: translateX(100%) scale(0.9); opacity: 0; }

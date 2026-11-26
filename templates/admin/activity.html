@@ -42,7 +42,8 @@
             width: 48px;
             height: 48px;
             border-radius: var(--radius-md);
-            background: var(--cta-primary);
+            background: var(--bg-surface-alt);
+            border: 1px solid var(--border-subtle);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -51,7 +52,7 @@
 
         .hero-icon-box i {
             font-size: 1.5rem;
-            color: var(--on-accent);
+            color: var(--cta-primary);
         }
 
         .hero-text h1 {
@@ -91,12 +92,13 @@
             width: 32px;
             height: 32px;
             border-radius: var(--radius-sm);
-            background: var(--cta-primary);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1rem;
-            color: var(--on-accent);
+            color: var(--cta-primary);
         }
 
         .time-content h3 {
@@ -224,12 +226,13 @@
             width: 56px;
             height: 56px;
             border-radius: 14px;
-            background: var(--card-color);
+            background: var(--bg-surface-alt);
+            border: 1px solid var(--border-subtle);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1.5rem;
-            color: var(--on-accent);
+            color: var(--card-color);
             box-shadow: var(--shadow-xs);
             transition: transform 0.25s ease;
         }
@@ -243,6 +246,7 @@
         }
 
         .stat-value-premium {
+            font-family: var(--font-display);
             font-size: 2.5rem;
             font-weight: 800;
             color: var(--text-primary);
@@ -293,12 +297,12 @@
 
         .refresh-btn {
             padding: 0.65rem 1.25rem;
-            border: 1px solid var(--cta-primary-border);
-            background: var(--cta-primary-soft);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-surface-alt);
             color: var(--text-primary);
             font-size: 0.875rem;
             font-weight: 600;
-            border-radius: 10px;
+            border-radius: 999px;
             cursor: pointer;
             transition: all 0.2s ease;
             display: flex;
@@ -307,8 +311,9 @@
         }
 
         .refresh-btn:hover {
-            background: var(--cta-primary);
-            color: var(--on-accent);
+            background: var(--bg-surface-hover);
+            border-color: var(--cta-primary);
+            color: var(--cta-primary);
             transform: translateY(-1px);
         }
 
@@ -485,9 +490,9 @@
         }
 
         .filter-pill.active {
-            background: var(--cta-primary-soft);
+            background: var(--bg-surface-alt);
             border-color: var(--cta-primary);
-            color: var(--text-primary);
+            color: var(--cta-primary);
         }
 
         /* Activity List Items */
@@ -1611,6 +1616,50 @@
         });
 
         // ===== CHART =====
+        function resolveThemeColor(varName, darkHex, lightHex) {
+            const isLight = document.documentElement.dataset.theme === 'light';
+            const fallback = isLight ? lightHex : darkHex;
+            const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+            if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw) || /^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/i.test(raw)) {
+                return raw;
+            }
+            if (document.body) {
+                const probe = document.createElement('span');
+                probe.style.position = 'absolute';
+                probe.style.visibility = 'hidden';
+                probe.style.pointerEvents = 'none';
+                probe.style.color = `var(${varName})`;
+                document.body.appendChild(probe);
+                const resolved = getComputedStyle(probe).color;
+                probe.remove();
+                if (/^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/i.test(resolved)) {
+                    return resolved;
+                }
+            }
+            return fallback;
+        }
+
+        function withAlpha(color, alpha) {
+            const str = String(color || '').trim();
+            const rgbMatch = str.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+            if (rgbMatch) {
+                return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${alpha})`;
+            }
+            let clean = str.replace('#', '');
+            if (clean.length === 3) {
+                clean = clean.split('').map(c => c + c).join('');
+            }
+            if (clean.length === 6) {
+                const r = parseInt(clean.slice(0, 2), 16);
+                const g = parseInt(clean.slice(2, 4), 16);
+                const b = parseInt(clean.slice(4, 6), 16);
+                if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+                    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+                }
+            }
+            return str;
+        }
+
         function renderChart(dailyTrend) {
             const canvas = document.getElementById('activity-chart');
 
@@ -1638,28 +1687,32 @@
             function showEmptyChart(ctx, canvas) {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+                const emptyTitleColor = resolveThemeColor('--text-primary', '#F5F5F2', '#111111');
+                const emptySubColor = resolveThemeColor('--text-muted', '#9A9A96', '#5A5A55');
                 const centerX = canvas.width / 2;
                 const centerY = canvas.height / 2;
-                const isDark = document.documentElement.dataset.theme === 'dark';
 
                 ctx.font = '16px system-ui, -apple-system, sans-serif';
-                ctx.fillStyle = isDark ? '#F5F2EC' : '#1E201E';
+                ctx.fillStyle = emptyTitleColor;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText('Belum Ada Data Aktivitas', centerX, centerY);
 
                 ctx.font = '13px system-ui, -apple-system, sans-serif';
-                ctx.fillStyle = isDark ? '#B5AEA4' : '#57534E';
+                ctx.fillStyle = emptySubColor;
                 ctx.fillText(`Untuk periode ${currentDays} hari terakhir`, centerX, centerY + 25);
             }
 
-            const isDark = document.documentElement.dataset.theme === 'dark';
-            const tickColor = isDark ? '#B5AEA4' : '#57534E';
-            const gridColor = isDark ? 'rgba(181, 174, 164, 0.14)' : 'rgba(87, 83, 78, 0.14)';
+            const series1Color = resolveThemeColor('--accent', '#C6F36B', '#3F6212');
+            const series2Color = resolveThemeColor('--accent-secondary', '#F7941D', '#92400E');
+            const surfaceColor = resolveThemeColor('--bg-surface', '#1A1A1A', '#FFFFFF');
+            const textPrimaryColor = resolveThemeColor('--text-primary', '#F5F5F2', '#111111');
+            const tickColor = resolveThemeColor('--text-muted', '#9A9A96', '#5A5A55');
+            const gridColor = resolveThemeColor('--border', '#2E2E2E', '#D6D6CE');
 
             const gradient = ctx.createLinearGradient(0, 0, 0, 300);
-            gradient.addColorStop(0, 'rgba(234, 88, 12, 0.28)');
-            gradient.addColorStop(1, 'rgba(234, 88, 12, 0.02)');
+            gradient.addColorStop(0, withAlpha(series1Color, 0.18));
+            gradient.addColorStop(1, withAlpha(series1Color, 0.02));
 
             activityChart = new Chart(ctx, {
                 type: 'line',
@@ -1671,18 +1724,18 @@
                     datasets: [{
                         label: 'Aktivitas',
                         data: dailyTrend.map(d => d.count),
-                        borderColor: '#EA580C',
+                        borderColor: series1Color,
                         backgroundColor: gradient,
                         borderWidth: 3,
                         fill: true,
                         tension: 0.4,
-                        pointBackgroundColor: '#EA580C',
-                        pointBorderColor: isDark ? '#1F1D1A' : '#FFFFFF',
+                        pointBackgroundColor: series1Color,
+                        pointBorderColor: surfaceColor,
                         pointBorderWidth: 3,
                         pointRadius: 5,
                         pointHoverRadius: 8,
-                        pointHoverBackgroundColor: '#F97316',
-                        pointHoverBorderColor: '#FFFFFF'
+                        pointHoverBackgroundColor: series2Color,
+                        pointHoverBorderColor: surfaceColor
                     }]
                 },
                 options: {
@@ -1695,10 +1748,10 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: '#1F1D1A',
-                            titleColor: '#F5F2EC',
-                            bodyColor: '#B5AEA4',
-                            borderColor: '#EA580C',
+                            backgroundColor: surfaceColor,
+                            titleColor: textPrimaryColor,
+                            bodyColor: tickColor,
+                            borderColor: series1Color,
                             borderWidth: 1,
                             padding: 12,
                             cornerRadius: 10,
@@ -1970,6 +2023,12 @@
 
             // Initial load
             await Promise.all([loadStats(), loadLogs()]);
+
+            new MutationObserver(() => {
+                if (statsData) {
+                    renderChart(statsData.daily_trend || []);
+                }
+            }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
         });
     </script>
 {% endblock %}

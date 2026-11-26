@@ -270,7 +270,7 @@
         .assessment-modal {
             position: fixed;
             inset: 0;
-            background: rgba(30, 32, 30, 0.66);
+            background: var(--overlay-bg, rgba(11, 11, 11, 0.78));
             z-index: 240;
             display: none;
             align-items: center;
@@ -1127,11 +1127,67 @@
             }
         }
 
+        function resolveThemeColor(varName, darkHex, lightHex) {
+            const isLight = document.documentElement.dataset.theme === 'light';
+            const fallback = isLight ? lightHex : darkHex;
+            const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+            if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw) || /^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/i.test(raw)) {
+                return raw;
+            }
+            if (document.body) {
+                const probe = document.createElement('span');
+                probe.style.position = 'absolute';
+                probe.style.visibility = 'hidden';
+                probe.style.pointerEvents = 'none';
+                probe.style.color = `var(${varName})`;
+                document.body.appendChild(probe);
+                const resolved = getComputedStyle(probe).color;
+                probe.remove();
+                if (/^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/i.test(resolved)) {
+                    return resolved;
+                }
+            }
+            return fallback;
+        }
+
+        function getChartPalette() {
+            return {
+                series1: resolveThemeColor('--accent', '#C6F36B', '#3F6212'),
+                series2: resolveThemeColor('--accent-secondary', '#F7941D', '#92400E'),
+                series3: resolveThemeColor('--text-primary', '#F5F5F2', '#111111'),
+                danger: resolveThemeColor('--danger', '#FF5A4E', '#B91C1C'),
+                text: resolveThemeColor('--text-muted', '#9A9A96', '#5A5A55'),
+                grid: resolveThemeColor('--border', '#2E2E2E', '#D6D6CE')
+            };
+        }
+
+        function withAlpha(color, alpha) {
+            const str = String(color || '').trim();
+            const rgbMatch = str.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+            if (rgbMatch) {
+                return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${alpha})`;
+            }
+            let clean = str.replace('#', '');
+            if (clean.length === 3) {
+                clean = clean.split('').map(c => c + c).join('');
+            }
+            if (clean.length === 6) {
+                const r = parseInt(clean.slice(0, 2), 16);
+                const g = parseInt(clean.slice(2, 4), 16);
+                const b = parseInt(clean.slice(4, 6), 16);
+                if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+                    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+                }
+            }
+            return str;
+        }
+
         function renderDistributionChart(distribution) {
             const ctx = document.getElementById('distribution-chart').getContext('2d');
 
             if (distributionChart) distributionChart.destroy();
 
+            const pal = getChartPalette();
             const labels = Object.keys(distribution);
             const values = Object.values(distribution);
 
@@ -1143,11 +1199,11 @@
                         label: 'Jumlah Siswa',
                         data: values,
                         backgroundColor: [
-                            'rgba(220, 38, 38, 0.78)',   // 0-20 (red)
-                            'rgba(217, 119, 6, 0.78)',   // 21-40 (amber)
-                            'rgba(234, 88, 12, 0.78)',   // 41-60 (tangerine)
-                            'rgba(13, 148, 136, 0.78)',  // 61-80 (teal)
-                            'rgba(22, 163, 74, 0.78)'    // 81-100 (green)
+                            withAlpha(pal.danger, 0.82),   // 0-20
+                            withAlpha(pal.series2, 0.82),  // 21-40
+                            withAlpha(pal.series3, 0.72),  // 41-60
+                            withAlpha(pal.series1, 0.62),  // 61-80
+                            withAlpha(pal.series1, 0.88)   // 81-100
                         ],
                         borderRadius: 6
                     }]
@@ -1161,11 +1217,11 @@
                     scales: {
                         x: {
                             grid: { display: false },
-                            ticks: { color: '#57534E' }
+                            ticks: { color: pal.text }
                         },
                         y: {
-                            grid: { color: 'rgba(87, 83, 78, 0.14)' },
-                            ticks: { color: '#57534E', stepSize: 1 },
+                            grid: { color: pal.grid },
+                            ticks: { color: pal.text, stepSize: 1 },
                             beginAtZero: true
                         }
                     }
@@ -2044,6 +2100,12 @@
             const dropdown = document.getElementById('export-dropdown-menu');
             if (dropdown) dropdown.classList.remove('show');
         }
+
+        new MutationObserver(() => {
+            if (currentExamData && currentExamData.score_distribution) {
+                renderDistributionChart(currentExamData.score_distribution);
+            }
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
         init();
     </script>

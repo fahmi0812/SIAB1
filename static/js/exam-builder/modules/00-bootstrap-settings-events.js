@@ -17,10 +17,10 @@ function showAlert(message, type = 'info') {
     }
 
     const borderColors = {
-        success: 'var(--status-green, #16A34A)',
-        danger: 'var(--status-red, #DC2626)',
-        warning: 'var(--status-amber, #D97706)',
-        info: 'var(--status-teal, #0D9488)'
+        success: 'var(--status-green, #C6F36B)',
+        danger: 'var(--status-red, #FF5A4E)',
+        warning: 'var(--status-amber, #F7941D)',
+        info: 'var(--status-teal, #14B8A6)'
     };
 
     const iconMap = {
@@ -32,16 +32,16 @@ function showAlert(message, type = 'info') {
 
     const alert = document.createElement('div');
     alert.className = `alert alert-${type}`;
-    // Warm Paper Surface Style
+    // Charcoal Lime Surface Style
     alert.style.cssText = `
         padding: 1rem 1.25rem;
         margin-bottom: 1rem;
         border-radius: 0.75rem;
-        background-color: var(--bg-surface, #FFFFFF);
-        border: 1px solid var(--border-subtle, #E8E3DA);
+        background-color: var(--bg-surface, #1A1A1A);
+        border: 1px solid var(--border-subtle, #2E2E2E);
         border-left: 4px solid ${borderColors[type] || borderColors.info};
-        color: var(--text-primary, #1E201E);
-        box-shadow: var(--shadow-md, 0 6px 18px rgba(30, 32, 30, 0.12));
+        color: var(--text-primary, #F5F5F2);
+        box-shadow: var(--shadow-md, 0 6px 18px rgba(0, 0, 0, 0.35));
         display: flex;
         align-items: flex-start;
         gap: 0.75rem;
@@ -62,9 +62,9 @@ function showAlert(message, type = 'info') {
         <i class="fas ${iconMap[type] || iconMap.info}" style="color: ${iconColor}; font-size: 1.25rem; margin-top: 0.15rem;"></i>
         <div style="flex: 1;">${message}</div>
         <button type="button" class="close-alert-btn" style="
-            background: var(--bg-surface-alt, #F3EFE8);
-            border: 1px solid var(--border-subtle, #E8E3DA);
-            color: var(--text-secondary, #57534E);
+            background: var(--bg-surface-alt, #242424);
+            border: 1px solid var(--border-subtle, #2E2E2E);
+            color: var(--text-secondary, #9A9A96);
             cursor: pointer;
             width: 24px;
             height: 24px;
@@ -84,12 +84,12 @@ function showAlert(message, type = 'info') {
     if (closeBtn) {
         // Add hover effect via JS since inline styles make hover tricky
         closeBtn.onmouseenter = () => {
-            closeBtn.style.background = 'var(--bg-surface-hover, #ECE6DC)';
-            closeBtn.style.color = 'var(--text-primary, #1E201E)';
+            closeBtn.style.background = 'var(--bg-surface-hover, #2E2E2E)';
+            closeBtn.style.color = 'var(--text-primary, #F5F5F2)';
         };
         closeBtn.onmouseleave = () => {
-            closeBtn.style.background = 'var(--bg-surface-alt, #F3EFE8)';
-            closeBtn.style.color = 'var(--text-secondary, #57534E)';
+            closeBtn.style.background = 'var(--bg-surface-alt, #242424)';
+            closeBtn.style.color = 'var(--text-secondary, #9A9A96)';
         };
 
         closeBtn.onclick = function (e) {

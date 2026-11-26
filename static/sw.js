@@ -5,23 +5,24 @@
  * Version: 1.0 (Phase 2 Offline Resilience)
  */
 
-const CACHE_NAME = 'exam-system-v20261126-ui5';
+const CACHE_NAME = 'exam-system-v20261127-ui6';
 const OFFLINE_URL = '/student/';
 
 // Critical assets to cache for resilient APK WebView startup.
 // Keep versions aligned with the student runtime templates.
-// /student/exam.html & /student/result.html sengaja memakai jalur network-first (bukan precache HTML) agar sesi ujian tidak pernah mengambil HTML basi, sedangkan seluruh 8 aset CSS/JS ?v=20261126-ui5 sudah ter-precache 1:1.
+// /student/exam.html & /student/result.html sengaja memakai jalur network-first (bukan precache HTML) agar sesi ujian tidak pernah mengambil HTML basi, sedangkan seluruh 8 aset CSS/JS ?v=20261127-ui6 + font Oswald sudah ter-precache 1:1.
 const CACHE_ASSETS = [
     '/student/',
     '/student/dashboard.html',
-    '/static/css/tokens.css?v=20261126-ui5',
-    '/static/css/siab1-core.css?v=20261126-ui5',
-    '/static/css/icons.css?v=20261126-ui5',
-    '/static/css/student.css?v=20261126-ui5',
-    '/static/css/exam.css?v=20261126-ui5',
-    '/static/js/auth.js?v=20261126-ui5',
-    '/static/js/api.js?v=20261126-ui5',
-    '/static/js/exam-system.js?v=20261126-ui5'
+    '/static/fonts/oswald-600.woff2',
+    '/static/css/tokens.css?v=20261127-ui6',
+    '/static/css/siab1-core.css?v=20261127-ui6',
+    '/static/css/icons.css?v=20261127-ui6',
+    '/static/css/student.css?v=20261127-ui6',
+    '/static/css/exam.css?v=20261127-ui6',
+    '/static/js/auth.js?v=20261127-ui6',
+    '/static/js/api.js?v=20261127-ui6',
+    '/static/js/exam-system.js?v=20261127-ui6'
 ];
 
 // Install event - cache critical assets

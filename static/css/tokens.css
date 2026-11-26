@@ -1,83 +1,115 @@
 @layer reset, tokens, base, components, utilities;
 
+@font-face {
+  font-family: 'Oswald';
+  src: url('/static/fonts/oswald-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer tokens {
   :root {
     /* ==========================================================
-       SIAB1 Design Tokens — Warm Paper 60-30-10 + Cheerful Tangerine
+       SIAB1 Design Tokens — Charcoal Lime (Dark Default)
+       100% DESIGN.md palette + derived color-mix() tokens
        ========================================================== */
 
-    /* --- Color Primitives: Light (Warm Paper Default) --- */
-    --color-canvas-light: #FAF8F5;
+    /* --- Color Primitives: Dark (Charcoal Lime Default) --- */
+    --color-canvas-dark: #0B0B0B;
+    --color-surface-dark: #1A1A1A;
+    --color-surface-alt-dark: #242424;
+    --color-surface-hover-dark: #2E2E2E;
+    --color-border-dark: #2E2E2E;
+    --color-border-strong-dark: #2E2E2E;
+    --color-border-strong-dark: color-mix(in srgb, #F5F5F2 28%, #1A1A1A);
+
+    --color-text-main-dark: #F5F5F2;
+    --color-text-muted-dark: #9A9A96;
+    --color-text-subtle-dark: #9A9A96;
+
+    --color-accent-dark: #C6F36B;
+    --color-accent-bright-dark: #C6F36B;
+    --color-accent-hover-dark: #C6F36B;
+    --color-accent-hover-dark: color-mix(in srgb, #C6F36B 88%, #0B0B0B);
+    --color-accent-soft-dark: #242424;
+    --color-accent-soft-dark: color-mix(in srgb, #C6F36B 14%, #1A1A1A);
+    --color-accent-border-dark: #C6F36B;
+    --color-accent-border-dark: color-mix(in srgb, #C6F36B 42%, #2E2E2E);
+    --color-on-accent-dark: #111111;
+
+    --color-accent2-dark: #F7941D;
+
+    --color-success-dark: #C6F36B;
+    --color-success-soft-dark: #242424;
+    --color-success-soft-dark: color-mix(in srgb, #C6F36B 14%, #1A1A1A);
+    --color-success-text-dark: #C6F36B;
+
+    --color-warning-dark: #F7941D;
+    --color-warning-soft-dark: #242424;
+    --color-warning-soft-dark: color-mix(in srgb, #F7941D 14%, #1A1A1A);
+    --color-warning-text-dark: #F7941D;
+
+    --color-danger-dark: #FF5A4E;
+    --color-danger-soft-dark: #242424;
+    --color-danger-soft-dark: color-mix(in srgb, #FF5A4E 14%, #1A1A1A);
+    --color-danger-text-dark: #FF5A4E;
+
+    --color-info-dark: #F5F5F2;
+    --color-info-soft-dark: #242424;
+    --color-info-text-dark: #F5F5F2;
+
+    --color-overlay-dark: rgba(11, 11, 11, 0.72);
+
+    /* --- Color Primitives: Light (Optional High-Contrast Mode) --- */
+    --color-canvas-light: #F4F4F0;
     --color-surface-light: #FFFFFF;
-    --color-surface-alt-light: #F3EFE8;
-    --color-surface-hover-light: #ECE6DC;
-    --color-border-light: #E8E3DA;
-    --color-border-strong-light: #D5CCC0;
+    --color-surface-alt-light: #EAEAE4;
+    --color-surface-hover-light: #EAEAE4;
+    --color-surface-hover-light: color-mix(in srgb, #111111 10%, #FFFFFF);
+    --color-border-light: #D6D6CE;
+    --color-border-strong-light: #D6D6CE;
+    --color-border-strong-light: color-mix(in srgb, #111111 26%, #FFFFFF);
 
-    --color-text-main-light: #1E201E;
-    --color-text-muted-light: #57534E;
-    --color-text-subtle-light: #78716C;
+    --color-text-main-light: #111111;
+    --color-text-muted-light: #5A5A55;
+    --color-text-subtle-light: #5A5A55;
 
-    --color-accent-light: #C2410C;
-    --color-accent-bright-light: #F97316;
-    --color-accent-hover-light: #9A3412;
-    --color-accent-soft-light: #FFF7ED;
-    --color-accent-border-light: #FDBA74;
+    --color-accent-light: #3F6212;
+    --color-accent-bright-light: #3F6212;
+    --color-accent-hover-light: #3F6212;
+    --color-accent-hover-light: color-mix(in srgb, #3F6212 85%, #111111);
+    --color-accent-soft-light: #FFFFFF;
+    --color-accent-soft-light: color-mix(in srgb, #3F6212 7%, #FFFFFF);
+    --color-accent-border-light: #3F6212;
+    --color-accent-border-light: color-mix(in srgb, #3F6212 38%, #D6D6CE);
     --color-on-accent-light: #FFFFFF;
 
-    --color-success-light: #15803D;
-    --color-success-soft-light: #DCFCE7;
-    --color-success-text-light: #166534;
+    --color-accent2-light: #92400E;
 
-    --color-warning-light: #B45309;
-    --color-warning-soft-light: #FEF3C7;
+    --color-success-light: #3F6212;
+    --color-success-soft-light: #FFFFFF;
+    --color-success-soft-light: color-mix(in srgb, #3F6212 7%, #FFFFFF);
+    --color-success-text-light: #3F6212;
+
+    --color-warning-light: #92400E;
+    --color-warning-soft-light: #FFFFFF;
+    --color-warning-soft-light: color-mix(in srgb, #92400E 7%, #FFFFFF);
     --color-warning-text-light: #92400E;
 
-    --color-danger-light: #DC2626;
-    --color-danger-soft-light: #FEE2E2;
-    --color-danger-text-light: #991B1B;
+    --color-danger-light: #B91C1C;
+    --color-danger-soft-light: #FFFFFF;
+    --color-danger-soft-light: color-mix(in srgb, #B91C1C 7%, #FFFFFF);
+    --color-danger-text-light: #B91C1C;
 
-    --color-info-light: #0F766E;
-    --color-info-soft-light: #CCFBF1;
-    --color-info-text-light: #115E59;
+    --color-info-light: #111111;
+    --color-info-soft-light: #EAEAE4;
+    --color-info-text-light: #111111;
 
-    /* --- Color Primitives: Dark (Warm Charcoal) --- */
-    --color-canvas-dark: #161513;
-    --color-surface-dark: #1F1D1A;
-    --color-surface-alt-dark: #2A2723;
-    --color-surface-hover-dark: #34302B;
-    --color-border-dark: #3A3630;
-    --color-border-strong-dark: #4E4941;
+    --color-overlay-light: rgba(17, 17, 17, 0.52);
 
-    --color-text-main-dark: #F5F2EC;
-    --color-text-muted-dark: #B5AEA4;
-    --color-text-subtle-dark: #8E877D;
-
-    --color-accent-dark: #F97316;
-    --color-accent-bright-dark: #FB923C;
-    --color-accent-hover-dark: #FB923C;
-    --color-accent-soft-dark: #362214;
-    --color-accent-border-dark: #7C3A14;
-    --color-on-accent-dark: #1C1410;
-
-    --color-success-dark: #22C55E;
-    --color-success-soft-dark: #143320;
-    --color-success-text-dark: #86EFAC;
-
-    --color-warning-dark: #F59E0B;
-    --color-warning-soft-dark: #3B280D;
-    --color-warning-text-dark: #FDE68A;
-
-    --color-danger-dark: #EF4444;
-    --color-danger-soft-dark: #3B1818;
-    --color-danger-text-dark: #FCA5A5;
-
-    --color-info-dark: #14B8A6;
-    --color-info-soft-dark: #13312E;
-    --color-info-text-dark: #99F6E4;
-
-    /* --- Default Viewport Color Scheme --- */
-    color-scheme: light;
+    /* --- Default Viewport Color Scheme (Dark Default) --- */
+    color-scheme: dark;
 
     /* --- Semantic Tokens (light-dark()) --- */
     --bg-main: light-dark(var(--color-canvas-light), var(--color-canvas-dark));
@@ -87,6 +119,7 @@
 
     --border-subtle: light-dark(var(--color-border-light), var(--color-border-dark));
     --border-strong: light-dark(var(--color-border-strong-light), var(--color-border-strong-dark));
+    --border: var(--border-subtle);
 
     --text-primary: light-dark(var(--color-text-main-light), var(--color-text-main-dark));
     --text-secondary: light-dark(var(--color-text-muted-light), var(--color-text-muted-dark));
@@ -99,6 +132,10 @@
     --cta-primary-border: light-dark(var(--color-accent-border-light), var(--color-accent-border-dark));
     --on-accent: light-dark(var(--color-on-accent-light), var(--color-on-accent-dark));
     --color-on-accent: var(--on-accent);
+
+    --accent-2: light-dark(var(--color-accent2-light), var(--color-accent2-dark));
+    --accent: var(--cta-primary);
+    --accent-secondary: var(--accent-2);
 
     --status-green: light-dark(var(--color-success-light), var(--color-success-dark));
     --status-green-soft: light-dark(var(--color-success-soft-light), var(--color-success-soft-dark));
@@ -115,6 +152,8 @@
     --status-teal: light-dark(var(--color-info-light), var(--color-info-dark));
     --status-teal-soft: light-dark(var(--color-info-soft-light), var(--color-info-soft-dark));
     --status-teal-text: light-dark(var(--color-info-text-light), var(--color-info-text-dark));
+
+    --overlay-bg: light-dark(var(--color-overlay-light), var(--color-overlay-dark));
 
     /* --- Browser UI Theming --- */
     accent-color: var(--cta-primary);
@@ -141,16 +180,20 @@
     --color-info: var(--status-teal);
 
     --bg-primary: var(--bg-main);
+    --bg-canvas: var(--bg-main);
     --bg-card: var(--bg-surface);
     --card-bg: var(--bg-surface);
+    --bg-input: var(--bg-surface);
     --bg-hover: var(--bg-surface-hover);
     --bg-secondary: var(--bg-surface-alt);
     --bg-tertiary: var(--bg-surface-alt);
+    --bg-surface-elevated: var(--bg-surface-alt);
+    --surface-elevated: var(--bg-surface-alt);
     --border-color: var(--border-subtle);
 
     /* --- Typography --- */
     --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    --font-display: var(--font-sans);
+    --font-display: 'Oswald', 'Arial Narrow', system-ui, sans-serif;
     --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
     --text-xs: 0.75rem;
@@ -172,28 +215,29 @@
     --space-10: 2.5rem;
     --space-12: 3rem;
 
-    /* --- Radius --- */
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
+    /* --- Radius (Charcoal Lime: 20px Cards + 999px Pills) --- */
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-card: 20px;
     --radius-xl: 20px;
-    --radius-pill: 9999px;
-    --radius-full: 9999px;
+    --radius-pill: 999px;
+    --radius-full: 999px;
 
-    /* --- Elevation (Flat Warm Paper, No Heavy Blur) --- */
-    --shadow-xs: 0 1px 2px rgba(30, 32, 30, 0.05);
-    --shadow-sm: 0 2px 6px rgba(30, 32, 30, 0.06);
-    --shadow-md: 0 6px 18px rgba(30, 32, 30, 0.08);
-    --shadow-lg: 0 12px 24px -4px rgba(30, 32, 30, 0.14);
-    --edge-lip: 0 2px 0 0 var(--border-strong);
+    /* --- Elevation (Flat Surface Contrast, Zero Decorative Drop-Shadow) --- */
+    --shadow-xs: none;
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+    --edge-lip: none;
 
-    --shadow: var(--shadow-sm);
-    --shadow-hover: var(--shadow-md);
-    --shadow-primary: 0 2px 0 0 var(--cta-primary-hover);
+    --shadow: none;
+    --shadow-hover: none;
+    --shadow-primary: none;
     --focus-ring: 0 0 0 3px var(--cta-primary-border);
 
     /* --- Layout & Motion --- */
-    --sidebar-width: 240px;
+    --sidebar-width: 260px;
     --sidebar-padding: var(--space-3);
     --container-sm: 640px;
     --container-md: 768px;
@@ -207,8 +251,8 @@
     --transition-normal: 0.25s ease;
     --transition-smooth: 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 
-    /* --- Adaptive Touch Target (WCAG 2.5.8 / 2.5.5) --- */
-    --target-size: 24px;
+    /* --- Adaptive Touch Target (WCAG 2.5.5 >= 44px) --- */
+    --target-size: 44px;
   }
 
   @media (pointer: coarse) {
@@ -217,61 +261,21 @@
     }
   }
 
-  /* --- Opt-in Theme Modes --- */
-  :root[data-theme="dark"],
-  :root.dark,
-  html.dark,
-  body.dark {
-    color-scheme: dark;
-    --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.42);
+  /* --- Opt-in Light & Auto Theme Modes --- */
+  :root[data-theme="light"],
+  :root.light,
+  html.light,
+  body.light {
+    color-scheme: light;
   }
 
   :root[data-theme="auto"] {
-    color-scheme: light dark;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root[data-theme="auto"] {
-      --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.42);
-    }
+    color-scheme: dark light;
   }
 
   /* --- Fallback for Legacy Browsers / Android WebView (< Chrome 123, minSdk 26) --- */
   @supports not (color: light-dark(#fff, #000)) {
     :root {
-      --bg-main: var(--color-canvas-light);
-      --bg-surface: var(--color-surface-light);
-      --bg-surface-alt: var(--color-surface-alt-light);
-      --bg-surface-hover: var(--color-surface-hover-light);
-      --border-subtle: var(--color-border-light);
-      --border-strong: var(--color-border-strong-light);
-      --text-primary: var(--color-text-main-light);
-      --text-secondary: var(--color-text-muted-light);
-      --text-muted: var(--color-text-subtle-light);
-      --cta-primary: var(--color-accent-light);
-      --cta-primary-bright: var(--color-accent-bright-light);
-      --cta-primary-hover: var(--color-accent-hover-light);
-      --cta-primary-soft: var(--color-accent-soft-light);
-      --cta-primary-border: var(--color-accent-border-light);
-      --on-accent: var(--color-on-accent-light);
-      --status-green: var(--color-success-light);
-      --status-green-soft: var(--color-success-soft-light);
-      --status-green-text: var(--color-success-text-light);
-      --status-amber: var(--color-warning-light);
-      --status-amber-soft: var(--color-warning-soft-light);
-      --status-amber-text: var(--color-warning-text-light);
-      --status-red: var(--color-danger-light);
-      --status-red-soft: var(--color-danger-soft-light);
-      --status-red-text: var(--color-danger-text-light);
-      --status-teal: var(--color-info-light);
-      --status-teal-soft: var(--color-info-soft-light);
-      --status-teal-text: var(--color-info-text-light);
-    }
-
-    :root[data-theme="dark"],
-    :root.dark,
-    html.dark,
-    body.dark {
       --bg-main: var(--color-canvas-dark);
       --bg-surface: var(--color-surface-dark);
       --bg-surface-alt: var(--color-surface-alt-dark);
@@ -287,6 +291,7 @@
       --cta-primary-soft: var(--color-accent-soft-dark);
       --cta-primary-border: var(--color-accent-border-dark);
       --on-accent: var(--color-on-accent-dark);
+      --accent-2: var(--color-accent2-dark);
       --status-green: var(--color-success-dark);
       --status-green-soft: var(--color-success-soft-dark);
       --status-green-text: var(--color-success-text-dark);
@@ -299,37 +304,75 @@
       --status-teal: var(--color-info-dark);
       --status-teal-soft: var(--color-info-soft-dark);
       --status-teal-text: var(--color-info-text-dark);
+      --overlay-bg: var(--color-overlay-dark);
     }
 
-    @media (prefers-color-scheme: dark) {
+    :root[data-theme="light"],
+    :root.light,
+    html.light,
+    body.light {
+      --bg-main: var(--color-canvas-light);
+      --bg-surface: var(--color-surface-light);
+      --bg-surface-alt: var(--color-surface-alt-light);
+      --bg-surface-hover: var(--color-surface-hover-light);
+      --border-subtle: var(--color-border-light);
+      --border-strong: var(--color-border-strong-light);
+      --text-primary: var(--color-text-main-light);
+      --text-secondary: var(--color-text-muted-light);
+      --text-muted: var(--color-text-subtle-light);
+      --cta-primary: var(--color-accent-light);
+      --cta-primary-bright: var(--color-accent-bright-light);
+      --cta-primary-hover: var(--color-accent-hover-light);
+      --cta-primary-soft: var(--color-accent-soft-light);
+      --cta-primary-border: var(--color-accent-border-light);
+      --on-accent: var(--color-on-accent-light);
+      --accent-2: var(--color-accent2-light);
+      --status-green: var(--color-success-light);
+      --status-green-soft: var(--color-success-soft-light);
+      --status-green-text: var(--color-success-text-light);
+      --status-amber: var(--color-warning-light);
+      --status-amber-soft: var(--color-warning-soft-light);
+      --status-amber-text: var(--color-warning-text-light);
+      --status-red: var(--color-danger-light);
+      --status-red-soft: var(--color-danger-soft-light);
+      --status-red-text: var(--color-danger-text-light);
+      --status-teal: var(--color-info-light);
+      --status-teal-soft: var(--color-info-soft-light);
+      --status-teal-text: var(--color-info-text-light);
+      --overlay-bg: var(--color-overlay-light);
+    }
+
+    @media (prefers-color-scheme: light) {
       :root[data-theme="auto"] {
-        --bg-main: var(--color-canvas-dark);
-        --bg-surface: var(--color-surface-dark);
-        --bg-surface-alt: var(--color-surface-alt-dark);
-        --bg-surface-hover: var(--color-surface-hover-dark);
-        --border-subtle: var(--color-border-dark);
-        --border-strong: var(--color-border-strong-dark);
-        --text-primary: var(--color-text-main-dark);
-        --text-secondary: var(--color-text-muted-dark);
-        --text-muted: var(--color-text-subtle-dark);
-        --cta-primary: var(--color-accent-dark);
-        --cta-primary-bright: var(--color-accent-bright-dark);
-        --cta-primary-hover: var(--color-accent-hover-dark);
-        --cta-primary-soft: var(--color-accent-soft-dark);
-        --cta-primary-border: var(--color-accent-border-dark);
-        --on-accent: var(--color-on-accent-dark);
-        --status-green: var(--color-success-dark);
-        --status-green-soft: var(--color-success-soft-dark);
-        --status-green-text: var(--color-success-text-dark);
-        --status-amber: var(--color-warning-dark);
-        --status-amber-soft: var(--color-warning-soft-dark);
-        --status-amber-text: var(--color-warning-text-dark);
-        --status-red: var(--color-danger-dark);
-        --status-red-soft: var(--color-danger-soft-dark);
-        --status-red-text: var(--color-danger-text-dark);
-        --status-teal: var(--color-info-dark);
-        --status-teal-soft: var(--color-info-soft-dark);
-        --status-teal-text: var(--color-info-text-dark);
+        --bg-main: var(--color-canvas-light);
+        --bg-surface: var(--color-surface-light);
+        --bg-surface-alt: var(--color-surface-alt-light);
+        --bg-surface-hover: var(--color-surface-hover-light);
+        --border-subtle: var(--color-border-light);
+        --border-strong: var(--color-border-strong-light);
+        --text-primary: var(--color-text-main-light);
+        --text-secondary: var(--color-text-muted-light);
+        --text-muted: var(--color-text-subtle-light);
+        --cta-primary: var(--color-accent-light);
+        --cta-primary-bright: var(--color-accent-bright-light);
+        --cta-primary-hover: var(--color-accent-hover-light);
+        --cta-primary-soft: var(--color-accent-soft-light);
+        --cta-primary-border: var(--color-accent-border-light);
+        --on-accent: var(--color-on-accent-light);
+        --accent-2: var(--color-accent2-light);
+        --status-green: var(--color-success-light);
+        --status-green-soft: var(--color-success-soft-light);
+        --status-green-text: var(--color-success-text-light);
+        --status-amber: var(--color-warning-light);
+        --status-amber-soft: var(--color-warning-soft-light);
+        --status-amber-text: var(--color-warning-text-light);
+        --status-red: var(--color-danger-light);
+        --status-red-soft: var(--color-danger-soft-light);
+        --status-red-text: var(--color-danger-text-light);
+        --status-teal: var(--color-info-light);
+        --status-teal-soft: var(--color-info-soft-light);
+        --status-teal-text: var(--color-info-text-light);
+        --overlay-bg: var(--color-overlay-light);
       }
     }
   }

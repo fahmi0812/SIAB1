@@ -967,7 +967,7 @@ function getPlaceholderShuffleNoticeHtml(question, index) {
     }
 
     return `
-        <div style="margin-bottom:0.6rem; padding:0.55rem 0.65rem; border:1px solid rgba(245, 158, 11, 0.35); border-radius:0.45rem; background:rgba(245, 158, 11, 0.08);">
+        <div style="margin-bottom:0.6rem; padding:0.55rem 0.65rem; border:1px solid color-mix(in srgb, var(--status-amber) 35%, transparent); border-radius:0.45rem; background:var(--status-amber-soft, rgba(247, 148, 29, 0.14));">
             <div style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; color:${statusColor};">
                 <i class="fas ${statusIcon}"></i>
                 <strong>${statusText}</strong>
@@ -981,9 +981,9 @@ function getPlaceholderShuffleNoticeHtml(question, index) {
 function getLayoutModeControlsHtml(question, index) {
     const hasImage = !!question?.image_url;
     return `
-        <div style="margin-bottom:0.55rem; padding:0.55rem 0.65rem; border:1px solid var(--status-teal, #0D9488); border-radius:0.45rem; background:var(--status-teal-soft, #CCFBF1);">
+        <div style="margin-bottom:0.55rem; padding:0.55rem 0.65rem; border:1px solid var(--status-teal, #14B8A6); border-radius:0.45rem; background:var(--status-teal-soft, rgba(20, 184, 166, 0.14));">
             <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.45rem;">
-                <i class="fas fa-layer-group" style="color: var(--status-teal, #0D9488);"></i>
+                <i class="fas fa-layer-group" style="color: var(--status-teal, #14B8A6);"></i>
                 <strong style="font-size:0.82rem; color: var(--text-primary);">Mode Tampilan Jawaban</strong>
             </div>
             <small style="color:var(--text-secondary);">
@@ -1007,7 +1007,7 @@ function getTableValidationShuffleNoticeHtml(question, index) {
 
     if (hasImage) {
         return `
-            <div style="margin-bottom:0.6rem; padding:0.55rem 0.65rem; border:1px solid rgba(245, 158, 11, 0.35); border-radius:0.45rem; background:rgba(245, 158, 11, 0.08);">
+            <div style="margin-bottom:0.6rem; padding:0.55rem 0.65rem; border:1px solid color-mix(in srgb, var(--status-amber) 35%, transparent); border-radius:0.45rem; background:var(--status-amber-soft, rgba(247, 148, 29, 0.14));">
                 <div style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; color:var(--warning);">
                     <i class="fas fa-info-circle"></i>
                     <strong>Soal tabel berbasis gambar tidak diacak.</strong>
@@ -1020,7 +1020,7 @@ function getTableValidationShuffleNoticeHtml(question, index) {
     }
 
     return `
-        <div style="margin-bottom:0.6rem; padding:0.55rem 0.65rem; border:1px solid rgba(245, 158, 11, 0.35); border-radius:0.45rem; background:rgba(245, 158, 11, 0.08);">
+        <div style="margin-bottom:0.6rem; padding:0.55rem 0.65rem; border:1px solid color-mix(in srgb, var(--status-amber) 35%, transparent); border-radius:0.45rem; background:var(--status-amber-soft, rgba(247, 148, 29, 0.14));">
             <div style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; color:${statusColor};">
                 <i class="fas ${statusIcon}"></i>
                 <strong>${statusText}</strong>
@@ -1229,7 +1229,7 @@ function generateQuestionCard(question, index) {
                        style="background: var(--bg-main); border: 1px solid var(--border-color); margin-bottom: 1rem;">
 
                 <!-- Toggle Manual Grading -->
-                <div style="background: var(--cta-primary-soft, #FFF7ED); border: 1px solid var(--cta-primary-border, #FDBA74); border-radius: 0.5rem; padding: 0.75rem; margin-top: 1rem;">
+                <div style="background: var(--cta-primary-soft, rgba(198, 243, 107, 0.14)); border: 1px solid var(--cta-primary-border, rgba(198, 243, 107, 0.45)); border-radius: 0.5rem; padding: 0.75rem; margin-top: 1rem;">
                     <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; margin: 0;">
                         <input type="checkbox"
                                ${isManualMode ? 'checked' : ''}
@@ -1263,12 +1263,12 @@ function generateQuestionCard(question, index) {
         optionsHtml = `
             <div class="complex-choice-builder">
                 <!-- Header dengan badge HOTS -->
-                <div class="complex-choice-header" style="margin-bottom: 1rem; padding: 0.75rem; background: var(--cta-primary-soft, #FFF7ED); border-radius: 0.5rem; border: 1px solid var(--cta-primary-border, #FDBA74);">
+                <div class="complex-choice-header" style="margin-bottom: 1rem; padding: 0.75rem; background: var(--cta-primary-soft, rgba(198, 243, 107, 0.14)); border-radius: 0.5rem; border: 1px solid var(--cta-primary-border, rgba(198, 243, 107, 0.45));">
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
-                        <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--cta-primary, #EA580C);">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--cta-primary, #C6F36B);">
                             <i class="fas fa-check-double"></i>
                             <span style="font-weight: 600;">Pilihan Ganda Kompleks (PGK)</span>
-                            <span style="background: var(--cta-primary, #EA580C); padding: 0.15rem 0.5rem; border-radius: 0.25rem; font-size: 0.7rem; color: var(--on-accent, #FFFFFF);">HOTS</span>
+                            <span style="background: var(--cta-primary, #C6F36B); padding: 0.15rem 0.5rem; border-radius: 0.25rem; font-size: 0.7rem; color: var(--on-accent, #111111);">HOTS</span>
                         </div>
                         <select onchange="changePGKType(${index}, this.value)"
                                 onclick="event.stopPropagation()"
@@ -1371,12 +1371,12 @@ function generateQuestionCard(question, index) {
                                        onclick="event.stopPropagation()"
                                        style="flex: 1; background: transparent; border: none; color: var(--text-primary); outline: none; padding: 0;">`}
                             </div>
-                            <button class="option-delete" onclick="event.stopPropagation(); deleteComplexOption(${index}, ${optIndex})" title="Hapus opsi" style="background: rgba(239,68,68,0.1); color: var(--danger); border: none; width: 28px; height: 28px; border-radius: 4px; cursor: pointer; flex-shrink: 0;">
+                            <button class="option-delete" onclick="event.stopPropagation(); deleteComplexOption(${index}, ${optIndex})" title="Hapus opsi" style="background: var(--status-red-soft, rgba(255, 90, 78, 0.14)); color: var(--danger); border: none; width: 28px; height: 28px; border-radius: 4px; cursor: pointer; flex-shrink: 0;">
                                 <i class="fas fa-times"></i>
                             </button>
                         </div>
                     `).join('')}
-                    <button class="add-option-btn" onclick="event.stopPropagation(); addComplexOption(${index})" style="margin-top: 0.5rem; width: 100%; padding: 0.75rem; background: var(--cta-primary-soft, #FFF7ED); border: 1px dashed var(--cta-primary-border, #FDBA74); border-radius: 0.5rem; color: var(--primary); font-size: 0.9rem; font-weight: 500; cursor: pointer;">
+                    <button class="add-option-btn" onclick="event.stopPropagation(); addComplexOption(${index})" style="margin-top: 0.5rem; width: 100%; padding: 0.75rem; background: var(--cta-primary-soft, rgba(198, 243, 107, 0.14)); border: 1px dashed var(--cta-primary-border, rgba(198, 243, 107, 0.45)); border-radius: 0.5rem; color: var(--primary); font-size: 0.9rem; font-weight: 500; cursor: pointer;">
                         <i class="fas fa-plus"></i> ${question.use_key_only_mode === true ? 'Tambah Label Opsi' : 'Tambah Opsi'}
                     </button>
                     ${question.use_key_only_mode === true ? '<small style="color: var(--text-secondary); margin-top:0.45rem; display:block;">Centang saja jawaban yang benar. Isi teks opsi tidak wajib.</small>' : ''}
@@ -1395,7 +1395,7 @@ function generateQuestionCard(question, index) {
                     ${getTableValidationShuffleNoticeHtml(question, index)}
 
                     <!-- Table Header -->
-                    <div style="display: grid; grid-template-columns: 40px 1fr 70px 70px 40px; gap: 0.5rem; padding: 0.75rem; background: var(--bg-surface-alt, #F3EFE8); border: 1px solid var(--border-subtle, #E8E3DA); border-radius: 0.5rem 0.5rem 0 0; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                    <div style="display: grid; grid-template-columns: 40px 1fr 70px 70px 40px; gap: 0.5rem; padding: 0.75rem; background: var(--bg-surface-alt, #242424); border: 1px solid var(--border-subtle, #2E2E2E); border-radius: 0.5rem 0.5rem 0 0; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">
                         <div style="text-align: center;">No</div>
                         <div>Pernyataan</div>
                         <div style="text-align: center; color: var(--status-green-text);">Benar</div>
@@ -1432,7 +1432,7 @@ function generateQuestionCard(question, index) {
                             </div>
                             <button onclick="event.stopPropagation(); deleteStatement(${index}, ${stmtIndex})"
                                     title="Hapus pernyataan"
-                                    style="background: rgba(239,68,68,0.1); color: var(--danger); border: none; width: 28px; height: 28px; border-radius: 4px; cursor: pointer;">
+                                    style="background: var(--status-red-soft, rgba(255, 90, 78, 0.14)); color: var(--danger); border: none; width: 28px; height: 28px; border-radius: 4px; cursor: pointer;">
                                 <i class="fas fa-times"></i>
                             </button>
                         </div>
@@ -1440,7 +1440,7 @@ function generateQuestionCard(question, index) {
 
                     <!-- Add Statement Button -->
                     <button onclick="event.stopPropagation(); addStatement(${index})"
-                            style="margin-top: 0.75rem; width: 100%; padding: 0.75rem; background: var(--cta-primary-soft, #FFF7ED); border: 1px dashed var(--cta-primary-border, #FDBA74); border-radius: 0.5rem; color: var(--primary); font-size: 0.9rem; font-weight: 500; cursor: pointer;">
+                            style="margin-top: 0.75rem; width: 100%; padding: 0.75rem; background: var(--cta-primary-soft, rgba(198, 243, 107, 0.14)); border: 1px dashed var(--cta-primary-border, rgba(198, 243, 107, 0.45)); border-radius: 0.5rem; color: var(--primary); font-size: 0.9rem; font-weight: 500; cursor: pointer;">
                         <i class="fas fa-plus"></i> Tambah Pernyataan
                     </button>
 

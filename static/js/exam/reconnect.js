@@ -268,7 +268,7 @@
                 left: 0;
                 right: 0;
                 bottom: 0;
-                background: rgba(30, 32, 30, 0.72);
+                background: rgba(11, 11, 11, 0.72);
                 z-index: 99999;
                 display: flex;
                 align-items: center;
@@ -282,32 +282,32 @@
                     text-align: center;
                     max-width: 500px;
                     width: 100%;
-                    background: var(--bg-surface, #FFFFFF);
-                    color: var(--text-primary, #1E201E);
-                    border: 2px solid var(--status-red, #DC2626);
+                    background: var(--bg-surface, #1A1A1A);
+                    color: var(--text-primary, #F5F5F2);
+                    border: 2px solid var(--status-red, #FF5A4E);
                     border-radius: var(--radius-xl, 20px);
                     padding: 2.5rem;
-                    box-shadow: var(--shadow-md, 0 6px 18px rgba(30, 32, 30, 0.08));
+                    box-shadow: var(--shadow-md, 0 6px 18px rgba(0, 0, 0, 0.35));
                 ">
                     <div style="font-size: 5rem; margin-bottom: 1rem;">🚫</div>
                     <h1 style="
-                        color: var(--status-red, #DC2626);
+                        color: var(--status-red, #FF5A4E);
                         font-size: 2rem;
                         margin-bottom: 1rem;
                         font-weight: 700;
                     ">Anda Dikeluarkan dari Ujian</h1>
                     <p style="
-                        color: var(--text-secondary, #57534E);
+                        color: var(--text-secondary, #9A9A96);
                         font-size: 1.1rem;
                         margin-bottom: 1.5rem;
                         line-height: 1.6;
                     ">${reason}</p>
                     <div style="
-                        background: var(--status-red-soft, #FEE2E2);
-                        border: 1px solid var(--status-red, #DC2626);
+                        background: var(--status-red-soft, rgba(255, 90, 78, 0.14));
+                        border: 1px solid var(--status-red, #FF5A4E);
                         border-radius: var(--radius-md, 12px);
                         padding: 1rem;
-                        color: var(--status-red-text, #991B1B);
+                        color: var(--status-red-text, #FF5A4E);
                         font-size: 0.9rem;
                     ">
                         <i class="fas fa-info-circle"></i>
@@ -349,7 +349,7 @@
                 left: 0;
                 right: 0;
                 bottom: 0;
-                background: rgba(30, 32, 30, 0.72);
+                background: rgba(11, 11, 11, 0.72);
                 z-index: 999999;
                 display: flex;
                 align-items: center;
@@ -363,37 +363,37 @@
                     text-align: center;
                     max-width: 500px;
                     width: 100%;
-                    background: var(--bg-surface, #FFFFFF);
-                    color: var(--text-primary, #1E201E);
-                    border: 2px solid var(--status-amber, #D97706);
+                    background: var(--bg-surface, #1A1A1A);
+                    color: var(--text-primary, #F5F5F2);
+                    border: 2px solid var(--status-amber, #F7941D);
                     border-radius: var(--radius-xl, 20px);
                     padding: 2.5rem;
-                    box-shadow: var(--shadow-md, 0 6px 18px rgba(30, 32, 30, 0.08));
+                    box-shadow: var(--shadow-md, 0 6px 18px rgba(0, 0, 0, 0.35));
                 ">
                     <div style="font-size: 5rem; margin-bottom: 1rem;">⏸️</div>
                     <h1 style="
-                        color: var(--status-amber, #D97706);
+                        color: var(--status-amber, #F7941D);
                         font-size: 1.8rem;
                         margin-bottom: 1rem;
                         font-weight: 700;
                     ">Ujian Ditunda / Dibatalkan</h1>
                     <p style="
-                        color: var(--text-secondary, #57534E);
+                        color: var(--text-secondary, #9A9A96);
                         font-size: 1.1rem;
                         margin-bottom: 1rem;
                         line-height: 1.6;
                     ">${reason || 'Ujian telah dibatalkan atau ditunda oleh pengawas.'}</p>
                     ${cancelledBy ? `<p style="
-                        color: var(--text-muted, #78716C);
+                        color: var(--text-muted, #9A9A96);
                         font-size: 0.9rem;
                         margin-bottom: 1.5rem;
                     ">Oleh: <strong>${cancelledBy}</strong></p>` : ''}
                     <div style="
-                        background: var(--status-amber-soft, #FEF3C7);
-                        border: 1px solid var(--status-amber, #D97706);
+                        background: var(--status-amber-soft, rgba(247, 148, 29, 0.14));
+                        border: 1px solid var(--status-amber, #F7941D);
                         border-radius: var(--radius-md, 12px);
                         padding: 1rem;
-                        color: var(--status-amber-text, #92400E);
+                        color: var(--status-amber-text, #F7941D);
                         font-size: 0.9rem;
                         margin-bottom: 1.5rem;
                     ">
@@ -401,8 +401,8 @@
                         Silakan hubungi pengawas untuk informasi lebih lanjut.
                     </div>
                     <button id="cancelled-ok-btn" style="
-                        background: var(--cta-primary, #EA580C);
-                        color: var(--on-accent, #FFFFFF);
+                        background: var(--cta-primary, #C6F36B);
+                        color: var(--on-accent, #111111);
                         border: none;
                         padding: 0.875rem 2.5rem;
                         font-size: 1rem;
@@ -410,7 +410,7 @@
                         border-radius: var(--radius-md, 12px);
                         cursor: pointer;
                         transition: background-color 0.15s ease, transform 0.15s ease;
-                        box-shadow: var(--shadow-primary, 0 2px 0 0 #C2410C);
+                        box-shadow: var(--shadow-primary, 0 2px 0 0 #4D7C0F);
                     ">OK, SAYA MENGERTI</button>
                 </div>
             </div>
@@ -420,7 +420,7 @@
                     to { opacity: 1; }
                 }
                 #cancelled-ok-btn:hover {
-                    background: var(--cta-primary-hover, #C2410C);
+                    background: var(--cta-primary-hover, #B4E356);
                     transform: translateY(-1px);
                 }
             </style>

@@ -3,13 +3,13 @@
     <item android:state_enabled="false">
         <shape>
             <solid android:color="@color/button_disabled" />
-            <corners android:radius="18dp" />
+            <corners android:radius="999dp" />
         </shape>
     </item>
     <item>
         <shape>
-            <solid android:color="@color/button" />
-            <corners android:radius="18dp" />
+            <solid android:color="@color/primary" />
+            <corners android:radius="999dp" />
         </shape>
     </item>
 </selector>

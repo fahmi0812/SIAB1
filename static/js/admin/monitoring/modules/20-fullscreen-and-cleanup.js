@@ -285,8 +285,8 @@
             if (students.length === 0) {
                 grid.innerHTML = `
                     <div style="text-align: center; padding: 3rem; grid-column: 1 / -1;">
-                        <i class="fas fa-user-slash" style="font-size: 3rem; color: var(--text-muted, #78716C); margin-bottom: 1rem;"></i>
-                        <p style="color: var(--text-secondary, #57534E);">Belum ada siswa yang mengikuti ujian</p>
+                        <i class="fas fa-user-slash" style="font-size: 3rem; color: var(--text-muted, #9A9A96); margin-bottom: 1rem;"></i>
+                        <p style="color: var(--text-secondary, #9A9A96);">Belum ada siswa yang mengikuti ujian</p>
                     </div>
                 `;
                 return;
@@ -542,7 +542,7 @@
 
             if (fmViolationsHistory.length === 0) {
                 container.innerHTML = `
-                    <div style="text-align: center; padding: 2rem; color: var(--text-muted, #78716C);">
+                    <div style="text-align: center; padding: 2rem; color: var(--text-muted, #9A9A96);">
                         <i class="fas fa-shield-check" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
                         <p>Belum ada pelanggaran</p>
                     </div>
@@ -552,10 +552,10 @@
 
             // Severity color mapping
             const severityColors = {
-                'critical': { bg: 'var(--status-red-soft, #FEE2E2)', border: 'var(--status-red, #DC2626)', text: 'var(--status-red-text, #991B1B)', badge: 'var(--status-red, #DC2626)' },
-                'high': { bg: 'var(--status-amber-soft, #FEF3C7)', border: 'var(--status-amber, #D97706)', text: 'var(--status-amber-text, #92400E)', badge: 'var(--status-amber, #D97706)' },
-                'medium': { bg: 'var(--status-teal-soft, #CCFBF1)', border: 'var(--status-teal, #0D9488)', text: 'var(--status-teal-text, #115E59)', badge: 'var(--status-teal, #0D9488)' },
-                'low': { bg: 'var(--status-green-soft, #DCFCE7)', border: 'var(--status-green, #16A34A)', text: 'var(--status-green-text, #15803D)', badge: 'var(--status-green, #16A34A)' }
+                'critical': { bg: 'var(--status-red-soft, rgba(255, 90, 78, 0.14))', border: 'var(--status-red, #FF5A4E)', text: 'var(--status-red-text, #FF5A4E)', badge: 'var(--status-red, #FF5A4E)' },
+                'high': { bg: 'var(--status-amber-soft, rgba(247, 148, 29, 0.14))', border: 'var(--status-amber, #F7941D)', text: 'var(--status-amber-text, #F7941D)', badge: 'var(--status-amber, #F7941D)' },
+                'medium': { bg: 'var(--status-teal-soft, rgba(20, 184, 166, 0.14))', border: 'var(--status-teal, #14B8A6)', text: 'var(--status-teal-text, #5EEAD4)', badge: 'var(--status-teal, #14B8A6)' },
+                'low': { bg: 'var(--status-green-soft, rgba(198, 243, 107, 0.14))', border: 'var(--status-green, #C6F36B)', text: 'var(--status-green-text, #C6F36B)', badge: 'var(--status-green, #C6F36B)' }
             };
 
             container.innerHTML = fmViolationsHistory.map(v => {
@@ -566,19 +566,19 @@
                 return `
                     <div class="fm-violation-item" style="background: ${colors.bg}; border-left: 3px solid ${colors.border}; padding: 0.75rem; margin-bottom: 0.5rem; border-radius: 6px;">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.25rem;">
-                            <div class="fm-violation-name" style="font-weight: 600; color: var(--text-primary, #1E201E);">${v.username}</div>
-                            <span style="background: ${colors.badge}; color: var(--on-accent, #FFFFFF); font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;">
+                            <div class="fm-violation-name" style="font-weight: 600; color: var(--text-primary, #F5F5F2);">${v.username}</div>
+                            <span style="background: ${colors.badge}; color: var(--on-accent, #111111); font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;">
                                 ${vInfo.severity}
                             </span>
                         </div>
                         <div class="fm-violation-type" style="display: flex; align-items: center; gap: 0.5rem; color: ${colors.text}; font-weight: 500;">
                             <i class="fas ${formatViolationType(vInfo.type).icon}"></i>
                             ${vInfo.label}
-                            <span style="background: var(--bg-surface, #FFFFFF); color: var(--text-primary, #1E201E); padding: 1px 6px; border-radius: 10px; font-size: 0.75rem;">×${v.count}</span>
+                            <span style="background: var(--bg-surface, #1A1A1A); color: var(--text-primary, #F5F5F2); padding: 1px 6px; border-radius: 10px; font-size: 0.75rem;">×${v.count}</span>
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.35rem;">
-                            <div style="font-size: 0.7rem; color: var(--text-secondary, #57534E);">${vInfo.description}</div>
-                            <div class="fm-violation-time" style="font-size: 0.7rem; color: var(--text-muted, #78716C);">${time}</div>
+                            <div style="font-size: 0.7rem; color: var(--text-secondary, #9A9A96);">${vInfo.description}</div>
+                            <div class="fm-violation-time" style="font-size: 0.7rem; color: var(--text-muted, #9A9A96);">${time}</div>
                         </div>
                     </div>
                 `;

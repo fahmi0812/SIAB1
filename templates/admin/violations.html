@@ -505,7 +505,7 @@
             align-items: center;
             justify-content: center;
             padding: 1.25rem;
-            background: rgba(30, 32, 30, 0.68);
+            background: var(--overlay-bg, rgba(11, 11, 11, 0.78));
             z-index: 1200;
         }
 
@@ -690,21 +690,21 @@
             <div class="card filters-bar">
                 <div class="filters-controls">
                     <div class="form-group">
-                        <label for="exam-filter">Ujian</label>
+                        <label class="form-label" for="exam-filter">Ujian</label>
                         <select id="exam-filter" class="form-control">
                             <option value="">Semua Ujian</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="date-from">Dari</label>
+                        <label class="form-label" for="date-from">Dari</label>
                         <input type="date" id="date-from" class="form-control">
                     </div>
                     <div class="form-group">
-                        <label for="date-to">Sampai</label>
+                        <label class="form-label" for="date-to">Sampai</label>
                         <input type="date" id="date-to" class="form-control">
                     </div>
                     <div class="form-group">
-                        <label for="detail-level">Mode Tampilan</label>
+                        <label class="form-label" for="detail-level">Mode Tampilan</label>
                         <select id="detail-level" class="form-control">
                             <option value="summary" selected>Ringkas / agregat</option>
                             <option value="auto">Otomatis sesuai server</option>
@@ -1287,10 +1287,67 @@
             modal.setAttribute('aria-hidden', 'true');
         }
 
+        function resolveThemeColor(varName, darkHex, lightHex) {
+            const isLight = document.documentElement.dataset.theme === 'light';
+            const fallback = isLight ? lightHex : darkHex;
+            const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+            if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw) || /^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/i.test(raw)) {
+                return raw;
+            }
+            if (document.body) {
+                const probe = document.createElement('span');
+                probe.style.position = 'absolute';
+                probe.style.visibility = 'hidden';
+                probe.style.pointerEvents = 'none';
+                probe.style.color = `var(${varName})`;
+                document.body.appendChild(probe);
+                const resolved = getComputedStyle(probe).color;
+                probe.remove();
+                if (/^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/i.test(resolved)) {
+                    return resolved;
+                }
+            }
+            return fallback;
+        }
+
+        function getChartPalette() {
+            return {
+                series1: resolveThemeColor('--accent', '#C6F36B', '#3F6212'),
+                series2: resolveThemeColor('--accent-secondary', '#F7941D', '#92400E'),
+                series3: resolveThemeColor('--text-primary', '#F5F5F2', '#111111'),
+                danger: resolveThemeColor('--danger', '#FF5A4E', '#B91C1C'),
+                text: resolveThemeColor('--text-muted', '#9A9A96', '#5A5A55'),
+                grid: resolveThemeColor('--border', '#2E2E2E', '#D6D6CE'),
+                surface: resolveThemeColor('--bg-surface', '#1A1A1A', '#FFFFFF')
+            };
+        }
+
+        function withAlpha(color, alpha) {
+            const str = String(color || '').trim();
+            const rgbMatch = str.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+            if (rgbMatch) {
+                return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${alpha})`;
+            }
+            let clean = str.replace('#', '');
+            if (clean.length === 3) {
+                clean = clean.split('').map(c => c + c).join('');
+            }
+            if (clean.length === 6) {
+                const r = parseInt(clean.slice(0, 2), 16);
+                const g = parseInt(clean.slice(2, 4), 16);
+                const b = parseInt(clean.slice(4, 6), 16);
+                if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+                    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+                }
+            }
+            return str;
+        }
+
         function renderTypesChart(byType, typeDetails = {}) {
             const ctx = document.getElementById('types-chart').getContext('2d');
             if (typesChart) typesChart.destroy();
 
+            const pal = getChartPalette();
             const labels = Object.keys(byType).map((key) => getViolationTypeMeta(key, typeDetails).label);
             const values = Object.values(byType);
 
@@ -1301,7 +1358,7 @@
                         labels: ['Tidak ada data'],
                         datasets: [{
                             data: [1],
-                            backgroundColor: ['rgba(120, 113, 108, 0.35)'],
+                            backgroundColor: [withAlpha(pal.text, 0.35)],
                             borderWidth: 0
                         }]
                     },
@@ -1311,7 +1368,7 @@
                         plugins: {
                             legend: {
                                 position: 'right',
-                                labels: { color: '#57534E', font: { size: 11 } }
+                                labels: { color: pal.text, font: { size: 11 } }
                             }
                         }
                     }
@@ -1320,14 +1377,14 @@
             }
 
             const colors = [
-                'rgba(220, 38, 38, 0.85)',
-                'rgba(217, 119, 6, 0.85)',
-                'rgba(234, 88, 12, 0.85)',
-                'rgba(13, 148, 136, 0.85)',
-                'rgba(22, 163, 74, 0.85)',
-                'rgba(194, 65, 12, 0.85)',
-                'rgba(153, 27, 27, 0.85)',
-                'rgba(120, 113, 108, 0.85)'
+                withAlpha(pal.danger, 0.88),
+                withAlpha(pal.series2, 0.88),
+                withAlpha(pal.series1, 0.88),
+                withAlpha(pal.series3, 0.85),
+                withAlpha(pal.danger, 0.62),
+                withAlpha(pal.series2, 0.62),
+                withAlpha(pal.series1, 0.62),
+                withAlpha(pal.text, 0.72)
             ];
 
             typesChart = new Chart(ctx, {
@@ -1347,7 +1404,7 @@
                         legend: {
                             position: 'right',
                             labels: {
-                                color: '#57534E',
+                                color: pal.text,
                                 font: { size: 11 }
                             }
                         }
@@ -1360,6 +1417,7 @@
             const ctx = document.getElementById('timeline-chart').getContext('2d');
             if (timelineChart) timelineChart.destroy();
 
+            const pal = getChartPalette();
             const sortedKeys = Object.keys(timeline).sort();
             const labels = sortedKeys.map((key) => {
                 const date = new Date(key);
@@ -1378,8 +1436,8 @@
                     datasets: [{
                         label: 'Pelanggaran',
                         data: values.length ? values : [0],
-                        borderColor: '#DC2626',
-                        backgroundColor: 'rgba(220, 38, 38, 0.14)',
+                        borderColor: pal.danger,
+                        backgroundColor: withAlpha(pal.danger, 0.16),
                         fill: true,
                         tension: 0.35
                     }]
@@ -1390,12 +1448,12 @@
                     plugins: { legend: { display: false } },
                     scales: {
                         x: {
-                            grid: { color: 'rgba(87, 83, 78, 0.14)' },
-                            ticks: { color: '#57534E', maxTicksLimit: 8 }
+                            grid: { color: pal.grid },
+                            ticks: { color: pal.text, maxTicksLimit: 8 }
                         },
                         y: {
-                            grid: { color: 'rgba(87, 83, 78, 0.14)' },
-                            ticks: { color: '#57534E' },
+                            grid: { color: pal.grid },
+                            ticks: { color: pal.text },
                             beginAtZero: true
                         }
                     }
@@ -1734,6 +1792,13 @@
                 closeViolationExplanation();
             }
         });
+
+        new MutationObserver(() => {
+            if (dashboardData) {
+                renderTypesChart(dashboardData.by_type || {}, dashboardData.type_details || {});
+                renderTimelineChart(dashboardData.timeline || {});
+            }
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
         init();
     </script>

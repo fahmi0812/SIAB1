@@ -56,7 +56,7 @@
 
 @media (max-width: 768px) {
     /* Touch-friendly buttons */
-    :where(.btn:not(.btn-sm, .btn-lg, .btn-icon, .btn-exit), button:not(.btn-sm, .btn-lg, .btn-icon, .btn-exit, .icon-btn, .zoom-close-btn), a.btn:not(.btn-sm, .btn-lg, .btn-icon, .btn-exit)) {
+    :where(.btn:not(.btn-sm, .btn-lg, .btn-icon, .btn-exit), button:not(.btn-sm, .btn-lg, .btn-icon, .btn-exit, .icon-btn, .zoom-close-btn, .nav-link, .sidebar-theme-toggle, .password-toggle, .toggle-password, .btn-theme-toggle, .dialog-close-btn, .nav-dialog-close, .modal-close, .alert-close, .monitor-action-btn, .fm-action-btn, .session-filter-btn), a.btn:not(.btn-sm, .btn-lg, .btn-icon, .btn-exit)) {
         min-height: 44px;
         min-width: 44px;
         padding: 0.75rem 1.5rem;
@@ -78,7 +78,8 @@
 
     .sidebar.mobile-open {
         transform: translateX(0);
-        box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+        box-shadow: none;
+        border-right: 1px solid var(--border);
     }
 
     /* Mobile overlay */
@@ -89,7 +90,7 @@
         left: 0;
         right: 0;
         bottom: 0;
-        background: rgba(0, 0, 0, 0.5);
+        background: var(--overlay-bg);
         z-index: 999;
         opacity: 0;
         transition: opacity 0.3s ease;
@@ -100,10 +101,17 @@
         opacity: 1;
     }
 
+    html,
+    body {
+        max-inline-size: 100%;
+        overflow-x: clip;
+    }
+
     /* Cards responsive */
     .card {
         margin-bottom: 1rem;
         padding: 1rem;
+        border-radius: var(--radius-card, 20px);
     }
 
     /* Tables scroll horizontally on mobile */
@@ -123,6 +131,11 @@
         font-size: 16px;
         /* Prevents zoom on iOS */
         padding: 0.75rem;
+    }
+
+    input:not([type="checkbox"], [type="radio"]),
+    select {
+        min-height: 44px;
     }
 }
 
@@ -309,8 +322,8 @@
     }
 
     body {
-        background: white !important;
-        color: black !important;
+        background: #FFFFFF !important;
+        color: #111111 !important;
     }
 }
 
@@ -321,8 +334,18 @@
 /* High contrast mode */
 @media (prefers-contrast: high) {
     :root {
-        --border-subtle: #000000;
-        --border-color: #000000;
+        --border-subtle: #F5F5F2;
+        --border: #F5F5F2;
+        --border-color: #F5F5F2;
+    }
+
+    :root[data-theme="light"],
+    :root.light,
+    html.light,
+    body.light {
+        --border-subtle: #111111;
+        --border: #111111;
+        --border-color: #111111;
     }
 
     .btn {
