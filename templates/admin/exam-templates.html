@@ -1,20 +1,8 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
-    </script>
-    <title>Template Ujian - Admin Panel</title>
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
+{% block title %}Template Ujian - Admin Panel{% endblock %}
+
+{% block styles %}
     <style>
         /* Header Section */
         .page-header {
@@ -475,9 +463,8 @@
             color: var(--on-accent);
         }
 
-        /* Empty State */
+        /* Empty State (card container override for templates grid) */
         .empty-state {
-            text-align: center;
             padding: 4rem 1.6rem;
             background: var(--bg-surface);
             border-radius: var(--radius-xl);
@@ -527,78 +514,6 @@
             padding: 4rem;
         }
 
-        /* Skeleton Loading */
-        .skeleton-card {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-xl);
-            padding: 1.75rem;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .skeleton-line {
-            height: 16px;
-            background: var(--bg-surface-alt);
-            border-radius: var(--radius-sm);
-            margin-bottom: 12px;
-        }
-
-        .skeleton-line.title {
-            height: 24px;
-            width: 70%;
-            margin-bottom: 16px;
-        }
-
-        .skeleton-line.short {
-            width: 40%;
-        }
-
-        /* Modal Improvements */
-        .modal-content {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-xl);
-            box-shadow: var(--shadow-md);
-        }
-
-        .modal-header {
-            border-bottom: 1px solid var(--border-subtle);
-            padding: 1.5rem 2rem;
-            background: var(--bg-surface-alt);
-        }
-
-        .modal-title {
-            font-weight: 700;
-            font-size: 1.35rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            color: var(--text-primary);
-        }
-
-        .modal-title i {
-            width: 40px;
-            height: 40px;
-            background: var(--cta-primary);
-            color: var(--on-accent);
-            border-radius: var(--radius-md);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.125rem;
-        }
-
-        .modal-body {
-            padding: 2rem;
-        }
-
-        .modal-footer {
-            border-top: 1px solid var(--border-subtle);
-            padding: 1.5rem 2rem;
-            background: var(--bg-surface-alt);
-        }
-
         .form-label {
             color: var(--text-primary);
             font-weight: 600;
@@ -644,25 +559,6 @@
         textarea.form-control {
             resize: vertical;
             min-height: 100px;
-        }
-
-        .btn-close {
-            opacity: 0.7;
-            transition: opacity 0.2s;
-        }
-
-        .btn-close:hover {
-            opacity: 1;
-        }
-
-        /* Ensure modal appears above sidebar */
-        .modal-backdrop {
-            z-index: 1050 !important;
-            position: fixed !important;
-            top: 0 !important;
-            left: 0 !important;
-            width: 100vw !important;
-            height: 100vh !important;
         }
 
         /* Preview Modal */
@@ -731,121 +627,101 @@
         .question-text {
             color: var(--text-primary);
         }
-
-        /* Toast Notifications */
-        .toast-container {
+    </style>
+    <style>
+        /* CUSTOM MODAL - GUARANTEED CENTERED */
+        .custom-modal-overlay {
             position: fixed;
-            top: 2rem;
-            right: 2rem;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        .toast {
-            min-width: 300px;
-            padding: 1.25rem 1.5rem;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-md);
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(30, 32, 30, 0.55);
+            z-index: 99999;
             display: flex;
             align-items: center;
-            gap: 1rem;
-            animation: slideIn 0.25s ease-out;
+            justify-content: center;
+            padding: 20px;
         }
 
-        .toast.success {
-            border-left: 4px solid var(--status-green);
+        .custom-modal-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-md);
+            color: var(--text-primary);
         }
 
-        .toast.error {
-            border-left: 4px solid var(--status-red);
+        .custom-modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-subtle);
+            background: var(--bg-surface-alt);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
         }
 
-        .toast.warning {
-            border-left: 4px solid var(--status-amber);
+        .custom-modal-title {
+            font-weight: 700;
+            font-size: 1.35rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-primary);
+            margin: 0;
         }
 
-        .toast.info {
-            border-left: 4px solid var(--status-teal);
-        }
-
-        .toast-icon {
+        .custom-modal-title i {
             width: 40px;
             height: 40px;
+            background: var(--cta-primary);
+            color: var(--on-accent);
             border-radius: var(--radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.25rem;
-            flex-shrink: 0;
         }
 
-        .toast.success .toast-icon {
-            background: var(--status-green-soft);
-            color: var(--status-green);
+        .custom-close-btn {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 1.35rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background-color var(--transition-base), color var(--transition-base), border-color var(--transition-base);
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .toast.error .toast-icon {
+        .custom-close-btn:hover {
             background: var(--status-red-soft);
             color: var(--status-red);
+            border-color: var(--status-red);
         }
 
-        .toast.warning .toast-icon {
-            background: var(--status-amber-soft);
-            color: var(--status-amber);
-        }
-
-        .toast.info .toast-icon {
-            background: var(--status-teal-soft);
-            color: var(--status-teal);
-        }
-
-        .toast-message {
-            flex: 1;
+        .custom-modal-body {
+            padding: 2rem;
             color: var(--text-primary);
-            font-weight: 500;
         }
 
-        @keyframes slideIn {
-            from {
-                transform: translateX(400px);
-                opacity: 0;
-            }
-
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-
-        @keyframes slideOut {
-            from {
-                transform: translateX(0);
-                opacity: 1;
-            }
-
-            to {
-                transform: translateX(400px);
-                opacity: 0;
-            }
+        .custom-modal-body .preview-stat-label,
+        .custom-modal-body small,
+        .custom-modal-body .text-secondary {
+            color: var(--text-secondary);
         }
     </style>
-</head>
+{% endblock %}
 
-<body class="preload">
-    <script>
-        window.addEventListener('load', () => {
-            document.body.classList.remove('preload');
-        });
-    </script>
-    <div class="app-container">
-        <!-- Sidebar -->
-        <div id="sidebar-container"></div>
-
-        <main class="main-content">
+{% block content %}
             <!-- Page Header -->
             <div class="page-header">
                 <div class="header-content">
@@ -908,9 +784,9 @@
                     <div class="spinner"></div>
                 </div>
             </div>
-        </main>
-    </div>
+{% endblock %}
 
+{% block modals %}
     <!-- Use Template Modal - CUSTOM -->
     <div class="custom-modal-overlay" id="useTemplateModal" style="display: none;">
         <div class="custom-modal-box">
@@ -1017,105 +893,10 @@
             </div>
         </div>
     </div>
+{% endblock %}
 
-    <style>
-        /* CUSTOM MODAL - GUARANTEED CENTERED */
-        .custom-modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(30, 32, 30, 0.55);
-            z-index: 99999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .custom-modal-box {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-xl);
-            max-width: 800px;
-            width: 100%;
-            max-height: 90vh;
-            overflow-y: auto;
-            box-shadow: var(--shadow-md);
-            color: var(--text-primary);
-        }
-
-        .custom-modal-header {
-            padding: 1.5rem 2rem;
-            border-bottom: 1px solid var(--border-subtle);
-            background: var(--bg-surface-alt);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-        }
-
-        .custom-modal-title {
-            font-weight: 700;
-            font-size: 1.35rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            color: var(--text-primary);
-            margin: 0;
-        }
-
-        .custom-modal-title i {
-            width: 40px;
-            height: 40px;
-            background: var(--cta-primary);
-            color: var(--on-accent);
-            border-radius: var(--radius-md);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .custom-close-btn {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-secondary);
-            font-size: 1.35rem;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            cursor: pointer;
-            transition: background-color var(--transition-base), color var(--transition-base), border-color var(--transition-base);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .custom-close-btn:hover {
-            background: var(--status-red-soft);
-            color: var(--status-red);
-            border-color: var(--status-red);
-        }
-
-        .custom-modal-body {
-            padding: 2rem;
-            color: var(--text-primary);
-        }
-
-        .custom-modal-body .preview-stat-label,
-        .custom-modal-body small,
-        .custom-modal-body .text-secondary {
-            color: var(--text-secondary);
-        }
-    </style>
-
-    <script src="/static/js/auth.js?v=20260423-devmenu1"></script>
-    <script src="/static/js/api.js?v=20261126-ui4"></script>
-    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
-    <script src="/static/js/exam-templates.js?v=20260312-hotfix-draft1"></script>
-    <script src="/static/js/modern-modals.js?v=20261126-ui4"></script>
-    <script src="/static/js/universal-modal-fix.js"></script>
+{% block scripts %}
+    <script src="/static/js/exam-templates.js?v=20261126-ui5"></script>
     <script>
         // Check authentication + role
         if (!auth.requireAuth(['admin', 'developer', 'teacher'])) {
@@ -1134,14 +915,6 @@
 
     <script>
         let allTemplates = [];
-
-        // Utility function to escape HTML - MUST be defined first
-        function escapeHtml(text) {
-            if (!text) return '';
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
 
         function debounce(func, wait) {
             let timeout;
@@ -1212,38 +985,6 @@
                     element.textContent = Math.round(current);
                 }
             }, 16);
-        }
-
-        function showToast(message, type = 'info') {
-            const container = document.querySelector('.toast-container') || (() => {
-                const div = document.createElement('div');
-                div.className = 'toast-container';
-                document.body.appendChild(div);
-                return div;
-            })();
-
-            const icons = {
-                success: 'fa-check-circle',
-                error: 'fa-times-circle',
-                warning: 'fa-exclamation-triangle',
-                info: 'fa-info-circle'
-            };
-
-            const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
-            toast.innerHTML = `
-                <div class="toast-icon">
-                    <i class="fas ${icons[type]}"></i>
-                </div>
-                <div class="toast-message">${message}</div>
-            `;
-
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.animation = 'slideOut 0.3s ease-out';
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
         }
 
         function filterAndRender() {
@@ -1864,85 +1605,6 @@
             }
         }
 
-        function showToast(message, type = 'info') {
-            const borderColors = {
-                success: 'var(--status-green)',
-                danger: 'var(--status-red)',
-                error: 'var(--status-red)',
-                warning: 'var(--status-amber)',
-                info: 'var(--status-teal)'
-            };
-            const iconColors = {
-                success: 'var(--status-green)',
-                danger: 'var(--status-red)',
-                error: 'var(--status-red)',
-                warning: 'var(--status-amber)',
-                info: 'var(--status-teal)'
-            };
-            const icons = {
-                success: 'fa-check-circle',
-                danger: 'fa-times-circle',
-                error: 'fa-times-circle',
-                warning: 'fa-exclamation-triangle',
-                info: 'fa-info-circle'
-            };
-
-            const resolvedBorder = borderColors[type] || borderColors.info;
-            const resolvedIconColor = iconColors[type] || iconColors.info;
-            const resolvedIcon = icons[type] || icons.info;
-
-            const toast = document.createElement('div');
-            toast.style.cssText = `
-                position: fixed;
-                top: 24px;
-                right: 24px;
-                min-width: 320px;
-                max-width: 420px;
-                background: var(--bg-surface);
-                border-radius: var(--radius-lg);
-                padding: 1.25rem 1.5rem;
-                color: var(--text-primary);
-                box-shadow: var(--shadow-md);
-                z-index: 99999;
-                display: flex;
-                align-items: center;
-                gap: 1rem;
-                animation: slideInRight 0.3s ease;
-                border: 1px solid var(--border-subtle);
-                border-left: 4px solid ${resolvedBorder};
-            `;
-            toast.innerHTML = `
-                <i class="fas ${resolvedIcon}" style="font-size: 1.35rem; color: ${resolvedIconColor};"></i>
-                <span style="flex: 1; font-weight: 500; line-height: 1.5;">${message}</span>
-                <button onclick="this.parentElement.remove()" aria-label="Tutup pesan" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 1.25rem; padding: 0;">
-                    <i class="fas fa-times"></i>
-                </button>
-            `;
-
-            if (!document.getElementById('toast-animations')) {
-                const style = document.createElement('style');
-                style.id = 'toast-animations';
-                style.textContent = `
-                    @keyframes slideInRight {
-                        from { transform: translateX(100%); opacity: 0; }
-                        to { transform: translateX(0); opacity: 1; }
-                    }
-                    @keyframes slideOutRight {
-                        from { transform: translateX(0); opacity: 1; }
-                        to { transform: translateX(100%); opacity: 0; }
-                    }
-                `;
-                document.head.appendChild(style);
-            }
-
-            document.body.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.animation = 'slideOutRight 0.3s ease forwards';
-                setTimeout(() => toast.remove(), 300);
-            }, 5000);
-        }
-
         // Make functions global
         window.loadTemplates = loadTemplates;
         window.openUseModal = openUseModal;
@@ -1971,6 +1633,4 @@
             deleteTemplate(id);
         };
     </script>
-</body>
-
-</html>
+{% endblock %}

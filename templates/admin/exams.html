@@ -1,23 +1,12 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
-    </script>
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <title>Ujian - Admin Panel | SIAB1</title>
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
+{% block title %}Ujian - Admin Panel{% endblock %}
+
+{% block head_extra %}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
-    <!-- Responsive Design -->
-    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
+{% endblock %}
 
+{% block styles %}
     <style>
         /* Custom Confirmation Modal */
         .confirm-modal-overlay {
@@ -170,24 +159,219 @@
             }
         }
     </style>
-</head>
+    <style>
+        /* Archive Modal Smooth Animations */
+        #archive-modal {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
 
-<body class="preload">
-    <script>
-        // Remove preload class after page load to enable smooth transitions
-        window.addEventListener('load', () => {
-            document.body.classList.remove('preload');
-        });
-    </script>
+        #archive-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
 
-    <div class="app-container">
-        <!-- Sidebar - Loaded via JavaScript -->
-        <div id="sidebar-container"></div>
+        #archive-modal .modal {
+            transform: scale(0.9) translateY(-20px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
 
-        <!-- Toast Notifications Container -->
-        <div id="toast-container"></div>
+        #archive-modal.active .modal {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
 
-        <main class="main-content">
+        /* Smooth hover effects for archive cards */
+        #archive-modal .modal-body>div>div[style*="background: linear-gradient"] {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #archive-modal .modal-body>div>div[style*="background: linear-gradient"]:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Search box focus animation */
+        #archive-search {
+            transition: all 0.3s ease;
+        }
+
+        #archive-search:focus {
+            border-color: var(--cta-primary);
+            box-shadow: var(--focus-ring);
+            transform: translateY(-1px);
+        }
+
+        /* Table row hover animation */
+        #archive-table-body tr.exam-row {
+            transition: all 0.2s ease;
+        }
+
+        #archive-table-body tr.exam-row:hover {
+            background: var(--bg-surface-hover);
+            transform: translateX(4px);
+        }
+
+        /* Button hover effects */
+        #archive-modal .btn {
+            transition: all 0.25s ease;
+        }
+
+        #archive-modal .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Staggered animation for stats cards */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #archive-modal.active .modal-body>div>div:nth-child(1) {
+            animation: slideInUp 0.4s ease 0.1s backwards;
+        }
+
+        #archive-modal.active .modal-body>div>div:nth-child(2) {
+            animation: slideInUp 0.4s ease 0.2s backwards;
+        }
+
+        .publish-step {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .publish-step .step-number {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--border-color);
+            border-radius: 50%;
+            font-weight: 600;
+        }
+
+        .publish-step.active {
+            color: var(--primary);
+        }
+
+        .publish-step.active .step-number {
+            background: var(--primary);
+            color: var(--on-accent);
+        }
+
+        .publish-step.completed .step-number {
+            background: var(--success);
+            color: var(--on-accent);
+        }
+
+        .class-checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: var(--bg-surface);
+            border: 2px solid var(--border-color);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .class-checkbox-item:hover {
+            border-color: var(--primary);
+            background: var(--cta-primary-soft);
+        }
+
+        .class-checkbox-item.selected {
+            border-color: var(--primary);
+            background: var(--cta-primary-soft);
+        }
+
+        .class-checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary);
+        }
+
+
+
+        /* Student item styles */
+        .student-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.2s;
+        }
+
+        .student-item:hover {
+            background: var(--cta-primary-soft);
+        }
+
+        .student-item:last-child {
+            border-bottom: none;
+        }
+
+        .student-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
+        .student-item .student-info {
+            flex: 1;
+        }
+
+        .student-item .student-name {
+            font-weight: 500;
+        }
+
+        .student-item .student-class {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .student-item.hidden {
+            display: none;
+        }
+
+        /* Smooth scroll */
+        #class-list-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #class-list-container::-webkit-scrollbar-track {
+            background: var(--bg-surface-alt);
+            border-radius: 4px;
+        }
+
+        #class-list-container::-webkit-scrollbar-thumb {
+            background: var(--border-strong);
+            border-radius: 4px;
+        }
+
+        #class-list-container::-webkit-scrollbar-thumb:hover {
+            background: var(--cta-primary);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
             <div class="page-header">
                 <h1 class="page-title"><i class="fas fa-file-lines" style="color: var(--secondary);"></i> Manajemen
                     Ujian
@@ -313,9 +497,9 @@
                     </table>
                 </div>
             </div>
-        </main>
-    </div>
+{% endblock %}
 
+{% block modals %}
     <!-- Custom Confirmation Modal -->
     <div class="confirm-modal-overlay" id="confirmModal" style="display: none;">
         <div class="confirm-modal">
@@ -518,217 +702,6 @@
         </div>
     </div>
 
-    <style>
-        /* Archive Modal Smooth Animations */
-        #archive-modal {
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity 0.3s ease, visibility 0.3s ease;
-        }
-
-        #archive-modal.active {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        #archive-modal .modal {
-            transform: scale(0.9) translateY(-20px);
-            opacity: 0;
-            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        #archive-modal.active .modal {
-            transform: scale(1) translateY(0);
-            opacity: 1;
-        }
-
-        /* Smooth hover effects for archive cards */
-        #archive-modal .modal-body>div>div[style*="background: linear-gradient"] {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        #archive-modal .modal-body>div>div[style*="background: linear-gradient"]:hover {
-            transform: translateY(-4px);
-            box-shadow: var(--shadow-md);
-        }
-
-        /* Search box focus animation */
-        #archive-search {
-            transition: all 0.3s ease;
-        }
-
-        #archive-search:focus {
-            border-color: var(--cta-primary);
-            box-shadow: var(--focus-ring);
-            transform: translateY(-1px);
-        }
-
-        /* Table row hover animation */
-        #archive-table-body tr.exam-row {
-            transition: all 0.2s ease;
-        }
-
-        #archive-table-body tr.exam-row:hover {
-            background: var(--bg-surface-hover);
-            transform: translateX(4px);
-        }
-
-        /* Button hover effects */
-        #archive-modal .btn {
-            transition: all 0.25s ease;
-        }
-
-        #archive-modal .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-sm);
-        }
-
-        /* Staggered animation for stats cards */
-        @keyframes slideInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        #archive-modal.active .modal-body>div>div:nth-child(1) {
-            animation: slideInUp 0.4s ease 0.1s backwards;
-        }
-
-        #archive-modal.active .modal-body>div>div:nth-child(2) {
-            animation: slideInUp 0.4s ease 0.2s backwards;
-        }
-
-        .publish-step {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            flex: 1;
-            color: var(--text-secondary);
-            font-size: 0.875rem;
-        }
-
-        .publish-step .step-number {
-            width: 28px;
-            height: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--border-color);
-            border-radius: 50%;
-            font-weight: 600;
-        }
-
-        .publish-step.active {
-            color: var(--primary);
-        }
-
-        .publish-step.active .step-number {
-            background: var(--primary);
-            color: var(--on-accent);
-        }
-
-        .publish-step.completed .step-number {
-            background: var(--success);
-            color: var(--on-accent);
-        }
-
-        .class-checkbox-item {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 1rem;
-            background: var(--dark-card);
-            border: 2px solid var(--border-color);
-            border-radius: 0.5rem;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .class-checkbox-item:hover {
-            border-color: var(--primary);
-            background: var(--cta-primary-soft);
-        }
-
-        .class-checkbox-item.selected {
-            border-color: var(--primary);
-            background: var(--cta-primary-soft);
-        }
-
-        .class-checkbox-item input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
-            accent-color: var(--primary);
-        }
-
-
-
-        /* Student item styles */
-        .student-item {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 0.75rem 1rem;
-            border-bottom: 1px solid var(--border-color);
-            transition: background 0.2s;
-        }
-
-        .student-item:hover {
-            background: var(--cta-primary-soft);
-        }
-
-        .student-item:last-child {
-            border-bottom: none;
-        }
-
-        .student-item input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            accent-color: var(--primary);
-        }
-
-        .student-item .student-info {
-            flex: 1;
-        }
-
-        .student-item .student-name {
-            font-weight: 500;
-        }
-
-        .student-item .student-class {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-        }
-
-        .student-item.hidden {
-            display: none;
-        }
-
-        /* Smooth scroll */
-        #class-list-container::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        #class-list-container::-webkit-scrollbar-track {
-            background: var(--bg-surface-alt);
-            border-radius: 4px;
-        }
-
-        #class-list-container::-webkit-scrollbar-thumb {
-            background: var(--border-strong);
-            border-radius: 4px;
-        }
-
-        #class-list-container::-webkit-scrollbar-thumb:hover {
-            background: var(--cta-primary);
-        }
-    </style>
-
     <div class="modal-overlay" id="exam-modal">
         <div class="modal" style="max-width: 700px; max-height: 90vh; overflow-y: auto; padding: 1.5rem;">
             <div class="modal-header" style="position: sticky; top: 0; background: var(--bg-surface); z-index: 10;">
@@ -874,15 +847,11 @@
             </form>
         </div>
     </div>
-    <script src="/static/js/mobile-nav.js"></script>
-    <script src="/static/js/exam-scheduling.js"></script>
-    <script src="/static/js/modern-modals.js?v=20261126-ui4"></script>
-    <!-- SSS+++++ Performance Optimizer -->
-    <script src="/static/js/performance-optimizer.js?v=20261126-ui4"></script>
-    <script src="/static/js/auth.js?v=20260423-devmenu1"></script>
-    <script src="/static/js/api.js?v=20261126-ui4"></script>
+{% endblock %}
+
+{% block scripts %}
+    <script src="/static/js/exam-scheduling.js?v=20261126-ui5"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
     <script>
         // ========================================
         // TIMEZONE HELPERS (Native Browser Handling)
@@ -984,16 +953,6 @@
         applyPengawasUiRestrictions();
         applyInitialExamFilterFromQuery();
         loadTimezoneSettings();
-
-        function escapeHtml(value) {
-            if (value === null || value === undefined) return '';
-            return String(value)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
 
         function slugifyFilename(value) {
             return String(value || 'export')
@@ -2422,6 +2381,4 @@
         // loadExams(); // Moved to loadTimezoneSettings to ensure timezone is ready
         loadStudentClasses();
     </script>
-</body>
-
-</html>
+{% endblock %}

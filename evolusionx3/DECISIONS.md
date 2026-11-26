@@ -16,7 +16,7 @@ Trade-off: Pembersihan sesi saat submit atau logout harus mengosongkan dua penyi
 
 ## 004 · Modular JS + Deterministik Build Bundles (28 Bundle di `frontend_bundle_registry.csv`) over Bundler Node/Webpack Kompleks · 2026-11-26 · Accepted
 Why: Menghilangkan ketergantungan build Node/Webpack di image produksi sekaligus menjaga struktur modul JS tetap terpecah dan dapat diverifikasi sinkronisasinya secara deterministik melalui checksum SHA256 (`scripts/verify_frontend_bundles.sh`).
-Trade-off: Developer tidak boleh mengedit file bundle hasil generate secara langsung dan wajib menjalankan `scripts/build_*_bundle.sh` setelah mengubah modul sumber di `static/js/`.
+Trade-off: Developer tidak boleh mengedit file bundle hasil generate secara langsung dan wajib menjalankan `scripts/build_*_bundle.sh` setelah mengubah modul sumber di `static/js/`. (diperbarui oleh 007: kini 13 bundle aktif)
 
 ## 005 · Flat High-Contrast UI Tanpa `backdrop-filter` & Animasi `infinite` di Halaman Siswa over Efek Glassmorphism · 2026-11-26 · Accepted
 Why: Mengurangi beban komposit GPU, konsumsi baterai, dan panas perangkat pada HP Android entry-level selama sesi ujian 60–90 menit sambil menjaga keterbacaan teks soal.
@@ -25,7 +25,12 @@ Trade-off: Tampilan halaman siswa lebih minimalis tanpa efek buram/kaca; arah vi
 ## 006 · Sistem Desain Terpusat Warm Paper 60-30-10 + Cheerful Tangerine, Zero UI CDN, & Modern Web Platform APIs (`@layer`, `<dialog>`, `light-dark()`, `@container`) over Tema Gelap Multi-Aksen Biru/Ungu + Bootstrap 5.3 + Font Awesome CDN + Modal `div` Manual · 2026-11-26 · Accepted
 Status: Accepted
 Why: Menyatukan 4 nilai `--primary` dan 3 latar gelap yang terpecah menjadi satu sumber kebenaran (`tokens.css`, `siab1-core.css`, `icons.css`) dengan kontras kertas hangat yang nyaman untuk ujian jangka panjang, menghapus seluruh ketergantungan UI CDN (Bootstrap 5.3, Font Awesome, Google Fonts), menyingkirkan konflik CSS/workaround modal Bootstrap serta `backdrop-filter`/animasi `infinite` dekoratif, dan menyelaraskan palet Web dengan Android Native Kiosk (`Theme.MaterialComponents.Light.NoActionBar`).
-Trade-off: `static/css/icons.css` berukuran ~66 KB *uncompressed* (~8,4 KB gzip) untuk mempertahankan kompatibilitas mundur 251 class `.fa-*` di seluruh template dan 28 bundle JS tanpa mengubah string markup di modul JS; selain itu perlu mempertahankan blok fallback `@supports not (color: light-dark(#fff, #000))` serta listener bounding-rect pada `<dialog closedby="any">` untuk Android WebView/browser lama (`minSdk 26`).
+Trade-off: `static/css/icons.css` berukuran ~66 KB *uncompressed* (~8,4 KB gzip) untuk mempertahankan kompatibilitas mundur 251 class `.fa-*` di seluruh template dan 28 bundle JS (diperbarui oleh 007: kini 13 bundle aktif) tanpa mengubah string markup di modul JS; selain itu perlu mempertahankan blok fallback `@supports not (color: light-dark(#fff, #000))` serta listener bounding-rect pada `<dialog closedby="any">` untuk Android WebView/browser lama (`minSdk 26`).
+
+## 007 · Konsolidasi Arsitektur UI/UX (13 Bundle Aktif, Pewarisan Jinja2 Admin Shell, & Deep Toast/Modal Modules) over 28 Bundle Fragmented + Copy-Paste 19 Template Admin · 2026-11-26 · Accepted
+Status: Accepted
+Why: Memangkas duplikasi shell HTML pada 19 halaman panel admin dengan pewarisan Jinja2 (`templates/admin/layout.html` + partial SSR `templates/admin/_sidebar.html`) dan satu skrip orkestrator (`static/js/admin-core.js`), menyusutkan bundle JS terpakai dari 28 menjadi 13 bundle aktif dengan menghapus modul mati serta menyatukan Toast di `static/js/api.js` dan Modal/Confirm/Prompt di `static/js/modern-modals.js`, sekaligus melebur `empty-state.css`, `notifications.css`, `utilities.css`, dan `.toggle-switch` ke `static/css/siab1-core.css` dengan cache-buster seragam `?v=20261126-ui5`.
+Trade-off: Perubahan struktur shell atau cache-buster di `layout.html` memengaruhi seluruh halaman admin secara serentak, sehingga verifikasi kontrak dan regresi Jinja2/SW (`static/sw.js`) harus dijalankan bersama setiap pembaruan versi `ui*`; `static/sw.js` juga sengaja hanya mem-precache HTML `/student/` & `/student/dashboard.html` (bukan `/student/exam.html` & `/student/result.html`, yang memakai jalur *network-first* agar sesi ujian tidak pernah mengambil HTML basi).
 
 ## Template Keputusan Baru
 ```markdown

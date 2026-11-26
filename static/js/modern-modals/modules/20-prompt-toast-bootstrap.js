@@ -3,18 +3,20 @@
 async function showPrompt(message, defaultValue = '', title = 'Input') {
     return new Promise((resolve) => {
         const inputId = 'prompt_input_' + Date.now();
+        const safeTitle = escapeModalHtml(title == null ? 'Input' : title);
+        const safeMessage = sanitizeModalMessage(message, false);
 
         const content = `
             <div class="modern-modal-header">
                 <h3 class="modern-modal-title">
                     <span class="icon"><i class="fas fa-pen-to-square" aria-hidden="true"></i></span>
-                    ${title}
+                    ${safeTitle}
                 </h3>
                 <button class="modern-modal-close" data-action="close">&times;</button>
             </div>
             <div class="modern-modal-body">
-                ${message}
-                <input type="text" class="modern-modal-input" id="${inputId}" value="${defaultValue.replace(/"/g, '&quot;')}" placeholder="Ketik di sini..." />
+                ${safeMessage}
+                <input type="text" class="modern-modal-input" id="${inputId}" placeholder="Ketik di sini..." />
             </div>
             <div class="modern-modal-footer">
                 <button class="modern-modal-btn modern-modal-btn-secondary" data-action="cancel">
@@ -27,12 +29,22 @@ async function showPrompt(message, defaultValue = '', title = 'Input') {
         `;
 
         const overlay = createModal(content, 'info');
-        const input = document.getElementById(inputId);
+        const input = document.getElementById(inputId) || overlay.querySelector('.modern-modal-input');
+        if (input) {
+            input.value = defaultValue == null ? '' : String(defaultValue);
+        }
         let resolved = false;
+
+        const handleEsc = (e) => {
+            if (e && e.key === 'Escape') {
+                submit(null);
+            }
+        };
 
         const submit = (value) => {
             if (resolved) return;
             resolved = true;
+            document.removeEventListener('keydown', handleEsc);
             closeModal(overlay, () => resolve(value));
         };
 
@@ -43,7 +55,7 @@ async function showPrompt(message, defaultValue = '', title = 'Input') {
                 e.stopPropagation();
                 const action = btn.dataset.action;
                 if (action === 'submit') {
-                    submit(input.value);
+                    submit(input ? input.value : '');
                 } else if (action === 'cancel' || action === 'close') {
                     submit(null);
                 }
@@ -56,95 +68,145 @@ async function showPrompt(message, defaultValue = '', title = 'Input') {
             }
         });
 
-        input.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                submit(input.value);
-            }
-        });
+        if (input) {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    submit(input.value);
+                }
+            });
+        }
 
-        const handleEsc = (e) => {
-            if (e.key === 'Escape') {
-                submit(null);
-                document.removeEventListener('keydown', handleEsc);
-            }
-        };
         document.addEventListener('keydown', handleEsc);
 
         // Auto-focus input
         setTimeout(() => {
-            input.focus();
-            input.select();
+            if (input) {
+                input.focus();
+                if (typeof input.select === 'function') {
+                    input.select();
+                }
+            }
         }, 100);
     });
 }
 
-// ============================================
-// 4. TOAST NOTIFICATION (Bonus)
-// ============================================
-function showToast(message, type = 'info', duration = 3000) {
-    // Inject toast styles if not present
-    if (!document.getElementById('toast-styles')) {
-        const styles = document.createElement('style');
-        styles.id = 'toast-styles';
-        styles.textContent = `
-            .modern-toast-container {
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                z-index: 10001;
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-            }
-            .modern-toast {
-                padding: 14px 20px;
-                border-radius: 12px;
-                background: var(--bg-surface);
-                border: 1px solid var(--border-subtle);
-                box-shadow: var(--shadow-md);
-                color: var(--text-primary);
-                font-size: 14px;
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                transform: translateX(120%);
-                transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-                border-left: 4px solid;
-            }
-            .modern-toast.show { transform: translateX(0); }
-            .modern-toast.type-success { border-color: var(--status-green); }
-            .modern-toast.type-error { border-color: var(--status-red); }
-            .modern-toast.type-warning { border-color: var(--status-amber); }
-            .modern-toast.type-info { border-color: var(--status-teal); }
-        `;
-        document.head.appendChild(styles);
-    }
-
-    let container = document.querySelector('.modern-toast-container');
-    if (!container) {
-        container = document.createElement('div');
-        container.className = 'modern-toast-container';
-        document.body.appendChild(container);
-    }
-
-    const icons = {
-        success: '<i class="fas fa-circle-check" aria-hidden="true"></i>',
-        error: '<i class="fas fa-circle-xmark" aria-hidden="true"></i>',
-        warning: '<i class="fas fa-triangle-exclamation" aria-hidden="true"></i>',
-        info: '<i class="fas fa-circle-info" aria-hidden="true"></i>'
-    };
-
-    const toast = document.createElement('div');
-    toast.className = `modern-toast type-${type}`;
-    toast.innerHTML = `<span>${icons[type] || icons.info}</span><span>${message}</span>`;
-    container.appendChild(toast);
-
-    requestAnimationFrame(() => toast.classList.add('show'));
-
-    setTimeout(() => {
-        toast.classList.remove('show');
-        setTimeout(() => toast.remove(), 300);
-    }, duration);
+if (typeof window !== 'undefined') {
+    window.showPrompt = showPrompt;
 }
+
+// ============================================
+// 4. TOAST NOTIFICATION ADAPTER
+// ============================================
+(function registerShowToastAdapter() {
+    const targetGlobal = typeof window !== 'undefined' ? window : globalThis;
+    if (typeof targetGlobal.showToast === 'function') {
+        return;
+    }
+
+    function normalizeToastArgs(a, b, c) {
+        const knownTypes = new Set(['success', 'error', 'danger', 'warning', 'info']);
+        let message = a == null ? '' : String(a);
+        let type = 'info';
+        let duration = 4000;
+
+        if (typeof c === 'string' && knownTypes.has(c)) {
+            const title = a == null ? '' : String(a);
+            const body = b == null ? '' : String(b);
+            message = title && body ? `${title}: ${body}` : (body || title);
+            type = c;
+        } else if (typeof b === 'number' && Number.isFinite(b)) {
+            duration = b;
+        } else {
+            if (typeof b === 'string' && b.trim()) {
+                type = knownTypes.has(b) ? b : 'info';
+            }
+            if (typeof c === 'number' && Number.isFinite(c)) {
+                duration = c;
+            }
+        }
+        return { message, type, duration };
+    }
+
+    function renderStandaloneToast(message, type, duration) {
+        if (typeof document === 'undefined' || !document.body) return;
+
+        if (!document.getElementById('modern-modal-toast-css')) {
+            const styles = document.createElement('style');
+            styles.id = 'modern-modal-toast-css';
+            styles.textContent = `
+                .modern-modal-toast-container {
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    z-index: 10001;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                }
+                .modern-modal-toast {
+                    padding: 12px 18px;
+                    border-radius: var(--radius-md, 12px);
+                    color: var(--on-accent);
+                    background: var(--status-teal);
+                    box-shadow: var(--shadow-md, 0 6px 18px rgba(30, 32, 30, 0.12));
+                    font-size: 0.925rem;
+                    font-weight: 500;
+                    line-height: 1.4;
+                    max-width: 380px;
+                    transform: translateX(120%);
+                    transition: transform 0.25s ease, opacity 0.25s ease;
+                    opacity: 0;
+                }
+                .modern-modal-toast.show {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                .modern-modal-toast.type-success { background: var(--status-green); }
+                .modern-modal-toast.type-error,
+                .modern-modal-toast.type-danger { background: var(--status-red); }
+                .modern-modal-toast.type-warning { background: var(--status-amber); }
+                .modern-modal-toast.type-info { background: var(--status-teal); }
+            `;
+            document.head.appendChild(styles);
+        }
+
+        let container = document.querySelector('.modern-modal-toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.className = 'modern-modal-toast-container';
+            document.body.appendChild(container);
+        }
+
+        const toast = document.createElement('div');
+        toast.className = `modern-modal-toast type-${type}`;
+        toast.setAttribute('role', 'status');
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        const activate = () => toast.classList.add('show');
+        if (typeof requestAnimationFrame === 'function') {
+            requestAnimationFrame(activate);
+        } else {
+            activate();
+        }
+
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 250);
+        }, duration);
+    }
+
+    targetGlobal.showToast = function showToast(a, b, c) {
+        const { message, type, duration } = normalizeToastArgs(a, b, c);
+        const ui = (typeof window !== 'undefined' && window.UIComponents && typeof window.UIComponents.showToast === 'function')
+            ? window.UIComponents
+            : (typeof UIComponents !== 'undefined' && UIComponents && typeof UIComponents.showToast === 'function' ? UIComponents : null);
+
+        if (ui) {
+            return ui.showToast(message, type, duration);
+        }
+        return renderStandaloneToast(message, type, duration);
+    };
+})();
 
 console.log('Modern Modal Library v2.1 loaded');

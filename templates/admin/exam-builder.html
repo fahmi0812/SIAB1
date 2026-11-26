@@ -1,34 +1,119 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
-    </script>
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <title>Buat Ujian - SIAB1</title>
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
-    <!-- Responsive -->
-    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
+{% block title %}Buat Ujian{% endblock %}
+
+{% block head_extra %}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
-    <link rel="stylesheet" href="/static/css/exam-builder.css?v=20261126-ui4">
-</head>
+    <link rel="stylesheet" href="/static/css/exam-builder.css?v=20261126-ui5">
+{% endblock %}
 
-<body>
-    <div class="app-container">
-        <!-- Sidebar -->
-        <div id="sidebar-container"></div>
+{% block styles %}
+    <style>
+        .publish-step {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
 
-        <!-- Toast Container -->
-        <div id="toast-container"></div>
+        .publish-step .step-number {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--border-color);
+            border-radius: 50%;
+            font-weight: 600;
+        }
 
-        <main class="main-content">
+        .publish-step.active {
+            color: var(--primary);
+        }
+
+        .publish-step.active .step-number {
+            background: var(--primary);
+            color: var(--on-accent);
+        }
+
+        .publish-step.completed .step-number {
+            background: var(--success);
+            color: var(--on-accent);
+        }
+
+        .class-checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: var(--bg-surface-alt);
+            border: 2px solid var(--border-color);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .class-checkbox-item:hover {
+            border-color: var(--primary);
+            background: var(--cta-primary-soft);
+        }
+
+        .class-checkbox-item.selected {
+            border-color: var(--primary);
+            background: var(--cta-primary-soft);
+        }
+
+        .class-checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary);
+        }
+
+        .student-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.2s;
+        }
+
+        .student-item:hover {
+            background: var(--bg-surface-hover);
+        }
+
+        .student-item:last-child {
+            border-bottom: none;
+        }
+
+        .student-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
+        .student-item .student-info {
+            flex: 1;
+        }
+
+        .student-item .student-name {
+            font-weight: 500;
+        }
+
+        .student-item .student-class {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .student-item.hidden {
+            display: none;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
             <!-- Header Bar -->
             <div class="builder-header">
                 <div class="builder-header-left">
@@ -243,9 +328,9 @@
                 <h3>Belum Ada Soal</h3>
                 <p>Klik tombol di atas untuk menambahkan soal pertama</p>
             </div>
-        </main>
-    </div>
+{% endblock %}
 
+{% block modals %}
     <!-- Time Settings Modal -->
     <div class="modal-overlay" id="time-modal">
         <div class="modal" style="max-width: 500px;">
@@ -616,110 +701,6 @@
         </div>
     </div>
 
-    <style>
-        .publish-step {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            flex: 1;
-            color: var(--text-secondary);
-            font-size: 0.875rem;
-        }
-
-        .publish-step .step-number {
-            width: 28px;
-            height: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--border-color);
-            border-radius: 50%;
-            font-weight: 600;
-        }
-
-        .publish-step.active {
-            color: var(--primary);
-        }
-
-        .publish-step.active .step-number {
-            background: var(--primary);
-            color: var(--on-accent);
-        }
-
-        .publish-step.completed .step-number {
-            background: var(--success);
-            color: var(--on-accent);
-        }
-
-        .class-checkbox-item {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 1rem;
-            background: var(--bg-surface-alt);
-            border: 2px solid var(--border-color);
-            border-radius: 0.5rem;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .class-checkbox-item:hover {
-            border-color: var(--primary);
-            background: var(--cta-primary-soft);
-        }
-
-        .class-checkbox-item.selected {
-            border-color: var(--primary);
-            background: var(--cta-primary-soft);
-        }
-
-        .class-checkbox-item input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
-            accent-color: var(--primary);
-        }
-
-        .student-item {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 0.75rem 1rem;
-            border-bottom: 1px solid var(--border-color);
-            transition: background 0.2s;
-        }
-
-        .student-item:hover {
-            background: var(--bg-surface-hover);
-        }
-
-        .student-item:last-child {
-            border-bottom: none;
-        }
-
-        .student-item input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            accent-color: var(--primary);
-        }
-
-        .student-item .student-info {
-            flex: 1;
-        }
-
-        .student-item .student-name {
-            font-weight: 500;
-        }
-
-        .student-item .student-class {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-        }
-
-        .student-item.hidden {
-            display: none;
-        }
-    </style>
-
     <!-- Points Configuration Modal - Simple Version -->
     <div class="modal-overlay" id="points-config-modal" style="overflow-y: auto;">
         <div class="modal" style="max-width: 500px; margin: 2rem auto; max-height: none;">
@@ -811,19 +792,15 @@
             </div>
         </div>
     </div>
+{% endblock %}
 
-    <script src="/static/js/api.js?v=20261126-ui4"></script>
-    <script src="/static/js/auth.js"></script>
+{% block scripts %}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
     <script>
         // Role-based access control
         if (!auth.requireAuth(['admin', 'developer', 'teacher'])) {
             // Redirect handled by requireAuth
         }
     </script>
-    <script src="/static/js/exam-builder.js?v=20261126-ui4"></script>
-    <script src="/static/js/universal-modal-fix.js"></script>
-</body>
-
-</html>
+    <script src="/static/js/exam-builder.js?v=20261126-ui5"></script>
+{% endblock %}

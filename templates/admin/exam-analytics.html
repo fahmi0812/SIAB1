@@ -1,24 +1,14 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
-    </script>
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <title>Analitik Ujian - Admin Panel | SIAB1</title>
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
-    <!-- Responsive -->
-    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
+{% block title %}Analitik Ujian - Admin Panel{% endblock %}
+
+{% block head_extra %}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block styles %}
     <style>
         .analytics-grid {
             display: grid;
@@ -343,17 +333,9 @@
             accent-color: var(--cta-primary);
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
-    <div class="app-container">
-        <!-- Sidebar - Loaded via JavaScript -->
-        <div id="sidebar-container"></div>
-
-        <!-- Toast Notifications Container -->
-        <div id="toast-container"></div>
-
-        <main class="main-content">
+{% block content %}
             <div class="page-header">
                 <h1 class="page-title">
                     <i class="fas fa-chart-line" style="color: var(--primary);"></i>
@@ -571,9 +553,9 @@
                     </div>
                 </div>
             </div>
-        </main>
-    </div>
+{% endblock %}
 
+{% block modals %}
     <div class="assessment-modal" id="combine-classes-modal">
         <div class="assessment-modal-card">
             <div class="assessment-modal-header">
@@ -597,11 +579,10 @@
             </div>
         </div>
     </div>
+{% endblock %}
 
-    <script src="/static/js/api.js?v=20261126-ui4"></script>
-    <script src="/static/js/auth.js"></script>
+{% block scripts %}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
     <script>
         if (!auth.requireAuth(['admin', 'developer', 'teacher'])) {
             throw new Error('AUTH_REQUIRED');
@@ -629,16 +610,6 @@
             logoPath: '/static/uploads/logo-man1.jpeg'
         };
         let exportLogoDataUrlPromise = null;
-
-        function escapeHtml(value) {
-            if (value === null || value === undefined) return '';
-            return String(value)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
 
         function notifyAlert(message, type = 'info') {
             const normalizedType = String(type || 'info').toLowerCase();
@@ -2076,6 +2047,4 @@
 
         init();
     </script>
-</body>
-
-</html>
+{% endblock %}

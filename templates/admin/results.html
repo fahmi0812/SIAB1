@@ -1,21 +1,8 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
-    </script>
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <title>Hasil Ujian - Admin Panel | SIAB1</title>
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
-    <!-- Responsive -->
-    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
+{% block title %}Hasil Ujian - Admin Panel{% endblock %}
+
+{% block styles %}
     <style>
         .exam-card.selected {
             background: var(--cta-primary-soft) !important;
@@ -109,22 +96,9 @@
             background: var(--bg-surface-alt);
         }
     </style>
-</head>
+{% endblock %}
 
-<body class="preload">
-    <script>
-        window.addEventListener('load', () => {
-            document.body.classList.remove('preload');
-        });
-    </script>
-    <div class="app-container">
-        <!-- Sidebar - Loaded via JavaScript -->
-        <div id="sidebar-container"></div>
-
-        <!-- Toast Notifications Container -->
-        <div id="toast-container"></div>
-
-        <main class="main-content">
+{% block content %}
             <div class="page-header">
                 <h1 class="page-title"><i class="fas fa-chart-bar" style="color: var(--primary);"></i> Hasil Ujian</h1>
             </div>
@@ -311,9 +285,9 @@
                     </table>
                 </div>
             </div>
-        </main>
-    </div>
+{% endblock %}
 
+{% block modals %}
     <!-- Detail Modal -->
     <div class="modal-overlay" id="detail-modal">
         <div class="modal" style="max-width: 600px;">
@@ -335,10 +309,9 @@
             <div id="review-content"></div>
         </div>
     </div>
+{% endblock %}
 
-    <script src="/static/js/api.js?v=20261126-ui4"></script>
-    <script src="/static/js/auth.js"></script>
-    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
+{% block scripts %}
     <script>
         if (!auth.requireAuth(['admin', 'developer', 'teacher', 'gurupengawas'])) {
             throw new Error('AUTH_REQUIRED');
@@ -392,16 +365,6 @@
         // DEPRECATED: Use formatWIB instead
         function formatDate(dateString) {
             return formatWIB(dateString);
-        }
-
-        function escapeHtml(value) {
-            if (value === null || value === undefined) return '';
-            return String(value)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
         }
 
         function slugifyFilename(value) {
@@ -973,7 +936,7 @@
 
             document.getElementById('detail-content').innerHTML = `
                 <div style="display: grid; gap: 1rem;">
-                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--dark-card); border-radius: 0.5rem;">
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-surface); border-radius: 0.5rem;">
                         <div class="user-avatar" style="width: 60px; height: 60px; font-size: 1.5rem;">${result.user.full_name.charAt(0)}</div>
                         <div>
                             <h3>${result.user.full_name}</h3>
@@ -2052,10 +2015,4 @@
 
         loadExams();
     </script>
-
-    <!-- Modern Modals Library (Standalone) -->
-    <script src="/static/js/modern-modals.js?v=20261126-ui4"></script>
-    <script src="/static/js/universal-modal-fix.js"></script>
-</body>
-
-</html>
+{% endblock %}

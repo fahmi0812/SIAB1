@@ -963,7 +963,7 @@ async function togglePreview(mode = 'builder') {
         title.innerHTML = '<i class="fas fa-eye"></i> Preview Builder';
     }
 
-    let html = '<div style="padding: 1rem; background: var(--dark-lighter); border-radius: 0.5rem; margin-bottom: 1rem;">';
+    let html = '<div style="padding: 1rem; background: var(--bg-surface-alt); border-radius: 0.5rem; margin-bottom: 1rem;">';
     html += '<h2 style="margin-bottom: 0.5rem;">' + escapeHtml(examData.title) + '</h2>';
     html += '<p style="color: var(--text-secondary);">';
     html += '<i class="fas fa-clock"></i> ' + examData.duration_minutes + ' menit &nbsp;|&nbsp;';
@@ -972,7 +972,7 @@ async function togglePreview(mode = 'builder') {
     html += '</p></div>';
 
     examData.questions.forEach((q, i) => {
-        html += '<div class="preview-question" style="padding: 1rem; background: var(--dark-card); border-radius: 0.5rem; margin-bottom: 1rem; border-left: 3px solid var(--primary);">';
+        html += '<div class="preview-question" style="padding: 1rem; background: var(--bg-surface); border-radius: 0.5rem; margin-bottom: 1rem; border-left: 3px solid var(--primary);">';
         html += '<div class="preview-question-text" style="margin-bottom: 0.75rem;">';
         html += '<span style="color: var(--primary); font-weight: 600;">' + (i + 1) + '.</span> ';
         html += (renderBuilderRichText(q.text) || '<em style="color: var(--text-secondary);">Pertanyaan kosong</em>');
@@ -992,7 +992,7 @@ async function togglePreview(mode = 'builder') {
         if (q.type === 'multiple_choice' && q.options) {
             q.options.forEach((opt, j) => {
                 const isCorrect = q.correct_answer == j;
-                html += '<div class="preview-option" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; margin-bottom: 0.25rem; background: var(--dark); border-radius: 0.25rem;">';
+                html += '<div class="preview-option" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; margin-bottom: 0.25rem; background: var(--bg-main); border-radius: 0.25rem;">';
                 html += '<div style="width: 18px; height: 18px; border: 2px solid ' + (isCorrect ? 'var(--success)' : 'var(--border-color)') + '; border-radius: 50%;' + (isCorrect ? ' background: var(--success);' : '') + '"></div>';
                 html += '<span>' + (escapeHtml(opt) || '<em style="color: var(--text-secondary);">Opsi kosong</em>') + '</span>';
                 html += '</div>';
@@ -1001,22 +1001,22 @@ async function togglePreview(mode = 'builder') {
 
         // Preview Essay
         if (q.type === 'essay') {
-            html += '<div style="padding: 1rem; background: var(--dark); border-radius: 0.5rem; color: var(--text-secondary); border: 1px dashed var(--border-color);"><i class="fas fa-keyboard"></i> Area jawaban essay (teks panjang)</div>';
+            html += '<div style="padding: 1rem; background: var(--bg-main); border-radius: 0.5rem; color: var(--text-secondary); border: 1px dashed var(--border-color);"><i class="fas fa-keyboard"></i> Area jawaban essay (teks panjang)</div>';
         }
 
         // Preview Benar/Salah
         if (q.type === 'true_false') {
             html += '<div style="display: flex; gap: 1rem;">';
-            html += '<div class="preview-option" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--dark); border-radius: 0.25rem; border: 2px solid ' + (q.correct_answer === 'true' ? 'var(--success)' : 'var(--border-color)') + ';">';
+            html += '<div class="preview-option" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--bg-main); border-radius: 0.25rem; border: 2px solid ' + (q.correct_answer === 'true' ? 'var(--success)' : 'var(--border-color)') + ';">';
             html += '<i class="fas fa-check" style="color: var(--success);"></i> Benar</div>';
-            html += '<div class="preview-option" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--dark); border-radius: 0.25rem; border: 2px solid ' + (q.correct_answer === 'false' ? 'var(--danger)' : 'var(--border-color)') + ';">';
+            html += '<div class="preview-option" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--bg-main); border-radius: 0.25rem; border: 2px solid ' + (q.correct_answer === 'false' ? 'var(--danger)' : 'var(--border-color)') + ';">';
             html += '<i class="fas fa-times" style="color: var(--danger);"></i> Salah</div>';
             html += '</div>';
         }
 
         // Preview Isian Singkat
         if (q.type === 'short_answer') {
-            html += '<div style="padding: 0.75rem; background: var(--dark); border-radius: 0.5rem; border: 1px dashed var(--border-color);">';
+            html += '<div style="padding: 0.75rem; background: var(--bg-main); border-radius: 0.5rem; border: 1px dashed var(--border-color);">';
             html += '<div style="color: var(--text-secondary); margin-bottom: 0.5rem;"><i class="fas fa-pen"></i> Jawaban singkat</div>';
             if (q.correct_answer) {
                 html += '<div style="color: var(--success);"><i class="fas fa-key"></i> Kunci: ' + escapeHtml(q.correct_answer) + '</div>';
@@ -1026,14 +1026,14 @@ async function togglePreview(mode = 'builder') {
 
         // Preview PGK (Pilihan Ganda Kompleks)
         if (q.type === 'multiple_choice_complex') {
-            html += '<div style="padding: 1rem; background: var(--dark); border-radius: 0.5rem; border: 1px solid var(--border-color);">';
+            html += '<div style="padding: 1rem; background: var(--bg-main); border-radius: 0.5rem; border: 1px solid var(--border-color);">';
             html += '<div style="margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">';
             html += '<span style="background: var(--cta-primary, #EA580C); padding: 0.15rem 0.5rem; border-radius: 0.25rem; font-size: 0.7rem; color: var(--on-accent, #FFFFFF); font-weight: bold;">HOTS</span>';
             html += '<span style="color: var(--cta-primary, #EA580C); font-size: 0.85rem; font-weight: 600;">' + (q.pgk_type === 'table_validation' ? 'Tabel Validasi (Benar/Salah)' : 'Multiple Response (Pilihan Jamak)') + '</span>';
             html += '</div>';
 
             if (q.use_stimulus === true && q.stimulus) {
-                html += '<div style="margin-bottom: 1rem; padding: 0.75rem; background: var(--dark-lighter); border-left: 3px solid #f59e0b; font-style: italic; color: var(--text-primary);">';
+                html += '<div style="margin-bottom: 1rem; padding: 0.75rem; background: var(--bg-surface-alt); border-left: 3px solid #f59e0b; font-style: italic; color: var(--text-primary);">';
                 html += renderBuilderRichText(q.stimulus);
                 html += '</div>';
             }
@@ -1044,7 +1044,7 @@ async function togglePreview(mode = 'builder') {
                     q.options.forEach((opt, j) => {
                         const isCorrect = (q.correct_answers || []).includes(j);
                         const optText = typeof opt === 'object' ? opt.text : opt;
-                        html += '<div class="preview-option" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; margin-bottom: 0.25rem; background: var(--dark-lighter); border-radius: 0.25rem; border: 1px solid ' + (isCorrect ? 'var(--success)' : 'transparent') + ';">';
+                        html += '<div class="preview-option" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; margin-bottom: 0.25rem; background: var(--bg-surface-alt); border-radius: 0.25rem; border: 1px solid ' + (isCorrect ? 'var(--success)' : 'transparent') + ';">';
                         html += '<div style="width: 20px; height: 20px; border: 2px solid ' + (isCorrect ? 'var(--success)' : 'var(--text-secondary)') + '; border-radius: 4px;' + (isCorrect ? ' background: var(--success);' : '') + ' display: flex; align-items: center; justify-content: center;">';
                         if (isCorrect) html += '<i class="fas fa-check" style="color: var(--on-accent); font-size: 12px;"></i>';
                         html += '</div>';
@@ -1347,7 +1347,7 @@ function renderSimulationSummary(analysis, focusPosition = null) {
     );
 
     return `
-        <div style="padding:0.95rem; background: var(--dark-lighter); border-radius:0.6rem; margin-bottom:0.85rem; border:1px solid var(--border-subtle, #E8E3DA);">
+        <div style="padding:0.95rem; background: var(--bg-surface-alt); border-radius:0.6rem; margin-bottom:0.85rem; border:1px solid var(--border-subtle, #E8E3DA);">
             <h2 style="margin:0 0 0.45rem 0;">${escapeHtml(examData.title)}</h2>
             <p style="margin:0; color: var(--text-secondary); font-size:0.84rem;">
                 <i class="fas fa-clock"></i> ${analysis.simulatedData?.duration_minutes || examData.duration_minutes} menit
@@ -1414,7 +1414,7 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
         const optionsBadgeColor = optionsChangedFlag ? '#f59e0b' : '#22c55e';
         const gradingBadgeColor = impact.gradingInfo.mode === 'manual' ? '#f59e0b' : '#22c55e';
 
-        html += '<div class="preview-question" style="padding: 1rem; background: var(--dark-card); border-radius: 0.5rem; margin-bottom: 1rem; border-left: 3px solid var(--primary);">';
+        html += '<div class="preview-question" style="padding: 1rem; background: var(--bg-surface); border-radius: 0.5rem; margin-bottom: 1rem; border-left: 3px solid var(--primary);">';
         html += '<div class="preview-question-text" style="margin-bottom: 0.75rem;">';
         html += '<span style="color: var(--primary); font-weight: 600;">' + (i + 1) + '.</span> ';
         html += (renderBuilderRichText(q.question_text) || '<em style="color: var(--text-secondary);">Pertanyaan kosong</em>');
@@ -1449,7 +1449,7 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
             html += '<div style="color: var(--text-secondary); margin-bottom: 0.5rem;"><i class="fab fa-youtube" style="color: #ff0000;"></i> Video YouTube terlampir</div>';
         }
         if (q.use_stimulus === true && q.stimulus) {
-            html += '<div style="margin-bottom: 1rem; padding: 0.75rem; background: var(--dark); border-left: 3px solid #f59e0b; font-style: italic;">' + renderBuilderRichText(q.stimulus) + '</div>';
+            html += '<div style="margin-bottom: 1rem; padding: 0.75rem; background: var(--bg-main); border-left: 3px solid #f59e0b; font-style: italic;">' + renderBuilderRichText(q.stimulus) + '</div>';
         }
 
         if (type === 'multiple_choice' || type === 'true_false' || (type === 'multiple_choice_complex' && pgkType === 'checkbox')) {
@@ -1466,7 +1466,7 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
                     ? opt
                     : (opt?.option_text || opt?.text || '');
                 const rowLabel = getOptionLabel(j);
-                html += '<div class="preview-option" style="display:flex; align-items:center; gap:0.6rem; padding:0.5rem; margin-bottom:0.25rem; background: var(--dark); border-radius:0.25rem;">';
+                html += '<div class="preview-option" style="display:flex; align-items:center; gap:0.6rem; padding:0.5rem; margin-bottom:0.25rem; background: var(--bg-main); border-radius:0.25rem;">';
                 html += '<span style="font-weight:600; color: var(--text-secondary); min-width:20px;">' + rowLabel + '.</span>';
                 html += '<span>' + (escapeHtml(text) || '<em style="color: var(--text-secondary);">Opsi kosong</em>') + '</span>';
                 html += '</div>';
@@ -1506,9 +1506,9 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
             });
             html += '</table>';
         } else if (type === 'essay') {
-            html += '<div style="padding: 1rem; background: var(--dark); border-radius: 0.5rem; color: var(--text-secondary); border: 1px dashed var(--border-color);"><i class="fas fa-keyboard"></i> Area jawaban essay (teks panjang)</div>';
+            html += '<div style="padding: 1rem; background: var(--bg-main); border-radius: 0.5rem; color: var(--text-secondary); border: 1px dashed var(--border-color);"><i class="fas fa-keyboard"></i> Area jawaban essay (teks panjang)</div>';
         } else if (type === 'short_answer') {
-            html += '<div style="padding: 0.75rem; background: var(--dark); border-radius: 0.5rem; border: 1px dashed var(--border-color); color: var(--text-secondary);"><i class="fas fa-pen"></i> Jawaban singkat</div>';
+            html += '<div style="padding: 0.75rem; background: var(--bg-main); border-radius: 0.5rem; border: 1px dashed var(--border-color); color: var(--text-secondary);"><i class="fas fa-pen"></i> Jawaban singkat</div>';
         }
 
         html += '</div>';

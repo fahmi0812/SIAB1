@@ -1226,7 +1226,7 @@ function generateQuestionCard(question, index) {
                        placeholder="Ketik kunci jawaban..."
                        oninput="updateShortAnswer(${index}, this.value)"
                        onclick="event.stopPropagation()"
-                       style="background: var(--dark); border: 1px solid var(--border-color); margin-bottom: 1rem;">
+                       style="background: var(--bg-main); border: 1px solid var(--border-color); margin-bottom: 1rem;">
 
                 <!-- Toggle Manual Grading -->
                 <div style="background: var(--cta-primary-soft, #FFF7ED); border: 1px solid var(--cta-primary-border, #FDBA74); border-radius: 0.5rem; padding: 0.75rem; margin-top: 1rem;">
@@ -1272,7 +1272,7 @@ function generateQuestionCard(question, index) {
                         </div>
                         <select onchange="changePGKType(${index}, this.value)"
                                 onclick="event.stopPropagation()"
-                                style="padding: 0.35rem 0.75rem; background: var(--dark-lighter); border: 1px solid var(--border-color); border-radius: 0.375rem; color: var(--text-primary); font-size: 0.85rem; cursor: pointer; min-width: 240px;">
+                                style="padding: 0.35rem 0.75rem; background: var(--bg-surface-alt); border: 1px solid var(--border-color); border-radius: 0.375rem; color: var(--text-primary); font-size: 0.85rem; cursor: pointer; min-width: 240px;">
                             <option value="checkbox" ${currentPgkType === 'checkbox' ? 'selected' : ''}>📋 Tipe A: Pilih beberapa opsi</option>
                             <option value="table_validation" ${currentPgkType === 'table_validation' ? 'selected' : ''}>✅ Tipe B: Tabel Benar/Salah</option>
                         </select>
@@ -1321,7 +1321,7 @@ function generateQuestionCard(question, index) {
                             oninput="updateStimulus(${index}, this.value); autoResize(this)"
                             onclick="event.stopPropagation()"
                             rows="3"
-                            style="margin-top: 0.7rem; background: var(--dark-lighter); border: 1px solid ${stimulusHasContent ? 'var(--border-color)' : 'var(--warning)'}; font-size: 1rem; min-height: 80px; max-height: 200px; overflow-y: auto;"
+                            style="margin-top: 0.7rem; background: var(--bg-surface-alt); border: 1px solid ${stimulusHasContent ? 'var(--border-color)' : 'var(--warning)'}; font-size: 1rem; min-height: 80px; max-height: 200px; overflow-y: auto;"
                         >${escapeHtml(question.stimulus || '')}</textarea>
                         <small data-stimulus-help="${index}"
                                style="display: block; margin-top: 0.35rem; color: ${stimulusHasContent ? 'var(--text-secondary)' : 'var(--warning)'};">
@@ -1355,7 +1355,7 @@ function generateQuestionCard(question, index) {
                     ${getPlaceholderShuffleNoticeHtml(question, index)}
                     <div class="pgk-checkbox-options">
                     ${(question.options || []).map((opt, optIndex) => `
-                        <div class="option-item" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: var(--dark-lighter); border-radius: 0.5rem; margin-bottom: 0.5rem; ${(question.correct_answers || []).includes(optIndex) ? 'border: 2px solid var(--success);' : 'border: 1px solid var(--border-color);'}">
+                        <div class="option-item" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: var(--bg-surface-alt); border-radius: 0.5rem; margin-bottom: 0.5rem; ${(question.correct_answers || []).includes(optIndex) ? 'border: 2px solid var(--success);' : 'border: 1px solid var(--border-color);'}">
                             <input type="checkbox"
                                    id="complex_opt_${index}_${optIndex}"
                                    ${(question.correct_answers || []).includes(optIndex) ? 'checked' : ''}
@@ -1408,14 +1408,14 @@ function generateQuestionCard(question, index) {
                 ? question.statements
                 : (question.statements = ['', '', '', ''], question.statement_answers = [true, false, true, false], question.statements)
             ).map((stmt, stmtIndex) => `
-                        <div class="statement-row" style="display: grid; grid-template-columns: 40px 1fr 70px 70px 40px; gap: 0.5rem; padding: 0.75rem; background: var(--dark-lighter); border: 1px solid var(--border-color); border-top: none; align-items: center; ${stmtIndex === (question.statements || []).length - 1 ? 'border-radius: 0 0 0.5rem 0.5rem;' : ''}">
+                        <div class="statement-row" style="display: grid; grid-template-columns: 40px 1fr 70px 70px 40px; gap: 0.5rem; padding: 0.75rem; background: var(--bg-surface-alt); border: 1px solid var(--border-color); border-top: none; align-items: center; ${stmtIndex === (question.statements || []).length - 1 ? 'border-radius: 0 0 0.5rem 0.5rem;' : ''}">
                             <div style="text-align: center; font-weight: 600; color: var(--text-secondary);">${stmtIndex + 1}</div>
                             <input type="text"
                                    value="${escapeHtml(stmt)}"
                                    placeholder="Tulis pernyataan ${stmtIndex + 1}..."
                                    oninput="updateStatement(${index}, ${stmtIndex}, this.value)"
                                    onclick="event.stopPropagation()"
-                                   style="width: 100%; padding: 0.5rem; background: var(--dark); border: 1px solid var(--border-color); border-radius: 0.375rem; color: var(--text-primary); font-size: 0.9rem;">
+                                   style="width: 100%; padding: 0.5rem; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 0.375rem; color: var(--text-primary); font-size: 0.9rem;">
                             <div style="text-align: center;">
                                 <input type="radio"
                                        name="stmt_${index}_${stmtIndex}"

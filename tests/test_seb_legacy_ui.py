@@ -3,14 +3,17 @@ from pathlib import Path
 
 def test_admin_sidebar_labels_seb_as_legacy_pc_when_enabled() -> None:
     layout = Path("templates/admin/layout.html").read_text(encoding="utf-8")
-    sidebar_module = Path("static/js/sidebar-loader/modules/00-sidebar-loader-core.js").read_text(encoding="utf-8")
-    sidebar_bundle = Path("static/js/sidebar-loader.js").read_text(encoding="utf-8")
+    sidebar_partial = Path("templates/admin/_sidebar.html").read_text(encoding="utf-8")
+    admin_core_module = Path("static/js/admin-core/modules/00-admin-core-object.js").read_text(encoding="utf-8")
+    admin_core_bundle = Path("static/js/admin-core.js").read_text(encoding="utf-8")
 
-    assert "feature_flags.seb_desktop_legacy_enabled" in layout
-    assert "SEB Legacy PC" in layout
-    assert "SEB Legacy PC" in sidebar_module
-    assert "SEB Legacy PC" in sidebar_bundle
-    assert "SEB Builder</a>" not in sidebar_bundle
+    assert "{% include 'admin/_sidebar.html' %}" in layout
+    assert "feature_flags.seb_desktop_legacy_enabled" in sidebar_partial
+    assert "SEB Legacy PC" in sidebar_partial
+    assert "SEB Builder</a>" not in sidebar_partial
+    assert "'seb-builder': 'seb-builder'" in admin_core_module
+    assert "'seb-builder': 'seb-builder'" in admin_core_bundle
+    assert "SEB Builder</a>" not in admin_core_bundle
 
 
 def test_seb_builder_page_marks_pc_builder_as_legacy_optional() -> None:
@@ -44,7 +47,7 @@ def test_seb_builder_js_handles_disabled_legacy_feature() -> None:
     bundle = Path("static/js/seb-builder.js").read_text(encoding="utf-8")
     expected = "SEB PC/Desktop legacy sedang dinonaktifkan"
 
-    script_tag = '<script src="/static/js/seb-builder.js?v=20261126-ui4"></script>'
+    script_tag = '<script src="/static/js/seb-builder.js?v=20261126-ui5"></script>'
     conditional_script = (
         "{% if feature_flags.seb_desktop_legacy_enabled %}\n"
         f"    {script_tag}\n"

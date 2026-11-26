@@ -5,22 +5,23 @@
  * Version: 1.0 (Phase 2 Offline Resilience)
  */
 
-const CACHE_NAME = 'exam-system-v20261126-ui4';
+const CACHE_NAME = 'exam-system-v20261126-ui5';
 const OFFLINE_URL = '/student/';
 
 // Critical assets to cache for resilient APK WebView startup.
 // Keep versions aligned with the student runtime templates.
+// /student/exam.html & /student/result.html sengaja memakai jalur network-first (bukan precache HTML) agar sesi ujian tidak pernah mengambil HTML basi, sedangkan seluruh 8 aset CSS/JS ?v=20261126-ui5 sudah ter-precache 1:1.
 const CACHE_ASSETS = [
     '/student/',
     '/student/dashboard.html',
-    '/static/css/tokens.css?v=20261126-ui4',
-    '/static/css/siab1-core.css?v=20261126-ui4',
-    '/static/css/icons.css?v=20261126-ui4',
-    '/static/css/student.css?v=20261126-ui4',
-    '/static/css/exam.css?v=20261126-ui4',
-    '/static/js/auth.js?v=20260226-hotfix1',
-    '/static/js/api.js?v=20261126-ui4',
-    '/static/js/exam-system.js?v=20261126-ui4'
+    '/static/css/tokens.css?v=20261126-ui5',
+    '/static/css/siab1-core.css?v=20261126-ui5',
+    '/static/css/icons.css?v=20261126-ui5',
+    '/static/css/student.css?v=20261126-ui5',
+    '/static/css/exam.css?v=20261126-ui5',
+    '/static/js/auth.js?v=20261126-ui5',
+    '/static/js/api.js?v=20261126-ui5',
+    '/static/js/exam-system.js?v=20261126-ui5'
 ];
 
 // Install event - cache critical assets

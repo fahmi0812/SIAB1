@@ -2,6 +2,16 @@
 
 Semua perubahan penting pada proyek SIAB1 dicatat di file ini dengan urutan terbaru di atas (format *Keep a Changelog*).
 
+## [evolusionx3-ui5] — 2026-11-26
+
+### Changed
+- Penyederhanaan arsitektur UI/UX (`ui5`): konsolidasi 28 menjadi 13 bundle JS aktif, pewarisan Jinja2 `templates/admin/layout.html` + partial SSR `templates/admin/_sidebar.html` + `static/js/admin-core.js` untuk 18 halaman admin bersidebar yang mewarisi `layout.html` + 1 halaman login standalone `admin/index.html` (= 19 halaman admin; ditambah `layout.html` & `_sidebar.html`), penyatuan Toast di `static/js/api.js` dan Modal/Confirm/Prompt di `static/js/modern-modals.js`, peleburan `empty-state.css`/`notifications.css`/`utilities.css`/`.toggle-switch` ke `static/css/siab1-core.css`, serta penyeragaman cache-buster `?v=20261126-ui5` (termasuk `auth.js` dan `static/sw.js` `CACHE_NAME = 'exam-system-v20261126-ui5'`).
+
+## [evolusionx3-ui4] — 2026-11-26
+
+### Fixed
+- Perbaikan kontras warna WCAG (Light & Dark Warm Charcoal) di `tokens.css` dan halaman terkait, mitigasi XSS pada render toast, serta perluasan area tap target minimum `44px` pada kontrol interaktif mobile (`?v=20261126-ui4`).
+
 ## [evolusionx3-ui-redesign] — 2026-11-26
 
 ### Added

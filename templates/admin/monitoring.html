@@ -1,41 +1,12 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
-    </script>
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <title>Monitoring - Admin Panel | SIAB1</title>
+{% block title %}Monitoring - Admin Panel{% endblock %}
 
-    <!-- Core CSS -->
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
-    <!-- Responsive -->
-    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/utilities.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/admin/monitoring.css?v=20261126-ui4">
-</head>
+{% block head_extra %}
+    <link rel="stylesheet" href="/static/css/admin/monitoring.css?v=20261126-ui5">
+{% endblock %}
 
-<body class="preload">
-    <script>
-        window.addEventListener('load', () => {
-            document.body.classList.remove('preload');
-        });
-    </script>
-    <div class="app-container">
-        <!-- Sidebar - Loaded via JavaScript -->
-        <div id="sidebar-container"></div>
-
-        <!-- Toast Notifications Container -->
-        <div id="toast-container"></div>
-
-        <main class="main-content">
+{% block content %}
             <!-- Redesigned Header with LIVE Badge -->
             <div class="page-header"
                 style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
@@ -193,63 +164,6 @@
                 </div>
             </div>
 
-            <div class="modal-overlay" id="ops-auto-restart-modal" style="display: none;"
-                onclick="if (event.target === this) closeOpsAutoRestartModal()">
-                <div class="modal ops-overlay-modal"
-                    style="max-width: 760px; width: min(92vw, 760px); max-height: 90vh; overflow: hidden; display: flex; flex-direction: column;">
-                    <div class="modal-header"
-                        style="background: var(--status-teal); flex-shrink: 0;">
-                        <h3 class="modal-title"
-                            style="color: var(--on-accent); display: flex; align-items: center; gap: 0.75rem; margin: 0;">
-                            <i class="fas fa-calendar-plus"></i>
-                            Jadwalkan Auto Restart WIB
-                        </h3>
-                        <button class="modal-close" onclick="closeOpsAutoRestartModal()"
-                            style="color: var(--on-accent);">×</button>
-                    </div>
-
-                    <div class="modal-body auto-restart-modal-body" style="padding: 1.25rem; overflow-y: auto;">
-                        <div class="ops-detail-card" style="margin-top: 0;">
-                            <div style="display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
-                                <strong>Mode Eksekusi Scheduler</strong>
-                                <span id="ops-auto-restart-mode-chip" class="auto-restart-mode-chip">-</span>
-                            </div>
-                            <div id="ops-auto-restart-mode-hint" class="auto-restart-helper">
-                                Menunggu status backend restart...
-                            </div>
-                        </div>
-
-                        <div class="auto-restart-helper">
-                            Tambahkan satu atau lebih jadwal restart antar sesi. Semua input dibaca sebagai waktu
-                            <strong>WIB</strong>. Saat disimpan, daftar pending yang tampil di popup ini akan
-                            menggantikan daftar jadwal pending sebelumnya.
-                        </div>
-
-                        <div id="ops-auto-restart-schedule-list" class="auto-restart-schedule-list"></div>
-
-                        <div style="display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
-                            <button type="button" class="btn btn-outline-success" onclick="addOpsAutoRestartScheduleRow()">
-                                <i class="fas fa-plus"></i> Tambah Jadwal
-                            </button>
-                            <div class="auto-restart-helper">
-                                Gunakan jeda minimal 20-30 menit antar sesi agar restart punya waktu selesai bersih.
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="modal-footer"
-                        style="display: flex; justify-content: flex-end; gap: 0.75rem; padding: 1rem 1.25rem; border-top: 1px solid var(--border-color); flex-shrink: 0;">
-                        <button type="button" class="btn btn-secondary" onclick="closeOpsAutoRestartModal()">
-                            Batal
-                        </button>
-                        <button type="button" id="ops-auto-restart-save-btn" class="btn btn-success"
-                            onclick="saveOpsAutoRestartSchedule()">
-                            <i class="fas fa-floppy-disk"></i> Simpan Jadwal
-                        </button>
-                    </div>
-                </div>
-            </div>
-
             <!-- Active Sessions -->
             <div class="card">
                 <div
@@ -271,7 +185,64 @@
                     </div>
                 </div>
             </div>
-        </main>
+{% endblock %}
+
+{% block modals %}
+    <div class="modal-overlay" id="ops-auto-restart-modal" style="display: none;"
+        onclick="if (event.target === this) closeOpsAutoRestartModal()">
+        <div class="modal ops-overlay-modal"
+            style="max-width: 760px; width: min(92vw, 760px); max-height: 90vh; overflow: hidden; display: flex; flex-direction: column;">
+            <div class="modal-header"
+                style="background: var(--status-teal); flex-shrink: 0;">
+                <h3 class="modal-title"
+                    style="color: var(--on-accent); display: flex; align-items: center; gap: 0.75rem; margin: 0;">
+                    <i class="fas fa-calendar-plus"></i>
+                    Jadwalkan Auto Restart WIB
+                </h3>
+                <button class="modal-close" onclick="closeOpsAutoRestartModal()"
+                    style="color: var(--on-accent);">×</button>
+            </div>
+
+            <div class="modal-body auto-restart-modal-body" style="padding: 1.25rem; overflow-y: auto;">
+                <div class="ops-detail-card" style="margin-top: 0;">
+                    <div style="display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+                        <strong>Mode Eksekusi Scheduler</strong>
+                        <span id="ops-auto-restart-mode-chip" class="auto-restart-mode-chip">-</span>
+                    </div>
+                    <div id="ops-auto-restart-mode-hint" class="auto-restart-helper">
+                        Menunggu status backend restart...
+                    </div>
+                </div>
+
+                <div class="auto-restart-helper">
+                    Tambahkan satu atau lebih jadwal restart antar sesi. Semua input dibaca sebagai waktu
+                    <strong>WIB</strong>. Saat disimpan, daftar pending yang tampil di popup ini akan
+                    menggantikan daftar jadwal pending sebelumnya.
+                </div>
+
+                <div id="ops-auto-restart-schedule-list" class="auto-restart-schedule-list"></div>
+
+                <div style="display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+                    <button type="button" class="btn btn-outline-success" onclick="addOpsAutoRestartScheduleRow()">
+                        <i class="fas fa-plus"></i> Tambah Jadwal
+                    </button>
+                    <div class="auto-restart-helper">
+                        Gunakan jeda minimal 20-30 menit antar sesi agar restart punya waktu selesai bersih.
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer"
+                style="display: flex; justify-content: flex-end; gap: 0.75rem; padding: 1rem 1.25rem; border-top: 1px solid var(--border-color); flex-shrink: 0;">
+                <button type="button" class="btn btn-secondary" onclick="closeOpsAutoRestartModal()">
+                    Batal
+                </button>
+                <button type="button" id="ops-auto-restart-save-btn" class="btn btn-success"
+                    onclick="saveOpsAutoRestartSchedule()">
+                    <i class="fas fa-floppy-disk"></i> Simpan Jadwal
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- Real-time Session Status Modal -->
@@ -460,15 +431,6 @@
         </div>
     </div>
 
-    <script src="/static/js/api.js?v=20261126-ui4"></script>
-    <script src="/static/js/auth.js"></script>
-    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
-    <script src="/static/js/admin/monitoring.js?v=20261126-ui4"></script>
-
-    <!-- Modern Modals Library (Standalone) -->
-    <script src="/static/js/modern-modals.js?v=20261126-ui4"></script>
-    <script src="/static/js/universal-modal-fix.js"></script>
-
     <!-- Fullscreen Live Monitor Overlay -->
     <div id="fullscreen-monitor" class="fullscreen-monitor-overlay">
         <div class="fm-header">
@@ -534,6 +496,8 @@
             src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2teleWMEGWyh4PlSMB0HhoKvwLhNHAQ5p7/GbUoeMoqjw7BBKR0znLWxY0ExL3ymrpg7Pi85p6KJNUk7OpKOfjVLQD+IgGorXFBRdnRhJmhcc2xrTylyaXJgX0l0eXRaVE94gHJRUk6BiXJMVFCLknJJWE+RmXNJXk6VnHNJYU2Wn3NJYkyWoHNJYUuWoXVIYEqWondHXkmVo3hGXEeTpHlFWkWQpnpDS0KNp3tCRz+Jp3w/Qjt+o309PTd3n357Ny9tl314MihnkHt0LSVfin1xJh5Vgn1rHhZLdn1lFAxDa31dCwQ/ZX9ZAwA8Y4BXAAA7ZIBUAgE8ZoBTBgU+aoBTCws/bYFTEBA/b4RTFRI/cYVUGBQ+c4dWHBY+dYpYHxg+d41bIho+eZBeJRs9epRhJxw8e5hkKx08e5xnLh06e6BrMR44e6NuNBs3e6ZxNhk1e6l0ORYye6x3PBMwe692PxAtea95QQ0re7B7QwooeK97RQclda59RwQida9/SAEfcq+BSAAbb6+BSgAWa6+DTQAVaK6ETwAUZ6yEUgATZqqFVQASY6iFWAAPYKWGWwANXKKGXgAKWaCGYQAIV56GZQAGVZ2HaAEFU5yHawIEUpuIbgQDUpuJcQYDUZuKdAgDUZuLdwoEUZyNegsCUZyPfg0BUZyQgRABUJ2Rhg=="
             type="audio/wav">
     </audio>
-</body>
+{% endblock %}
 
-</html>
+{% block scripts %}
+    <script src="/static/js/admin/monitoring.js?v=20261126-ui5"></script>
+{% endblock %}

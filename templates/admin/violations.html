@@ -1,32 +1,21 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
-    </script>
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <title>Dashboard Pelanggaran - Admin Panel | SIAB1</title>
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
+{% block title %}Dashboard Pelanggaran - Admin Panel{% endblock %}
+
+{% block head_extra %}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block styles %}
     <style>
         .page-header {
             gap: 1rem;
         }
 
         .header-actions {
-            display: flex;
             gap: 0.75rem;
             flex-wrap: wrap;
-            align-items: center;
         }
 
         .filters-bar {
@@ -490,8 +479,6 @@
 
         .empty-state {
             padding: 2.25rem 1.25rem;
-            text-align: center;
-            color: var(--text-secondary);
         }
 
         .empty-state i {
@@ -680,14 +667,9 @@
             }
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
-    <div class="app-container">
-        <div id="sidebar-container"></div>
-        <div id="toast-container"></div>
-
-        <main class="main-content">
+{% block content %}
             <div class="page-header">
                 <h1 class="page-title">
                     <i class="fas fa-triangle-exclamation" style="color: var(--warning);"></i>
@@ -863,9 +845,9 @@
                     </div>
                 </div>
             </div>
-        </main>
-    </div>
+{% endblock %}
 
+{% block modals %}
     <div class="violation-explainer-modal" id="violation-explainer-modal" aria-hidden="true">
         <div class="violation-explainer-dialog" role="dialog" aria-modal="true" aria-labelledby="violation-explainer-title">
             <div class="violation-explainer-header">
@@ -899,11 +881,10 @@
             </div>
         </div>
     </div>
+{% endblock %}
 
-    <script src="/static/js/api.js?v=20261126-ui4"></script>
-    <script src="/static/js/auth.js"></script>
+{% block scripts %}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
     <script>
         if (!auth.requireAuth(['admin', 'developer', 'teacher', 'gurupengawas'])) {
             throw new Error('AUTH_REQUIRED');
@@ -1098,15 +1079,6 @@
                 ]
             }
         };
-
-        function escapeHtml(value) {
-            return String(value ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
 
         function formatDateInputValue(date) {
             const year = date.getFullYear();
@@ -1765,6 +1737,4 @@
 
         init();
     </script>
-</body>
-
-</html>
+{% endblock %}

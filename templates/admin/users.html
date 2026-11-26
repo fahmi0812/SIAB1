@@ -1,21 +1,8 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
-    </script>
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <title>Manajemen Pengguna - Admin SIAB1</title>
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
-    <link href="/static/css/admin.css?v=20261126-ui4" rel="stylesheet">
-    <!-- Responsive -->
-    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
+{% block title %}Manajemen Pengguna - Admin{% endblock %}
+
+{% block styles %}
     <style>
         /* Users specific styles that are not in admin.css yet or specific overrides */
         .user-avatar-small {
@@ -156,23 +143,9 @@
             display: block;
         }
     </style>
-</head>
+{% endblock %}
 
-<body class="preload">
-    <script>
-        window.addEventListener('load', () => {
-            document.body.classList.remove('preload');
-        });
-    </script>
-
-    <div class="app-container">
-        <!-- Sidebar - Loaded via JavaScript -->
-        <div id="sidebar-container"></div>
-
-        <!-- Toast Notifications Container -->
-        <div id="toast-container"></div>
-
-        <main class="main-content">
+{% block content %}
             <div class="page-header">
                 <h1 class="page-title"><i class="fas fa-users" style="color: var(--secondary);"></i> Manajemen Pengguna
                 </h1>
@@ -271,9 +244,9 @@
                     </button>
                 </div>
             </div>
-        </main>
-    </div>
+{% endblock %}
 
+{% block modals %}
     <!-- Create/Edit User Modal -->
     <div class="modal-overlay" id="user-modal">
         <div class="modal">
@@ -364,16 +337,9 @@
             </form>
         </div>
     </div>
+{% endblock %}
 
-    <!-- Scripts -->
-    <script src="/static/js/mobile-nav.js"></script>
-    <script src="/static/js/api.js?v=20261126-ui4"></script>
-    <script src="/static/js/auth.js"></script>
-    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
-    <!-- Modern Modal Library -->
-    <script src="/static/js/modern-modals.js?v=20261126-ui4"></script>
-    <script src="/static/js/universal-modal-fix.js"></script>
-
+{% block scripts %}
     <script>
         // Check Auth
         if (!auth.requireAuth(['admin', 'developer'])) {
@@ -390,17 +356,6 @@
         const GURUPLUS_ROLE = 'guruplus';
         const GURUPLUS_CLASS = 'GuruPlus';
         const currentActor = auth.getUser() || {};
-
-        function escapeHtml(value) {
-            return String(value ?? '').replace(/[&<>"'`]/g, (char) => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#39;',
-                '`': '&#96;'
-            }[char] || char));
-        }
 
         function debounce(fn, wait = 300) {
             let timer = null;
@@ -877,6 +832,4 @@
             }
         }
     </script>
-</body>
-
-</html>
+{% endblock %}

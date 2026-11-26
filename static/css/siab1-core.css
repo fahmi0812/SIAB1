@@ -479,6 +479,79 @@
     min-inline-size: 0;
   }
 
+  /* --- Toggle Switch --- */
+  .toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 36px;
+    height: 20px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .toggle-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  .toggle-slider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--border-strong);
+    border-radius: 20px;
+    transition: background-color var(--transition-base), border-color var(--transition-base);
+  }
+
+  .toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    left: 2px;
+    bottom: 2px;
+    background: var(--bg-surface);
+    border-radius: 50%;
+    transition: transform var(--transition-base), background-color var(--transition-base);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .toggle-switch input:checked + .toggle-slider {
+    background: var(--status-green);
+  }
+
+  .toggle-switch input:checked + .toggle-slider::before {
+    transform: translateX(16px);
+  }
+
+  @media (max-width: 768px) {
+    label.toggle-switch {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: auto;
+      height: auto;
+      min-width: 44px;
+      min-height: 44px;
+      flex-shrink: 0;
+    }
+
+    label.toggle-switch .toggle-slider {
+      position: relative;
+      inset: auto;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+  }
+
   /* --- Cards --- */
   .card {
     background-color: var(--bg-surface);

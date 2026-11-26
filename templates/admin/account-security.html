@@ -1,22 +1,8 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
-    </script>
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <title>Keamanan Akun - Admin Panel | SIAB1</title>
+{% block title %}Keamanan Akun - Admin Panel{% endblock %}
 
-    <!-- Core CSS -->
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
+{% block styles %}
     <style>
         .security-stats {
             display: grid;
@@ -64,15 +50,9 @@
             color: var(--status-red-text);
         }
 
-        .empty-state {
-            text-align: center;
-            padding: 3rem;
-        }
-
         .empty-state i {
             font-size: 4rem;
             color: var(--status-green);
-            margin-bottom: 1rem;
         }
 
         .btn-unlock {
@@ -110,15 +90,9 @@
             font-size: 1.5rem;
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
-    <div class="app-container">
-        <!-- Sidebar -->
-        <div id="sidebar-container"></div>
-
-        <!-- Main Content -->
-        <main class="main-content">
+{% block content %}
             <div class="page-header">
                 <h1 class="page-title"><i class="fas fa-lock" aria-hidden="true"></i> Keamanan Akun</h1>
                 <div class="header-actions">
@@ -184,14 +158,9 @@
                     <p><strong style="color: var(--text-primary);">4. Unlock Manual:</strong> Admin/Pengawas dapat membuka kunci akun siswa secara manual</p>
                 </div>
             </div>
-        </main>
-    </div>
+{% endblock %}
 
-    <script src="/static/js/api.js?v=20261126-ui4"></script>
-    <script src="/static/js/auth.js"></script>
-    <script src="/static/js/toast.js?v=20261126-ui4"></script>
-    <script src="/static/js/custom-confirm.js?v=20261126-ui4"></script>
-    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
+{% block scripts %}
     <script>
         const currentUser = auth.getUser();
         const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'developer';
@@ -329,6 +298,4 @@
         // Initial load
         loadLockedAccounts();
     </script>
-</body>
-
-</html>
+{% endblock %}

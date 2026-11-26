@@ -10,15 +10,34 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Utility functions (continued from original file - keeping only essential ones)
-function formatDate(dateString) {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('id-ID', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-    });
+var formatDate = (typeof window !== 'undefined' && typeof window.formatDate === 'function')
+    ? window.formatDate
+    : function authFormatDate(dateString, options) {
+        if (typeof window !== 'undefined' && typeof window.formatDate === 'function' && window.formatDate !== authFormatDate) {
+            return window.formatDate(dateString, options);
+        }
+        if (dateString === null || dateString === undefined || (typeof dateString === 'string' && dateString.trim() === '')) {
+            return '-';
+        }
+        const date = dateString instanceof Date ? dateString : new Date(dateString);
+        if (Number.isNaN(date.getTime())) {
+            return '-';
+        }
+        try {
+            return date.toLocaleDateString('id-ID', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                ...(options && typeof options === 'object' ? options : {})
+            });
+        } catch (_) {
+            return '-';
+        }
+    };
+if (typeof window !== 'undefined' && typeof window.formatDate !== 'function') {
+    window.formatDate = formatDate;
 }
 
 function formatDuration(minutes) {

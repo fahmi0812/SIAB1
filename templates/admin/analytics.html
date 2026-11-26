@@ -1,21 +1,12 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
-    </script>
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <title>Analytics Dashboard | SIAB1</title>
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
+{% block title %}Analytics Dashboard{% endblock %}
+
+{% block head_extra %}
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block styles %}
     <style>
         /* ============================================
            Modern Analytics Dashboard - Clean & Intuitive
@@ -588,23 +579,6 @@
             margin-left: 1rem;
         }
 
-        /* Empty State */
-        .empty-state {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 3rem;
-            color: var(--text-secondary);
-            text-align: center;
-        }
-
-        .empty-state i {
-            font-size: 3rem;
-            opacity: 0.3;
-            margin-bottom: 1rem;
-        }
-
         /* Loading Placeholder */
         .loading-shimmer {
             background: var(--bg-surface-alt);
@@ -627,15 +601,10 @@
             }
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
-    <div class="app-container">
-        <!-- Sidebar -->
-        <div id="sidebar-container"></div>
-
-        <!-- Main Content -->
-        <main class="main-content analytics-page">
+{% block content %}
+        <div class="analytics-page">
             <!-- Hero Header -->
             <div class="analytics-hero fade-in">
                 <div class="hero-content">
@@ -810,12 +779,10 @@
                     </div>
                 </div>
             </div>
-        </main>
-    </div>
+        </div>
+{% endblock %}
 
-    <script src="/static/js/api.js?v=20261126-ui4"></script>
-    <script src="/static/js/auth.js"></script>
-    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
+{% block scripts %}
     <script>
         auth.requireAuth(['admin', 'developer', 'teacher']);
 
@@ -1245,6 +1212,4 @@
             }
         }
     </script>
-</body>
-
-</html>
+{% endblock %}

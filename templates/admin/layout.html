@@ -4,129 +4,48 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#FAF8F5">
     <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
+        try {
+            if (localStorage.getItem('siab1_theme') === 'dark') {
+                document.documentElement.dataset.theme = 'dark';
+                var themeMeta = document.querySelector('meta[name="theme-color"]');
+                if (themeMeta) themeMeta.setAttribute('content', '#161513');
+            }
+        } catch (e) {}
     </script>
-    <title>{% block title %}Admin Panel{% endblock %} - SIAB1</title>
+    <title>{% block title %}Admin{% endblock %} - SIAB1</title>
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
 
     <!-- Core CSS -->
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui5">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui5">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui5">
+    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui5">
+    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui5">
 
-    <!-- Page Specific CSS -->
+    {% block head_extra %}{% endblock %}
     {% block styles %}{% endblock %}
 </head>
 <body>
     <div class="app-container">
-        <!-- SIDEBAR (Server-Side Rendered for Stability) -->
-        <aside class="sidebar" id="main-sidebar">
-            <div class="sidebar-header">
-                <i class="fas fa-graduation-cap"></i>
-                <h1>SIAB1</h1>
-            </div>
+        {% include 'admin/_sidebar.html' %}
 
-            <ul class="nav-menu" id="nav-menu">
-                <!-- 1. Dashboard -->
-                <li class="nav-item">
-                    <a href="/admin/dashboard.html" class="nav-link" data-page="dashboard">
-                        <i class="fas fa-gauge-high"></i>
-                        <span>Dashboard</span>
-                    </a>
-                </li>
-
-                <!-- 2. Ujian & Soal (Guru & Admin) -->
-                <li class="nav-item has-submenu teacher-only">
-                    <a href="#" class="nav-link submenu-toggle" data-page="exams-group">
-                        <i class="fas fa-folder-open"></i>
-                        <span>Ujian & Soal</span>
-                        <i class="fas fa-chevron-down submenu-arrow"></i>
-                    </a>
-                    <ul class="submenu">
-                        <li><a href="/admin/exams.html" data-page="exams"><i class="fas fa-list-check"></i> Manajemen Ujian</a></li>
-                        <li><a href="/admin/exam-templates.html" data-page="exam-templates"><i class="fas fa-file-circle-plus"></i> Template Ujian</a></li>
-                    </ul>
-                </li>
-
-                <!-- 3. Hasil & Analitik (Guru & Admin) -->
-                <li class="nav-item has-submenu teacher-only">
-                    <a href="#" class="nav-link submenu-toggle" data-page="results-group">
-                        <i class="fas fa-chart-column"></i>
-                        <span>Hasil & Analitik</span>
-                        <i class="fas fa-chevron-down submenu-arrow"></i>
-                    </a>
-                    <ul class="submenu">
-                        <li><a href="/admin/results.html" data-page="results"><i class="fas fa-square-poll-vertical"></i> Semua Hasil</a></li>
-                        <li><a href="/admin/grading.html" data-page="grading"><i class="fas fa-pen-to-square"></i> Penilaian Manual</a></li>
-                        <li class="admin-only"><a href="/admin/analytics.html" data-page="analytics"><i class="fas fa-chart-pie"></i> Statistik & Laporan</a></li>
-                        <li><a href="/admin/exam-analytics.html" data-page="exam-analytics"><i class="fas fa-magnifying-glass-chart"></i> Analitik Ujian</a></li>
-                    </ul>
-                </li>
-
-                <!-- 4. Pengguna & Monitoring (Teacher & Admin) -->
-                <li class="nav-item has-submenu teacher-only">
-                    <a href="#" class="nav-link submenu-toggle" data-page="users-group">
-                        <i class="fas fa-users-gear"></i>
-                        <span>Pengguna & Monitor</span>
-                        <i class="fas fa-chevron-down submenu-arrow"></i>
-                    </a>
-                    <ul class="submenu">
-                        <li class="admin-only"><a href="/admin/users.html" data-page="users"><i class="fas fa-users"></i> Manajemen User</a></li>
-                        <li class="admin-only"><a href="/admin/system-monitor.html" data-page="system-monitor"><i class="fas fa-server"></i> Monitor Sistem</a></li>
-                        <li><a href="/admin/monitoring.html" data-page="monitoring"><i class="fas fa-computer"></i> Sesi Aktif</a></li>
-                        <li class="admin-only"><a href="/admin/violations.html" data-page="violations"><i class="fas fa-triangle-exclamation"></i> Pelanggaran</a></li>
-                    </ul>
-                </li>
-
-                <!-- 5. Pengaturan (Admin Only) -->
-                <li class="nav-item has-submenu admin-only">
-                    <a href="#" class="nav-link submenu-toggle" data-page="settings-group">
-                        <i class="fas fa-gears"></i>
-                        <span>Pengaturan</span>
-                        <i class="fas fa-chevron-down submenu-arrow"></i>
-                    </a>
-                    <ul class="submenu">
-                        <li><a href="/admin/settings.html" data-page="settings"><i class="fas fa-sliders"></i> Umum</a></li>
-                        <li><a href="/admin/account-security.html" data-page="account-security"><i class="fas fa-user-shield"></i> Keamanan Akun</a></li>
-                        {% if feature_flags.seb_desktop_legacy_enabled %}
-                        <li><a href="/admin/seb-builder.html" data-page="seb-builder"><i class="fas fa-screwdriver-wrench"></i> SEB Legacy PC</a></li>
-                        {% endif %}
-                        <li><a href="/admin/activity.html" data-page="activity"><i class="fas fa-clock-rotate-left"></i> Log Aktivitas</a></li>
-                    </ul>
-                </li>
-            </ul>
-
-            <div class="sidebar-footer">
-                <a href="#" class="nav-link logout-link" id="logout-btn">
-                    <i class="fas fa-right-from-bracket"></i>
-                    <span>Logout</span>
-                </a>
-            </div>
-        </aside>
-
-
-
-        <!-- MAIN CONTENT WRAPPER -->
         <main class="main-content">
             {% block content %}{% endblock %}
         </main>
     </div>
 
-    <!-- Toast Container -->
-    <div id="toast-container"></div>
+    {% block modals %}{% endblock %}
+
+    <div id="toast-container" class="toast-container"></div>
 
     <!-- Core Scripts -->
-    <script src="/static/js/api.js?v=20261126-ui4"></script>
-    <script src="/static/js/auth.js"></script>
-    <script src="/static/js/toast.js?v=20261126-ui4"></script>
+    <script src="/static/js/api.js?v=20261126-ui5"></script>
+    <script src="/static/js/auth.js?v=20261126-ui5"></script>
+    <script src="/static/js/modern-modals.js?v=20261126-ui5"></script>
+    <script src="/static/js/admin-core.js?v=20261126-ui5"></script>
 
-    <!-- New Unified Admin Core (Replaces sidebar-loader & mobile-nav) -->
-    <script src="/static/js/admin-core.js"></script>
-
-    <!-- Page Specific Scripts -->
     {% block scripts %}{% endblock %}
 </body>
 </html>

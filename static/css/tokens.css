@@ -148,15 +148,6 @@
     --bg-tertiary: var(--bg-surface-alt);
     --border-color: var(--border-subtle);
 
-    --dark: var(--bg-main);
-    --dark-bg: var(--bg-main);
-    --dark-card: var(--bg-surface);
-    --dark-lighter: var(--bg-surface-alt);
-    --dark-hover: var(--bg-surface-hover);
-
-    --glass-bg: var(--bg-surface);
-    --glass-border: var(--border-subtle);
-
     /* --- Typography --- */
     --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --font-display: var(--font-sans);

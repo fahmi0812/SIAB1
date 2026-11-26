@@ -1,21 +1,8 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
-    </script>
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <title>SEB Legacy PC Builder - Admin Panel | SIAB1</title>
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
-    <!-- Responsive -->
-    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
+{% block title %}SEB Legacy PC Builder - Admin Panel{% endblock %}
+
+{% block styles %}
     <style>
         /* Platform Switcher */
         .platform-switcher {
@@ -396,12 +383,9 @@
             vertical-align: middle;
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
-    <div class="app-container">
-        <div id="sidebar-container"></div>
-        <main class="main-content">
+{% block content %}
             <div class="page-header">
                 <div>
                     <h1 class="page-title">
@@ -649,19 +633,13 @@
                 </a>
             </div>
             {% endif %}
+{% endblock %}
 
-        </main>
-    </div>
-
-    <script src="/static/js/api.js?v=20261126-ui4"></script>
-    <script src="/static/js/auth.js"></script>
-    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
+{% block scripts %}
     {% if feature_flags.seb_desktop_legacy_enabled %}
-    <script src="/static/js/seb-builder.js?v=20261126-ui4"></script>
+    <script src="/static/js/seb-builder.js?v=20261126-ui5"></script>
     {% endif %}
     <script>
         auth.requireAuth(['admin', 'developer']);
     </script>
-</body>
-
-</html>
+{% endblock %}

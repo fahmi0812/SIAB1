@@ -13,7 +13,7 @@
 // MODAL STYLES (Injected once on load)
 // ============================================
 (function injectModalStyles() {
-    if (document.getElementById('modern-modal-styles')) return;
+    if (typeof document === 'undefined' || document.getElementById('modern-modal-styles')) return;
 
     const styles = document.createElement('style');
     styles.id = 'modern-modal-styles';
@@ -247,11 +247,23 @@
         }
         
         /* Type variants - Header backgrounds */
-        .modern-modal.type-danger .modern-modal-header {
+        .modern-modal.type-primary .modern-modal-header {
+            background: var(--cta-primary-soft);
+        }
+
+        .modern-modal.type-primary .modern-modal-title .icon {
+            background: var(--bg-surface);
+            border-color: var(--cta-primary);
+            color: var(--cta-primary);
+        }
+
+        .modern-modal.type-danger .modern-modal-header,
+        .modern-modal.type-error .modern-modal-header {
             background: var(--status-red-soft);
         }
         
-        .modern-modal.type-danger .modern-modal-title .icon {
+        .modern-modal.type-danger .modern-modal-title .icon,
+        .modern-modal.type-error .modern-modal-title .icon {
             background: var(--bg-surface);
             border-color: var(--status-red);
         }
@@ -284,6 +296,7 @@
         }
 
         .modern-modal-title .icon i { font-size: 1.25rem; }
+        .modern-modal.type-primary .modern-modal-title .icon { color: var(--cta-primary); }
         .modern-modal.type-danger .modern-modal-title .icon,
         .modern-modal.type-error .modern-modal-title .icon { color: var(--status-red); }
         .modern-modal.type-warning .modern-modal-title .icon { color: var(--status-amber); }
@@ -296,6 +309,106 @@
 // ============================================
 // UTILITY FUNCTIONS
 // ============================================
+function escapeModalHtml(value) {
+    return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function sanitizeInlineStyleAttr(rawStyle) {
+    if (!rawStyle) return '';
+    const lower = String(rawStyle).toLowerCase();
+    if (lower.includes('url(') || lower.includes('expression') || lower.includes('javascript:') || lower.includes('<') || lower.includes('>')) {
+        return '';
+    }
+    const allowedProps = new Set([
+        'color',
+        'margin',
+        'margin-top',
+        'margin-bottom',
+        'margin-left',
+        'margin-right',
+        'font-weight',
+        'font-size'
+    ]);
+    const kept = [];
+    String(rawStyle).split(';').forEach((decl) => {
+        const idx = decl.indexOf(':');
+        if (idx <= 0) return;
+        const prop = decl.slice(0, idx).trim().toLowerCase();
+        const val = decl.slice(idx + 1).trim();
+        if (allowedProps.has(prop) && val && !/[{}()<>]/.test(val.replace(/var\(--[a-z0-9-]+\)/gi, ''))) {
+            kept.push(`${prop}: ${val}`);
+        }
+    });
+    return kept.join('; ');
+}
+
+function sanitizeModalMessage(message, allowHtml = true) {
+    const raw = String(message == null ? '' : message);
+    if (!allowHtml) {
+        return escapeModalHtml(raw).replace(/\r?\n/g, '<br>');
+    }
+
+    const withLineBreaks = raw.replace(/\r?\n/g, '<br>');
+
+    if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+        const tpl = document.createElement('template');
+        if (tpl && 'content' in tpl && tpl.content && typeof tpl.content.childNodes !== 'undefined') {
+            tpl.innerHTML = withLineBreaks;
+            const allowedTags = new Set([
+                'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'P', 'DIV', 'SPAN', 'SMALL', 'CODE', 'UL', 'OL', 'LI'
+            ]);
+            const blockedTags = new Set([
+                'SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'NOSCRIPT', 'TEMPLATE', 'TEXTAREA', 'TITLE'
+            ]);
+
+            const serializeNode = (node) => {
+                if (!node) return '';
+                if (node.nodeType === 3) {
+                    return escapeModalHtml(node.nodeValue);
+                }
+                if (node.nodeType !== 1) {
+                    return '';
+                }
+                const tag = String(node.tagName || '').toUpperCase();
+                if (blockedTags.has(tag)) {
+                    return '';
+                }
+                let childrenHtml = '';
+                if (node.childNodes && node.childNodes.length) {
+                    for (let i = 0; i < node.childNodes.length; i++) {
+                        childrenHtml += serializeNode(node.childNodes[i]);
+                    }
+                }
+                if (!allowedTags.has(tag)) {
+                    return childrenHtml;
+                }
+                const lowerTag = tag.toLowerCase();
+                if (lowerTag === 'br') {
+                    return '<br>';
+                }
+                const rawStyle = typeof node.getAttribute === 'function' ? node.getAttribute('style') : '';
+                const safeStyle = sanitizeInlineStyleAttr(rawStyle);
+                const stylePart = safeStyle ? ` style="${escapeModalHtml(safeStyle)}"` : '';
+                return `<${lowerTag}${stylePart}>${childrenHtml}</${lowerTag}>`;
+            };
+
+            let out = '';
+            for (let i = 0; i < tpl.content.childNodes.length; i++) {
+                out += serializeNode(tpl.content.childNodes[i]);
+            }
+            return out;
+        }
+    }
+
+    return escapeModalHtml(withLineBreaks)
+        .replace(/&lt;br\s*\/?&gt;/gi, '<br>')
+        .replace(/&lt;(\/?(?:strong|b|em|i|u))&gt;/gi, '<$1>');
+}
 function createModal(content, type = 'info') {
     const overlay = document.createElement('div');
     overlay.className = 'modern-modal-overlay';
@@ -352,5 +465,57 @@ function openModal(modalId) {
         console.error(`Modal with ID '${modalId}' not found.`);
     }
 }
+
+function closeStaticModalOverlay(overlay) {
+    if (!overlay || (overlay.classList && overlay.classList.contains('modern-modal-overlay'))) {
+        return;
+    }
+    if (overlay.classList) {
+        overlay.classList.remove('active');
+    }
+    if (overlay.style && overlay.style.display === 'flex') {
+        overlay.style.display = '';
+    }
+    if (typeof overlay.getAttribute === 'function' && overlay.getAttribute('aria-hidden') === 'false') {
+        overlay.setAttribute('aria-hidden', 'true');
+    }
+}
+
+(function bindStaticModalDismissHandlers() {
+    if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') {
+        return;
+    }
+
+    // Bubbling-phase backdrop click for static .modal-overlay.active (never touches .modern-modal-overlay)
+    document.addEventListener('click', function (e) {
+        const target = e && e.target;
+        if (!target || typeof target.closest !== 'function') return;
+        if (target.closest('.modern-modal-overlay')) return;
+
+        const overlay = target.closest('.modal-overlay.active');
+        if (!overlay || e.target !== overlay) return;
+        if (overlay.dataset && overlay.dataset.staticBackdrop === 'true') return;
+        if (typeof overlay.getAttribute === 'function' && overlay.getAttribute('data-static-backdrop') === 'true') return;
+
+        closeStaticModalOverlay(overlay);
+    }, false);
+
+    // Bubbling-phase ESC handler for static .modal-overlay.active when no .modern-modal-overlay is active
+    document.addEventListener('keydown', function (e) {
+        if (!e || e.key !== 'Escape') return;
+        if (typeof document.querySelector === 'function' && document.querySelector('.modern-modal-overlay.active')) {
+            return;
+        }
+        if (typeof document.querySelectorAll !== 'function') return;
+
+        const activeStaticModals = document.querySelectorAll('.modal-overlay.active');
+        if (!activeStaticModals || activeStaticModals.length === 0) return;
+
+        const topModal = activeStaticModals[activeStaticModals.length - 1];
+        if (topModal && (!topModal.classList || !topModal.classList.contains('modern-modal-overlay'))) {
+            closeStaticModalOverlay(topModal);
+        }
+    }, false);
+})();
 
 // ============================================

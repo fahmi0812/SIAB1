@@ -20,7 +20,7 @@ SIAB1 adalah platform ujian CBT berbasis browser & Android Native Kiosk untuk se
 ## Commands
 - `python3 -m pytest -q tests` — full backend & contract regression tests
 - `python3 -m pytest -q tests/test_native_kiosk_contract.py tests/test_native_lean_exam_modules.py tests/test_frontend_bundle_sync.py tests/test_nginx_static_offload.py` — tes kontrak cepat tanpa DB penuh
-- `bash scripts/verify_frontend_bundles.sh` — verifikasi 28 bundle JS sinkron dengan modul sumber
+- `bash scripts/verify_frontend_bundles.sh` — verifikasi 13 bundle JS aktif sinkron dengan modul sumber
 - `node --check static/js/exam-system.js` — cek sintaks bundle JS ujian
 - `(cd go && go test ./... && go vet ./... && go build ./cmd/server)` — tes, vet, dan build Go hot-path
 - `(cd android-kiosk && ./gradlew :app:compileDebugKotlin :app:lintDebug --no-daemon)` — compile & lint Android Native Kiosk
@@ -29,7 +29,7 @@ SIAB1 adalah platform ujian CBT berbasis browser & Android Native Kiosk untuk se
 
 ## Rules
 - Rencanakan perubahan maksimal 3 langkah singkat sebelum menulis kode; jangan menebak diam-diam bila spesifikasi ambigu.
-- **Jangan edit bundle JS hasil generate langsung** (28 file di `scripts/frontend_bundle_registry.csv`); edit modul sumber lalu jalankan `scripts/build_*_bundle.sh` dan `scripts/verify_frontend_bundles.sh`.
+- **Jangan edit bundle JS hasil generate langsung** (13 bundle aktif di `scripts/frontend_bundle_registry.csv`); edit modul sumber lalu jalankan `scripts/build_*_bundle.sh` dan `scripts/verify_frontend_bundles.sh`.
 - Di FastAPI, wajib pisahkan `get_db_read()` (query baca) dan `get_db_write()` (operasi tulis).
 - Di halaman siswa & Android Kiosk, **jangan** menambah `backdrop-filter` / animasi `infinite` atau menaruh I/O disk/kripto di UI thread.
 - **Jangan** mengedit `.env*`, mencetak secret/token/private key/IP VPS nyata ke kode atau dokumen.

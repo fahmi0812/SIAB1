@@ -1,40 +1,29 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
-    </script>
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <title>Dashboard - Admin Panel | SIAB1</title>
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
-    <!-- Responsive Design -->
-    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
-</head>
+{% block title %}Dashboard - Admin Panel{% endblock %}
 
-<body class="preload">
-    <script>
-        window.addEventListener('load', () => {
-            document.body.classList.remove('preload');
-        });
-    </script>
-    <div class="app-container">
-        <!-- Sidebar - Loaded via JavaScript -->
-        <div id="sidebar-container"></div>
+{% block styles %}
+    <style>
+        .quick-action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
 
-        <!-- Toast Notifications Container -->
-        <div id="toast-container"></div>
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
 
+            to {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+        }
+    </style>
+{% endblock %}
 
-
-        <!-- Main Content -->
-        <main class="main-content">
+{% block content %}
             <div class="page-header">
                 <h1 class="page-title">Dashboard</h1>
                 <div class="header-actions">
@@ -155,13 +144,6 @@
                 </div>
             </div>
 
-            <style>
-                .quick-action-card:hover {
-                    transform: translateY(-5px);
-                    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-                }
-            </style>
-
             <!-- Recent Exams -->
             <div class="card">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
@@ -195,18 +177,11 @@
                     </table>
                 </div>
             </div>
-        </main>
-    </div>
-    <script src="/static/js/mobile-nav.js"></script>
-    <!-- SSS+++++ Performance Optimizer -->
-    <script src="/static/js/performance-optimizer.js?v=20261126-ui4"></script>
-    <script src="/static/js/api.js?v=20261126-ui4"></script>
-    <script src="/static/js/auth.js"></script>
-    <script src="/static/js/profile-modal.js?v=20261126-ui4"></script>
-    <script src="/static/js/custom-confirm.js?v=20261126-ui4"></script>
-    <script src="/static/js/header-user.js"></script>
-    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
-    <script src="/static/js/dashboard-widgets.js"></script>
+{% endblock %}
+
+{% block scripts %}
+    <script src="/static/js/profile-modal.js?v=20261126-ui5"></script>
+    <script src="/static/js/dashboard-widgets.js?v=20261126-ui5"></script>
     <script>
         // Check auth
         if (!auth.requireAuth(['admin', 'developer', 'teacher'])) {
@@ -231,7 +206,7 @@
         }
         // ========================================
 
-        // Logout handler - REMOVED: Already handled in header-user.js
+        // Logout handler handled by admin-core.js
 
         // Profile button handler - open profile modal
         const profileBtn = document.querySelector('.dropdown-item[href="#"]:not(#logout-btn-2)');
@@ -405,19 +380,4 @@
             if (addUserAction) addUserAction.style.display = 'none';
         }
     </script>
-    <style>
-        @keyframes fadeOut {
-            from {
-                opacity: 1;
-                transform: translateY(0);
-            }
-
-            to {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-        }
-    </style>
-</body>
-
-</html>
+{% endblock %}

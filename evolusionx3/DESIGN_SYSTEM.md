@@ -1,6 +1,6 @@
 # DESIGN SYSTEM — SIAB1
 
-> Dokumen sistem desain terpadu **Warm Paper 60-30-10 + Cheerful Tangerine** pasca-redesign `evolusionx3`, terverifikasi langsung dari `static/css/tokens.css`, `static/css/siab1-core.css`, `static/css/icons.css`, `static/css/*.css`, `templates/**/*.html`, `static/components/sidebar.html`, `static/js/sidebar-loader.js`, dan `android-kiosk/app/src/main/res/`.
+> Dokumen sistem desain terpadu **Warm Paper 60-30-10 + Cheerful Tangerine** pasca-redesign `evolusionx3`, terverifikasi langsung dari `static/css/tokens.css`, `static/css/siab1-core.css`, `static/css/icons.css`, `static/css/*.css`, `templates/**/*.html`, `templates/admin/layout.html`, `templates/admin/_sidebar.html`, `static/js/admin-core.js`, `static/js/api.js`, `static/js/modern-modals.js`, dan `android-kiosk/app/src/main/res/`.
 
 ---
 
@@ -9,8 +9,8 @@
 Seluruh antarmuka web SIAB1 kini mengacu pada satu fondasi stylesheet terpusat (menggantikan 4 nilai `--primary` dan 3 latar gelap yang sebelumnya terpecah):
 
 - **`static/css/tokens.css`** — deklarasi `@layer reset, tokens, base, components, utilities;`, color primitives light/dark, semantic tokens berbasis `light-dark()`, fallback WebView lama, skala tipografi, spacing, radius, elevasi, dan `--target-size`.
-- **`static/css/siab1-core.css`** — reset berlayer, base typography & layout (`100dvh`, `scroll-padding-bottom`, `:focus-visible`, `[inert]`, `prefers-reduced-motion`), komponen terpadu (native `<dialog>`, tombol, form, card, badge, alert, `@container` responsive tables), serta utility classes (termasuk `.cv-auto`).
-- **`static/css/icons.css`** — sistem ikon lokal berbasis CSS `mask-image` SVG inline yang mencakup **251/251** ikon `.fa-*` (termasuk utilitas ukuran `.fa-xs` s.d. `.fa-5x`, `.fa-4x`/`.fa-5x` tersedia penuh) di seluruh template dan 28 bundle JS (`0` ketergantungan CDN Font Awesome).
+- **`static/css/siab1-core.css`** — reset berlayer, base typography & layout (`100dvh`, `scroll-padding-bottom`, `:focus-visible`, `[inert]`, `prefers-reduced-motion`), komponen terpadu (native `<dialog>`, tombol, form, `.toggle-switch` terkonsolidasi, card, badge, alert, empty-state, toast container, `@container` responsive tables), serta utility classes (termasuk `.cv-auto`).
+- **`static/css/icons.css`** — sistem ikon lokal berbasis CSS `mask-image` SVG inline yang mencakup **251/251** ikon `.fa-*` (termasuk utilitas ukuran `.fa-xs` s.d. `.fa-5x`, `.fa-4x`/`.fa-5x` tersedia penuh) di seluruh template dan 13 bundle JS aktif (`0` ketergantungan CDN Font Awesome).
 
 ### Palet 60-30-10: Warm Paper + Cheerful Tangerine (Zero Biru/Ungu)
 
@@ -67,7 +67,7 @@ Proporsi visual dirancang untuk keterbacaan ujian jangka panjang (60% canvas War
 ## 3. Dependensi Aset & Kebijakan CDN
 
 - **Zero UI CDN**: Bootstrap 5.3, Font Awesome CDN (`cdnjs`), dan Google Fonts CDN (`fonts.googleapis.com`) telah dihapus sepenuhnya dari seluruh **27 template web**.
-- **Ikon Lokal (`static/css/icons.css`)**: 251/251 ikon `.fa-*` dirender lokal melalui SVG `data:image/svg+xml` pada CSS `mask-image` (`~66 KB` uncompressed / `~8,4 KB` gzip), mempertahankan kompatibilitas penuh dengan seluruh markup dan 28 bundle JS di `scripts/frontend_bundle_registry.csv`.
+- **Ikon Lokal (`static/css/icons.css`)**: 251/251 ikon `.fa-*` dirender lokal melalui SVG `data:image/svg+xml` pada CSS `mask-image` (`~66 KB` uncompressed / `~8,4 KB` gzip), mempertahankan kompatibilitas penuh dengan seluruh markup dan 13 bundle JS aktif di `scripts/frontend_bundle_registry.csv`.
 - **CDN Fungsional Tersisa (Khusus Panel Admin/Analitik)**:
   - `Chart.js` — hanya dimuat di `admin/violations.html`, `admin/analytics.html`, `admin/system-monitor.html` (`4.4.0`), `admin/exam-analytics.html`, dan `admin/activity.html`.
   - `Cropper.js` (`1.6.1`) — hanya dimuat di `admin/settings.html`, `admin/exam-builder.html`, `admin/exams.html`, `admin/media.html`, `admin/violations.html`, dan `admin/exam-analytics.html`.
@@ -77,11 +77,11 @@ Proporsi visual dirancang untuk keterbacaan ujian jangka panjang (60% canvas War
 
 ## 4. Inventarisasi Layar Web & Android Native Kiosk
 
-### 4.1 Template Web (`templates/` — 27 file + 1 komponen sidebar)
-Seluruh 27 template, 9 CSS spesifik halaman (`admin.css`, `admin/monitoring.css`, `student.css`, `exam.css`, `exam-builder.css`, `empty-state.css`, `notifications.css`, `responsive.css`, `utilities.css`), serta `static/components/sidebar.html` & `static/js/sidebar-loader.js` telah dimigrasikan ke `tokens.css` + `siab1-core.css` + `icons.css`:
-- **Base & Komponen**: `templates/base.html`, `static/components/sidebar.html`, `static/js/sidebar-loader.js`, `static/sw.js` (`CACHE_NAME = 'exam-system-v20261126-ui3'`), serta seluruh aset CSS/JS UI redesign menggunakan cache-buster `?v=20261126-ui3` (catatan: `auth.js` tetap `?v=20260226-hotfix1` di `sw.js`).
+### 4.1 Template Web (`templates/` — 27 file + Konsolidasi Admin Shell & Deep Modules)
+Seluruh 27 template dan 6 CSS spesifik halaman (`admin.css`, `admin/monitoring.css`, `student.css`, `exam.css`, `exam-builder.css`, `responsive.css`) telah dimigrasikan ke `tokens.css` + `siab1-core.css` + `icons.css` (`empty-state.css`, `notifications.css`, dan `utilities.css` dilebur ke `siab1-core.css`, termasuk konsolidasi komponen `.toggle-switch`):
+- **Admin Shell & Deep Modules**: `templates/admin/layout.html` + partial SSR `templates/admin/_sidebar.html` + `static/js/admin-core.js` menjadi satu sumber shell admin (menggantikan `templates/base.html`, `static/components/sidebar.html`, dan `sidebar-loader.js` pada 18 halaman admin bersidebar yang mewarisi `layout.html` + 1 halaman login standalone `admin/index.html` = 19 halaman admin; ditambah `layout.html` & `_sidebar.html`). Notifikasi Toast disatukan melalui satu implementasi di `static/js/api.js` (`window.showToast`), sedangkan dialog Modal/Confirm/Prompt disatukan di `static/js/modern-modals.js`. Seluruh aset CSS/JS web (termasuk `auth.js`) dan `static/sw.js` (`CACHE_NAME = 'exam-system-v20261126-ui5'`) diseragamkan menggunakan cache-buster `?v=20261126-ui5`.
 - **Student (4)**: `student/index.html` (login), `student/dashboard.html` (daftar/join ujian + native `<dialog>` `#start-modal`, `#logout-modal`), `student/exam.html` (pengerjaan ujian + native `<dialog>` `#navigator-modal`, bersih dari ~745 baris inline CSS & blok legacy `#sidebar-panel`/`#question-container`), `student/result.html` (hasil).
-- **Admin/Control (20)**: `admin/layout.html`, `admin/index.html` (login portal tanpa partikel animasi), `admin/users.html`, `admin/bulk-users.html`, `admin/system-monitor.html`, `admin/seb-builder.html`, `admin/settings.html`, `admin/dashboard.html`, `admin/exam-builder.html`, `admin/exam-templates.html`, `admin/grading.html`, `admin/analytics.html`, `admin/exam-analytics.html`, `admin/activity.html`, `admin/media.html`, `admin/monitoring.html`, `admin/exams.html`, `admin/results.html`, `admin/violations.html`, `admin/account-security.html`.
+- **Admin/Control (21 file = 18 halaman admin bersidebar mewarisi `layout.html` + 1 halaman login standalone `admin/index.html` = 19 halaman admin; ditambah `layout.html` & `_sidebar.html`)**: `admin/layout.html`, `admin/_sidebar.html`, `admin/index.html` (login portal tanpa partikel animasi), `admin/users.html`, `admin/bulk-users.html`, `admin/system-monitor.html`, `admin/seb-builder.html`, `admin/settings.html`, `admin/dashboard.html`, `admin/exam-builder.html`, `admin/exam-templates.html`, `admin/grading.html`, `admin/analytics.html`, `admin/exam-analytics.html`, `admin/activity.html`, `admin/media.html`, `admin/monitoring.html`, `admin/exams.html`, `admin/results.html`, `admin/violations.html`, `admin/account-security.html`.
 - **SEB Legacy (2)**: `seb/landing.html`, `seb/downloads.html`.
 
 ### 4.2 Layar Native Android Kiosk (`android-kiosk/app/src/main/res/`)

@@ -1,24 +1,12 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
-    </script>
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <title>Pengaturan - Admin Panel | SIAB1</title>
+{% block title %}Pengaturan - Admin Panel{% endblock %}
 
-    <!-- Core CSS -->
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/utilities.css?v=20261126-ui4">
+{% block head_extra %}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+{% endblock %}
+
+{% block styles %}
     <style>
         /* Backup Card Styles */
         .backup-option {
@@ -191,16 +179,9 @@
             color: var(--text-muted) !important;
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
-    <div class="app-container">
-        <div id="sidebar-container"></div>
-
-        <!-- Toast Notifications Container -->
-        <div id="toast-container"></div>
-
-        <main class="main-content">
+{% block content %}
             <div class="page-header">
                 <h1 class="page-title"><i class="fas fa-cog" style="color: var(--primary);"></i> Pengaturan Sistem</h1>
             </div>
@@ -858,13 +839,10 @@
                     </button>
                 </div>
             </div>
-        </main>
-    </div>
+{% endblock %}
 
-    <script src="/static/js/api.js?v=20261126-ui4"></script>
-    <script src="/static/js/auth.js"></script>
+{% block scripts %}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
     <script>
         auth.requireAuth(['admin', 'developer']);
 
@@ -1717,13 +1695,6 @@
             }
         }
 
-        // Escape HTML
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML.replace(/\n/g, '<br>');
-        }
-
         // Send broadcast
         if (broadcastForm) {
             broadcastForm.addEventListener('submit', async function (e) {
@@ -1863,10 +1834,4 @@
         `;
         document.head.appendChild(styleSheet);
     </script>
-
-    <!-- Modern Modals Library (Standalone) -->
-    <script src="/static/js/modern-modals.js?v=20261126-ui4"></script>
-    <script src="/static/js/universal-modal-fix.js"></script>
-</body>
-
-</html>
+{% endblock %}

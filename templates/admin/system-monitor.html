@@ -1,24 +1,13 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
-    </script>
-    <title>System Monitor - SIAB1</title>
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
+{% block title %}System Monitor{% endblock %}
 
+{% block head_extra %}
     <!-- Chart.js for real-time graphs -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
 
+{% block styles %}
     <style>
         /* System Monitor - Warm Paper 60-30-10 + Cheerful Tangerine */
         .monitor-grid {
@@ -316,21 +305,9 @@
             }
         }
     </style>
-</head>
+{% endblock %}
 
-<body class="preload">
-    <script>
-        window.addEventListener('load', () => {
-            document.body.classList.remove('preload');
-        });
-    </script>
-
-    <div class="app-container">
-        <!-- Sidebar -->
-        <div id="sidebar-container"></div>
-
-        <!-- Main Content -->
-        <main class="main-content">
+{% block content %}
             <div class="page-header">
                 <h1 class="page-title">
                     <i class="fas fa-chart-line" style="margin-right: 0.5rem; color: var(--primary);"></i>
@@ -499,15 +476,9 @@
                     <canvas id="cpuMemoryChart"></canvas>
                 </div>
             </div>
-        </main>
-    </div>
+{% endblock %}
 
-    <!-- Scripts -->
-    <script src="/static/js/mobile-nav.js"></script>
-    <script src="/static/js/api.js?v=20261126-ui4"></script>
-    <script src="/static/js/auth.js"></script>
-    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
-
+{% block scripts %}
     <script>
         // Check auth - Admin only for system monitor
         (async function () {
@@ -854,6 +825,4 @@
             });
         }
     </script>
-</body>
-
-</html>
+{% endblock %}

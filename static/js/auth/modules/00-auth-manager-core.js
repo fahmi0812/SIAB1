@@ -126,7 +126,9 @@ class AuthManager {
         }
         // 3. Fallback to native browser confirm
         else {
-            confirmed = confirm('Apakah Anda yakin ingin logout?');
+            confirmed = typeof window.confirm === 'function'
+                ? window.confirm('Apakah Anda yakin ingin logout?')
+                : (typeof confirm === 'function' ? confirm('Apakah Anda yakin ingin logout?') : false);
         }
 
         if (confirmed) {

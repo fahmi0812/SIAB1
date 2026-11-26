@@ -1,0 +1,92 @@
+{# Admin Sidebar Navigation Partial (SSR, no inline script) #}
+<aside class="sidebar" id="main-sidebar" aria-label="Navigasi Admin">
+    <div class="sidebar-header">
+        <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+        <h1>SIAB1</h1>
+    </div>
+
+    <ul class="nav-menu" id="nav-menu">
+        <!-- 1. Dashboard - All Roles except gurupengawas -->
+        <li class="nav-item" id="menu-dashboard">
+            <a href="/admin/dashboard.html" class="nav-link" data-page="dashboard">
+                <i class="fas fa-gauge-high" aria-hidden="true"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+
+        <!-- 2. Ujian & Soal - Admin & Teacher -->
+        <li class="nav-item has-submenu admin-teacher-only" id="menu-exam-management">
+            <a href="javascript:void(0)" class="nav-link submenu-toggle" data-page="exams" data-submenu="exams" aria-expanded="false">
+                <i class="fas fa-folder-open" aria-hidden="true"></i>
+                <span>Ujian &amp; Soal</span>
+                <i class="fas fa-chevron-down submenu-arrow" aria-hidden="true"></i>
+            </a>
+            <ul class="submenu">
+                <li><a href="/admin/exams.html" data-page="exams"><i class="fas fa-list-check" aria-hidden="true"></i> Manajemen Ujian</a></li>
+                <li><a href="/admin/exam-templates.html" data-page="exam-templates"><i class="fas fa-file-circle-plus" aria-hidden="true"></i> Template Ujian</a></li>
+            </ul>
+        </li>
+
+        <!-- 3. Hasil & Analitik - Admin & Teacher -->
+        <li class="nav-item has-submenu admin-teacher-only" id="menu-results-analytics">
+            <a href="javascript:void(0)" class="nav-link submenu-toggle" data-page="results" data-submenu="results" aria-expanded="false">
+                <i class="fas fa-chart-column" aria-hidden="true"></i>
+                <span>Hasil &amp; Analitik</span>
+                <i class="fas fa-chevron-down submenu-arrow" aria-hidden="true"></i>
+            </a>
+            <ul class="submenu">
+                <li><a href="/admin/results.html" data-page="results"><i class="fas fa-square-poll-vertical" aria-hidden="true"></i> Semua Hasil</a></li>
+                <li><a href="/admin/grading.html" data-page="grading"><i class="fas fa-pen-to-square" aria-hidden="true"></i> Penilaian Manual</a></li>
+                <li class="admin-only"><a href="/admin/analytics.html" data-page="analytics"><i class="fas fa-chart-pie" aria-hidden="true"></i> Statistik &amp; Laporan</a></li>
+                <li><a href="/admin/exam-analytics.html" data-page="exam-analytics"><i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i> Analitik Ujian</a></li>
+            </ul>
+        </li>
+
+        <!-- 4. Pengguna & Monitor - Admin, Teacher & Pengawas -->
+        <li class="nav-item has-submenu admin-teacher-only" id="menu-users-monitor">
+            <a href="javascript:void(0)" class="nav-link submenu-toggle" data-page="users" data-submenu="users" aria-expanded="false">
+                <i class="fas fa-users-gear" aria-hidden="true"></i>
+                <span>Pengguna &amp; Monitor</span>
+                <i class="fas fa-chevron-down submenu-arrow" aria-hidden="true"></i>
+            </a>
+            <ul class="submenu">
+                <li class="admin-only"><a href="/admin/users.html" data-page="users"><i class="fas fa-users" aria-hidden="true"></i> Manajemen Pengguna</a></li>
+                <li class="admin-only"><a href="/admin/system-monitor.html" data-page="system-monitor"><i class="fas fa-server" aria-hidden="true"></i> System Monitor</a></li>
+                <li><a href="/admin/monitoring.html" data-page="monitoring"><i class="fas fa-computer" aria-hidden="true"></i> Sesi Aktif</a></li>
+                <li class="admin-only"><a href="/admin/violations.html" data-page="violations"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Pelanggaran</a></li>
+            </ul>
+        </li>
+
+        <!-- 5. Pengaturan - Admin & Developer Only -->
+        <li class="nav-item admin-only has-submenu" id="settings-menu-container">
+            <a href="javascript:void(0)" class="nav-link submenu-toggle" data-page="settings" data-submenu="settings" aria-expanded="false">
+                <i class="fas fa-gears" aria-hidden="true"></i>
+                <span>Pengaturan</span>
+                <i class="fas fa-chevron-down submenu-arrow" aria-hidden="true"></i>
+            </a>
+            <ul class="submenu">
+                <li id="settings-general-item" style="display: none;"><a href="/admin/settings.html" data-page="settings"><i class="fas fa-sliders" aria-hidden="true"></i> Umum</a></li>
+                <li><a href="/admin/account-security.html" data-page="account-security"><i class="fas fa-shield-halved" aria-hidden="true"></i> Keamanan Akun</a></li>
+                {% if feature_flags is defined and feature_flags.seb_desktop_legacy_enabled %}
+                <li><a href="/admin/seb-builder.html" data-page="seb-builder"><i class="fas fa-screwdriver-wrench" aria-hidden="true"></i> SEB Legacy PC</a></li>
+                {% endif %}
+                <li><a href="/admin/activity.html" data-page="activity"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Log Aktivitas</a></li>
+            </ul>
+        </li>
+    </ul>
+
+    <div class="sidebar-footer">
+        <button type="button" class="nav-link sidebar-theme-toggle" id="sidebar-theme-toggle" aria-pressed="false" aria-label="Ganti tema tampilan">
+            <i class="fas fa-lightbulb" aria-hidden="true"></i>
+            <span>Mode Gelap</span>
+        </button>
+        <a href="#" class="nav-link logout-link" id="logout-btn" aria-label="Logout">
+            <i class="fas fa-right-from-bracket" aria-hidden="true"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+</aside>
+<button type="button" class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Buka menu" aria-expanded="false" aria-controls="main-sidebar">
+    <i class="fas fa-bars" aria-hidden="true"></i>
+</button>
+<div class="mobile-overlay" id="mobile-overlay" aria-hidden="true"></div>

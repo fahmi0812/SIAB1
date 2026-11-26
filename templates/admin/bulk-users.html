@@ -1,20 +1,8 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <script>
-      try { if (localStorage.getItem('siab1_theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
-    </script>
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <title>Tambah User Massal - Admin Panel | SIAB1</title>
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/icons.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/admin.css?v=20261126-ui4">
-    <link rel="stylesheet" href="/static/css/responsive.css?v=20261126-ui4">
+{% block title %}Tambah User Massal - Admin Panel{% endblock %}
+
+{% block styles %}
     <style>
         /* Spreadsheet Specific Styles matching Warm Paper tokens */
         .spreadsheet-container {
@@ -207,23 +195,9 @@
             visibility: visible;
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
-    <div class="app-container">
-        <!-- Sidebar -->
-        <div id="sidebar-container"></div>
-        <div id="toast-container"></div>
-
-        <!-- Loading Overlay -->
-        <div id="loading-overlay" class="loading-overlay">
-            <div class="spinner" style="width: 50px; height: 50px; border-width: 4px; margin-bottom: 1rem;"></div>
-            <div style="font-size: 1.1rem; font-weight: 500;">Menyimpan Data...</div>
-            <div style="color: rgba(255, 255, 255, 0.85); font-size: 0.9rem;" id="loading-progress">Mohon tunggu sebentar
-            </div>
-        </div>
-
-        <main class="main-content">
+{% block content %}
             <div class="page-header">
                 <h1 class="page-title">
                     <i class="fas fa-users-cog" style="color: var(--cta-primary);"></i> Input User Massal
@@ -327,17 +301,19 @@
                         dikosongkan (Auto-Fill)</div>
                 </div>
             </div>
-        </main>
+{% endblock %}
+
+{% block modals %}
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="spinner" style="width: 50px; height: 50px; border-width: 4px; margin-bottom: 1rem;"></div>
+        <div style="font-size: 1.1rem; font-weight: 500;">Menyimpan Data...</div>
+        <div style="color: rgba(255, 255, 255, 0.85); font-size: 0.9rem;" id="loading-progress">Mohon tunggu sebentar
+        </div>
     </div>
+{% endblock %}
 
-    <!-- Scripts -->
-    <script src="/static/js/api.js?v=20261126-ui4"></script>
-    <script src="/static/js/auth.js?v=20260423-devmenu1"></script>
-    <script src="/static/js/sidebar-loader.js?v=20261126-ui4"></script>
-    <!-- Modern Modal Library -->
-    <script src="/static/js/modern-modals.js?v=20261126-ui4"></script>
-    <script src="/static/js/universal-modal-fix.js"></script>
-
+{% block scripts %}
     <script>
         // Check Auth
         if (!auth.requireAuth(['admin', 'developer'])) {
@@ -629,6 +605,4 @@
             }
         }
     </script>
-</body>
-
-</html>
+{% endblock %}
