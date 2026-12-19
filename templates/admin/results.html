@@ -4,14 +4,18 @@
 
 {% block styles %}
     <style>
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
         .exam-card.selected {
             background: var(--cta-primary-soft) !important;
-            box-shadow: var(--shadow-sm) !important;
+            border-color: var(--action-primary) !important;
         }
 
         .exam-card.selected:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md) !important;
+            border-color: var(--action-primary-hover) !important;
         }
 
         /* Fix for export dropdown visibility - POSITION FIXED to escape overflow:hidden */
@@ -21,8 +25,7 @@
             visibility: visible !important;
             transform: none !important;
             background: var(--bg-surface) !important;
-            border: 1px solid var(--border-subtle) !important;
-            box-shadow: var(--shadow-md) !important;
+            border: 1.5px solid var(--border-control) !important;
             color: var(--text-primary) !important;
             position: fixed !important;
             z-index: 9999 !important;
@@ -110,9 +113,9 @@
             <div id="exam-cards-section" style="margin-bottom: 1.5rem;">
                 <div
                     style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
-                    <h3 style="margin: 0; font-size: 1rem; color: var(--text-secondary);">
-                        <i class="fas fa-bolt" style="color: var(--warning);"></i> Pilih Ujian
-                    </h3>
+                    <h2 style="margin: 0; font-size: 1.0625rem; color: var(--text-primary);">
+                        <i class="fas fa-bolt" style="color: var(--warning);" aria-hidden="true"></i> Pilih Ujian
+                    </h2>
                     <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
                         <!-- Bulk Selection Controls (hidden by default) -->
                         <div id="bulk-controls" style="display: none; gap: 0.5rem; align-items: center;">

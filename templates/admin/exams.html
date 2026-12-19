@@ -8,6 +8,11 @@
 
 {% block styles %}
     <style>
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
         /* Custom Confirmation Modal */
         .confirm-modal-overlay {
             position: fixed;
@@ -204,7 +209,7 @@
         #archive-modal .modal {
             transform: scale(0.9) translateY(-20px);
             opacity: 0;
-            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: all 0.2s var(--ease-press, cubic-bezier(0.2, 0, 0, 1));
         }
 
         #archive-modal.active .modal {
@@ -561,7 +566,7 @@
             </div>
             <div class="modal-body">
                 <p style="margin-bottom: 1rem; color: var(--text-secondary);">APK resmi adalah runtime utama ujian siswa. Konfigurasi SEB ini hanya untuk fallback PC/Desktop legacy.</p>
-                <div style="margin-bottom: 1.5rem; padding: 0.85rem; background: var(--status-amber-soft); border-left: 4px solid var(--warning); border-radius: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                <div style="margin-bottom: 1.5rem; padding: 0.85rem; background: var(--status-amber-soft); border: 1.5px solid var(--status-telat-border); border-radius: 0.5rem; color: var(--status-amber-text); font-size: 0.9rem;">
                     <strong style="color: var(--warning);"><i class="fas fa-triangle-exclamation"></i> Opsional:</strong>
                     gunakan hanya jika panitia memang membuka sesi Windows/macOS/iOS lama.
                 </div>
