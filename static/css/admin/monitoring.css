@@ -623,10 +623,9 @@
 .status-card {
     padding: 1.5rem 1rem;
     background: var(--bg-surface-alt);
-    border: 1px solid var(--border-subtle);
+    border: 1.5px solid var(--border-subtle);
     border-radius: var(--radius-md);
     text-align: center;
-    border-bottom: 3px solid var(--border-control);
     transition: border-color var(--transition-fast);
     cursor: default;
 }
@@ -636,19 +635,19 @@
 }
 
 .status-card.status-active {
-    border-bottom-color: var(--status-green);
+    border-color: var(--status-green);
 }
 
 .status-card.status-ready {
-    border-bottom-color: var(--status-amber);
+    border-color: var(--status-amber);
 }
 
 .status-card.status-pending {
-    border-bottom-color: var(--status-red);
+    border-color: var(--status-red);
 }
 
 .status-card.status-finished {
-    border-bottom-color: var(--status-teal);
+    border-color: var(--status-teal);
 }
 
 .status-label {

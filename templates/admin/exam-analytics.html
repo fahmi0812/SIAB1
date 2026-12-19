@@ -10,6 +10,11 @@
 
 {% block styles %}
     <style>
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
         .analytics-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -146,9 +151,8 @@
             top: calc(100% + 8px);
             min-width: 210px;
             background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            border-radius: 0.75rem;
-            box-shadow: var(--shadow-md);
+            border: 1.5px solid var(--border-control);
+            border-radius: var(--radius-md);
             overflow: hidden;
             z-index: 120;
             display: none;
@@ -286,10 +290,9 @@
             width: min(560px, 100%);
             max-height: 86vh;
             overflow: hidden;
-            border-radius: 0.9rem;
-            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            border: 2px solid var(--border-control);
             background: var(--bg-surface);
-            box-shadow: var(--shadow-md);
         }
 
         .assessment-modal-header,
@@ -395,9 +398,9 @@
             <div id="tab-overview" class="tab-content">
                 <div id="overview-placeholder" class="card" style="text-align: center; padding: 3rem;">
                     <i class="fas fa-chart-pie"
-                        style="font-size: 4rem; color: var(--text-secondary); margin-bottom: 1rem;"></i>
-                    <h3>Pilih Ujian untuk Melihat Analitik</h3>
-                    <p style="color: var(--text-secondary);">Pilih ujian dari dropdown di atas untuk melihat statistik
+                        style="font-size: 3.5rem; color: var(--text-muted); margin-bottom: 1rem;" aria-hidden="true"></i>
+                    <h2 style="font-size: 1.125rem; margin-bottom: 0.5rem;">Pilih Ujian untuk Melihat Analitik</h2>
+                    <p style="color: var(--text-muted);">Pilih ujian dari dropdown di atas untuk melihat statistik
                         lengkap</p>
                 </div>
 
@@ -437,7 +440,7 @@
                     <div class="analytics-grid">
                         <!-- Score Distribution -->
                         <div class="card">
-                            <h3 style="margin-bottom: 1rem;"><i class="fas fa-chart-simple"></i> Distribusi Nilai</h3>
+                            <h2 style="font-size: 1.125rem; margin-bottom: 1rem;"><i class="fas fa-chart-simple" aria-hidden="true"></i> Distribusi Nilai</h2>
                             <div class="chart-container">
                                 <canvas id="distribution-chart"></canvas>
                             </div>
@@ -445,7 +448,7 @@
 
                         <!-- Score Range Stats -->
                         <div class="card">
-                            <h3 style="margin-bottom: 1rem;"><i class="fas fa-trophy"></i> Statistik Nilai</h3>
+                            <h2 style="font-size: 1.125rem; margin-bottom: 1rem;"><i class="fas fa-trophy" aria-hidden="true"></i> Statistik Nilai</h2>
                             <div style="display: grid; gap: 1rem;">
                                 <div class="performance-card"
                                     style="background: var(--bg-surface-alt); border-radius: 0.5rem;">
@@ -476,7 +479,7 @@
             <!-- Questions Tab -->
             <div id="tab-questions" class="tab-content">
                 <div class="card">
-                    <h3 style="margin-bottom: 1rem;"><i class="fas fa-list-check"></i> Analisis Tingkat Kesulitan Soal</h3>
+                    <h2 style="font-size: 1.125rem; margin-bottom: 1rem;"><i class="fas fa-list-check" aria-hidden="true"></i> Analisis Tingkat Kesulitan Soal</h2>
                     <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
                         Persentase jawaban benar per soal. Soal dengan nilai rendah mungkin terlalu sulit atau
                         membingungkan.
@@ -495,7 +498,7 @@
                 <div class="analytics-grid">
                     <!-- Class Performance -->
                     <div class="card">
-                        <h3 style="margin-bottom: 1rem;"><i class="fas fa-school"></i> Performa per Kelas</h3>
+                        <h2 style="font-size: 1.125rem; margin-bottom: 1rem;"><i class="fas fa-school" aria-hidden="true"></i> Performa per Kelas</h2>
                         <select id="class-select" class="form-control" style="margin-bottom: 1rem;" disabled>
                             <option value="">Pilih Ujian Dulu...</option>
                         </select>
@@ -509,7 +512,7 @@
 
                     <!-- Top Performers -->
                     <div class="card">
-                        <h3 style="margin-bottom: 1rem;"><i class="fas fa-award"></i> Top Performers</h3>
+                        <h2 style="font-size: 1.125rem; margin-bottom: 1rem;"><i class="fas fa-award" aria-hidden="true"></i> Top Performers</h2>
                         <div id="top-performers">
                             <div class="empty-state">
                                 <i class="fas fa-trophy"></i>
@@ -523,9 +526,9 @@
             <!-- Assessment Tab -->
             <div id="tab-assessment" class="tab-content">
                 <div class="card">
-                    <h3 style="margin-bottom: 0.6rem;">
-                        <i class="fas fa-file-signature"></i> Analisis Hasil Asesmen (PAN / PAP)
-                    </h3>
+                    <h2 style="font-size: 1.125rem; margin-bottom: 0.6rem;">
+                        <i class="fas fa-file-signature" aria-hidden="true"></i> Analisis Hasil Asesmen (PAN / PAP)
+                    </h2>
                     <p style="color: var(--text-secondary); margin-bottom: 1rem;">
                         Analisis asesmen menggunakan mode per-kelas atau gabungan kelas.
                         Gabungan kelas hanya tersedia untuk Ujian Akhir Madrasah.
@@ -1128,8 +1131,8 @@
         }
 
         function resolveThemeColor(varName, darkHex, lightHex) {
-            const isLight = document.documentElement.dataset.theme === 'light';
-            const fallback = isLight ? lightHex : darkHex;
+            const isDark = document.documentElement.dataset.theme === 'dark';
+            const fallback = isDark ? darkHex : lightHex;
             const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
             if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw) || /^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/i.test(raw)) {
                 return raw;
@@ -1152,12 +1155,12 @@
 
         function getChartPalette() {
             return {
-                series1: resolveThemeColor('--accent', '#C6F36B', '#3F6212'),
-                series2: resolveThemeColor('--accent-secondary', '#F7941D', '#92400E'),
-                series3: resolveThemeColor('--text-primary', '#F5F5F2', '#111111'),
-                danger: resolveThemeColor('--danger', '#FF5A4E', '#B91C1C'),
-                text: resolveThemeColor('--text-muted', '#9A9A96', '#5A5A55'),
-                grid: resolveThemeColor('--border', '#2E2E2E', '#D6D6CE')
+                series1: resolveThemeColor('--action-primary', '#6DC484', '#17592F'),
+                series2: resolveThemeColor('--status-amber', '#FDE68A', '#92400E'),
+                series3: resolveThemeColor('--status-teal', '#93C5FD', '#1E4970'),
+                danger: resolveThemeColor('--text-danger', '#FFA8A0', '#991B1B'),
+                text: resolveThemeColor('--text-muted', '#C4D2C5', '#36463E'),
+                grid: resolveThemeColor('--border-subtle', 'rgba(255, 255, 255, 0.18)', 'rgba(13, 42, 28, 0.16)')
             };
         }
 
@@ -2101,11 +2104,15 @@
             if (dropdown) dropdown.classList.remove('show');
         }
 
-        new MutationObserver(() => {
+        function syncExamAnalyticsChartTheme() {
             if (currentExamData && currentExamData.score_distribution) {
                 renderDistributionChart(currentExamData.score_distribution);
             }
-        }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        }
+
+        window.addEventListener('siab:theme-change', syncExamAnalyticsChartTheme);
+        new MutationObserver(syncExamAnalyticsChartTheme)
+            .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
         init();
     </script>

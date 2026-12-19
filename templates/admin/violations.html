@@ -1291,8 +1291,8 @@
         }
 
         function resolveThemeColor(varName, darkHex, lightHex) {
-            const isLight = document.documentElement.dataset.theme === 'light';
-            const fallback = isLight ? lightHex : darkHex;
+            const isDark = document.documentElement.dataset.theme === 'dark';
+            const fallback = isDark ? darkHex : lightHex;
             const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
             if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw) || /^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/i.test(raw)) {
                 return raw;
@@ -1315,13 +1315,13 @@
 
         function getChartPalette() {
             return {
-                series1: resolveThemeColor('--accent', '#C6F36B', '#3F6212'),
-                series2: resolveThemeColor('--accent-secondary', '#F7941D', '#92400E'),
-                series3: resolveThemeColor('--text-primary', '#F5F5F2', '#111111'),
-                danger: resolveThemeColor('--danger', '#FF5A4E', '#B91C1C'),
-                text: resolveThemeColor('--text-muted', '#9A9A96', '#5A5A55'),
-                grid: resolveThemeColor('--border', '#2E2E2E', '#D6D6CE'),
-                surface: resolveThemeColor('--bg-surface', '#1A1A1A', '#FFFFFF')
+                series1: resolveThemeColor('--action-primary', '#6DC484', '#17592F'),
+                series2: resolveThemeColor('--status-amber', '#FDE68A', '#92400E'),
+                series3: resolveThemeColor('--status-teal', '#93C5FD', '#1E4970'),
+                danger: resolveThemeColor('--text-danger', '#FFA8A0', '#991B1B'),
+                text: resolveThemeColor('--text-muted', '#C4D2C5', '#36463E'),
+                grid: resolveThemeColor('--border-subtle', 'rgba(255, 255, 255, 0.18)', 'rgba(13, 42, 28, 0.16)'),
+                surface: resolveThemeColor('--bg-surface', '#162A17', '#FFFFFF')
             };
         }
 
@@ -1796,12 +1796,16 @@
             }
         });
 
-        new MutationObserver(() => {
+        function syncViolationsChartsTheme() {
             if (dashboardData) {
                 renderTypesChart(dashboardData.by_type || {}, dashboardData.type_details || {});
                 renderTimelineChart(dashboardData.timeline || {});
             }
-        }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        }
+
+        window.addEventListener('siab:theme-change', syncViolationsChartsTheme);
+        new MutationObserver(syncViolationsChartsTheme)
+            .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
         init();
     </script>

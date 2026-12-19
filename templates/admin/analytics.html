@@ -92,15 +92,12 @@
         }
 
         .hero-btn.primary {
-            background: var(--cta-primary);
-            color: var(--on-accent);
-            box-shadow: var(--shadow-sm);
+            background: var(--action-primary);
+            color: var(--on-action-primary);
         }
 
         .hero-btn.primary:hover {
-            transform: translateY(-2px);
-            background: var(--cta-primary-hover);
-            box-shadow: var(--shadow-md);
+            background: var(--action-primary-hover);
         }
 
         .hero-btn.secondary {
@@ -149,9 +146,7 @@
         }
 
         .stat-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--cta-primary-border);
-            box-shadow: var(--shadow-md);
+            border-color: var(--action-primary);
         }
 
         .stat-header {
@@ -887,8 +882,8 @@
         }
 
         function resolveThemeColor(varName, darkHex, lightHex) {
-            const isLight = document.documentElement.dataset.theme === 'light';
-            const fallback = isLight ? lightHex : darkHex;
+            const isDark = document.documentElement.dataset.theme === 'dark';
+            const fallback = isDark ? darkHex : lightHex;
             const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
             if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw) || /^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/i.test(raw)) {
                 return raw;
@@ -911,14 +906,14 @@
 
         function getChartPalette() {
             return {
-                series1: resolveThemeColor('--accent', '#C6F36B', '#3F6212'),
-                series2: resolveThemeColor('--accent-secondary', '#F7941D', '#92400E'),
-                series3: resolveThemeColor('--text-primary', '#F5F5F2', '#111111'),
-                danger: resolveThemeColor('--danger', '#FF5A4E', '#B91C1C'),
-                text: resolveThemeColor('--text-muted', '#9A9A96', '#5A5A55'),
-                grid: resolveThemeColor('--border', '#2E2E2E', '#D6D6CE'),
-                surface: resolveThemeColor('--bg-surface', '#1A1A1A', '#FFFFFF'),
-                textPrimary: resolveThemeColor('--text-primary', '#F5F5F2', '#111111')
+                series1: resolveThemeColor('--action-primary', '#6DC484', '#17592F'),
+                series2: resolveThemeColor('--status-amber', '#FDE68A', '#92400E'),
+                series3: resolveThemeColor('--status-teal', '#93C5FD', '#1E4970'),
+                danger: resolveThemeColor('--text-danger', '#FFA8A0', '#991B1B'),
+                text: resolveThemeColor('--text-muted', '#C4D2C5', '#36463E'),
+                grid: resolveThemeColor('--border-subtle', 'rgba(255, 255, 255, 0.18)', 'rgba(13, 42, 28, 0.16)'),
+                surface: resolveThemeColor('--bg-surface', '#162A17', '#FFFFFF'),
+                textPrimary: resolveThemeColor('--text-primary', '#FFFFFF', '#0D2A1C')
             };
         }
 
@@ -1290,9 +1285,13 @@
             }
         }
 
-        new MutationObserver(() => {
+        function syncAnalyticsChartsTheme() {
             if (lastDailyTrend) renderSessionsChart(lastDailyTrend);
             if (lastViolationsChartOpts) renderViolationsChart(lastViolationsChartOpts);
-        }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        }
+
+        window.addEventListener('siab:theme-change', syncAnalyticsChartsTheme);
+        new MutationObserver(syncAnalyticsChartsTheme)
+            .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     </script>
 {% endblock %}

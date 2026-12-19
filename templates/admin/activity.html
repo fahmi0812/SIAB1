@@ -19,7 +19,6 @@
             margin-bottom: 1.5rem;
             position: relative;
             overflow: hidden;
-            box-shadow: var(--shadow-sm);
         }
 
         .hero-content {
@@ -165,34 +164,15 @@
         .stat-card-premium {
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-xl);
-            padding: 1.75rem;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
             position: relative;
             overflow: hidden;
-            transition: all 0.25s ease;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .stat-card-premium::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: var(--card-color);
-            opacity: 0;
-            transition: opacity 0.25s;
+            transition: border-color var(--dur-press) var(--ease-press);
         }
 
         .stat-card-premium:hover {
-            transform: translateY(-4px);
-            box-shadow: var(--shadow-md);
             border-color: var(--card-color);
-        }
-
-        .stat-card-premium:hover::before {
-            opacity: 1;
         }
 
         .stat-card-premium.primary {
@@ -246,9 +226,10 @@
         }
 
         .stat-value-premium {
-            font-family: var(--font-display);
-            font-size: 2.5rem;
-            font-weight: 800;
+            font-family: var(--font-sans);
+            font-variant-numeric: tabular-nums;
+            font-size: 2.25rem;
+            font-weight: 700;
             color: var(--text-primary);
             line-height: 1;
             margin-bottom: 0.5rem;
@@ -1617,8 +1598,8 @@
 
         // ===== CHART =====
         function resolveThemeColor(varName, darkHex, lightHex) {
-            const isLight = document.documentElement.dataset.theme === 'light';
-            const fallback = isLight ? lightHex : darkHex;
+            const isDark = document.documentElement.dataset.theme === 'dark';
+            const fallback = isDark ? darkHex : lightHex;
             const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
             if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw) || /^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/i.test(raw)) {
                 return raw;
@@ -1687,8 +1668,8 @@
             function showEmptyChart(ctx, canvas) {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-                const emptyTitleColor = resolveThemeColor('--text-primary', '#F5F5F2', '#111111');
-                const emptySubColor = resolveThemeColor('--text-muted', '#9A9A96', '#5A5A55');
+                const emptyTitleColor = resolveThemeColor('--text-primary', '#FFFFFF', '#0D2A1C');
+                const emptySubColor = resolveThemeColor('--text-muted', '#C4D2C5', '#36463E');
                 const centerX = canvas.width / 2;
                 const centerY = canvas.height / 2;
 
@@ -1703,12 +1684,12 @@
                 ctx.fillText(`Untuk periode ${currentDays} hari terakhir`, centerX, centerY + 25);
             }
 
-            const series1Color = resolveThemeColor('--accent', '#C6F36B', '#3F6212');
-            const series2Color = resolveThemeColor('--accent-secondary', '#F7941D', '#92400E');
-            const surfaceColor = resolveThemeColor('--bg-surface', '#1A1A1A', '#FFFFFF');
-            const textPrimaryColor = resolveThemeColor('--text-primary', '#F5F5F2', '#111111');
-            const tickColor = resolveThemeColor('--text-muted', '#9A9A96', '#5A5A55');
-            const gridColor = resolveThemeColor('--border', '#2E2E2E', '#D6D6CE');
+            const series1Color = resolveThemeColor('--action-primary', '#6DC484', '#17592F');
+            const series2Color = resolveThemeColor('--status-amber', '#FDE68A', '#92400E');
+            const surfaceColor = resolveThemeColor('--bg-surface', '#162A17', '#FFFFFF');
+            const textPrimaryColor = resolveThemeColor('--text-primary', '#FFFFFF', '#0D2A1C');
+            const tickColor = resolveThemeColor('--text-muted', '#C4D2C5', '#36463E');
+            const gridColor = resolveThemeColor('--border-subtle', 'rgba(255, 255, 255, 0.18)', 'rgba(13, 42, 28, 0.16)');
 
             const gradient = ctx.createLinearGradient(0, 0, 0, 300);
             gradient.addColorStop(0, withAlpha(series1Color, 0.18));
@@ -2024,11 +2005,15 @@
             // Initial load
             await Promise.all([loadStats(), loadLogs()]);
 
-            new MutationObserver(() => {
+            function syncActivityChartTheme() {
                 if (statsData) {
                     renderChart(statsData.daily_trend || []);
                 }
-            }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+            }
+
+            window.addEventListener('siab:theme-change', syncActivityChartTheme);
+            new MutationObserver(syncActivityChartTheme)
+                .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
         });
     </script>
 {% endblock %}

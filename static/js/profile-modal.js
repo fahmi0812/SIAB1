@@ -258,14 +258,13 @@
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            border: 4px solid var(--cta-primary-soft, rgba(198, 243, 107, 0.14));
-            box-shadow: var(--shadow-sm, 0 2px 6px rgba(0, 0, 0, 0.25));
+            border: 3px solid var(--border-control);
             margin-bottom: 1rem;
         }
         .profile-photo-initial {
             font-size: 3rem;
             font-weight: 700;
-            color: var(--on-accent, #111111);
+            color: var(--on-action-primary, #FFFFFF);
             text-transform: uppercase;
         }
         .profile-photo-preview img {
@@ -329,33 +328,41 @@
             transition: all 0.2s;
         }
         .profile-info-section .form-control:focus {
-            outline: none;
-            border-color: var(--cta-primary, #C6F36B);
-            box-shadow: var(--focus-ring, 0 0 0 3px rgba(198, 243, 107, 0.45));
+            outline: 3px solid var(--action-primary, #17592F);
+            outline-offset: 2px;
+            border-color: var(--action-primary, #17592F);
         }
         .profile-modal-footer {
             display: flex;
             justify-content: flex-end;
             gap: 0.75rem;
             padding: 1rem 1.5rem;
-            background: var(--bg-surface-alt, #242424);
-            border-top: 1px solid var(--border-subtle, #2E2E2E);
+            background: var(--bg-raised, #EBEBEB);
+            border-top: 1px solid var(--border-subtle, rgba(13, 42, 28, 0.16));
         }
 
-        /* Cropper.js custom styles */
+        /* Cropper.js custom styles (Light & Dark Forest AAA contrast, zero shadow) */
         .cropper-view-box,
         .cropper-face {
             border-radius: 50%;
         }
         .cropper-view-box {
-            box-shadow: 0 0 0 1px var(--cta-primary, #C6F36B);
-            outline: 0;
+            outline: 2px solid var(--action-primary, #17592F);
+            outline-offset: -1px;
+        }
+        .cropper-dashed {
+            border-color: var(--border-control, #5F6B64);
         }
         .cropper-line {
-            background-color: var(--cta-primary, #C6F36B);
+            background-color: var(--action-primary, #17592F);
         }
         .cropper-point {
-            background-color: var(--cta-primary, #C6F36B);
+            background-color: var(--action-primary, #17592F);
+            opacity: 1;
+        }
+        .cropper-modal {
+            background-color: var(--backdrop-scrim, rgba(13, 42, 28, 0.55));
+            opacity: 1;
         }
     </style>
     `;

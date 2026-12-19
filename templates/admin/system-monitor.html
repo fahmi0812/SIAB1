@@ -9,7 +9,7 @@
 
 {% block styles %}
     <style>
-        /* System Monitor - Charcoal Lime */
+        /* System Monitor - MAN 1 Rokan Hulu */
         .monitor-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -22,32 +22,13 @@
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
             padding: 1.25rem;
-            box-shadow: var(--shadow-sm);
-            transition: border-color var(--transition-base), box-shadow var(--transition-base), transform var(--transition-base);
+            transition: border-color var(--dur-press) var(--ease-press);
             position: relative;
             overflow: hidden;
         }
 
-        .metric-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: var(--cta-primary);
-            opacity: 0;
-            transition: opacity var(--transition-base);
-        }
-
         .metric-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--cta-primary-border);
-            box-shadow: var(--shadow-md);
-        }
-
-        .metric-card:hover::before {
-            opacity: 1;
+            border-color: var(--action-primary);
         }
 
         .metric-header {
@@ -111,8 +92,9 @@
         }
 
         .metric-value {
-            font-size: 2.25rem;
-            font-weight: 800;
+            font-size: 2.125rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
             color: var(--text-primary);
             line-height: 1;
             margin-bottom: 0.5rem;
@@ -196,7 +178,6 @@
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
             padding: 1.25rem;
-            box-shadow: var(--shadow-sm);
             margin-bottom: 1.5rem;
         }
 
@@ -227,13 +208,12 @@
             background: var(--bg-surface);
             padding: 0.75rem 1.25rem;
             border-radius: var(--radius-pill);
-            border: 1px solid var(--border-subtle);
-            box-shadow: var(--shadow-md);
+            border: 1.5px solid var(--border-control);
             display: none;
             align-items: center;
             gap: 0.75rem;
             font-size: 0.85rem;
-            color: var(--text-secondary);
+            color: var(--text-primary);
             z-index: 1000;
         }
 
@@ -250,12 +230,12 @@
 
         /* Alert Box */
         .alert-box {
-            background: var(--status-amber-soft);
-            border: 1px solid var(--status-amber);
-            border-left: 4px solid var(--status-amber);
+            background: var(--status-telat-bg);
+            border: 1.5px solid var(--status-telat-border);
             padding: 1rem 1.25rem;
             border-radius: var(--radius-md);
             margin-bottom: 1.5rem;
+            color: var(--status-telat-ink);
         }
 
         .alert-title {
@@ -492,8 +472,8 @@
 
         function initSystemMonitor() {
             function resolveThemeColor(varName, darkHex, lightHex) {
-                const isLight = document.documentElement.dataset.theme === 'light';
-                const fallback = isLight ? lightHex : darkHex;
+                const isDark = document.documentElement.dataset.theme === 'dark';
+                const fallback = isDark ? darkHex : lightHex;
                 const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
                 if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw) || /^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/i.test(raw)) {
                     return raw;
@@ -537,16 +517,16 @@
 
             function getChartPalette() {
                 return {
-                    series1Color: resolveThemeColor('--accent', '#C6F36B', '#3F6212'),
-                    series2Color: resolveThemeColor('--accent-secondary', '#F7941D', '#92400E'),
-                    chartTextColor: resolveThemeColor('--text-muted', '#9A9A96', '#5A5A55'),
-                    chartGridColor: resolveThemeColor('--border', '#2E2E2E', '#D6D6CE'),
-                    tooltipBg: resolveThemeColor('--bg-surface', '#1A1A1A', '#FFFFFF'),
-                    tooltipTitle: resolveThemeColor('--text-primary', '#F5F5F2', '#111111')
+                    series1Color: resolveThemeColor('--action-primary', '#6DC484', '#17592F'),
+                    series2Color: resolveThemeColor('--status-teal', '#93C5FD', '#1E4970'),
+                    chartTextColor: resolveThemeColor('--text-muted', '#C4D2C5', '#36463E'),
+                    chartGridColor: resolveThemeColor('--border-subtle', 'rgba(255, 255, 255, 0.18)', 'rgba(13, 42, 28, 0.16)'),
+                    tooltipBg: resolveThemeColor('--bg-surface', '#162A17', '#FFFFFF'),
+                    tooltipTitle: resolveThemeColor('--text-primary', '#FFFFFF', '#0D2A1C')
                 };
             }
 
-            // Initialize charts with Charcoal Lime CSS tokens
+            // Initialize charts with MAN 1 Rokan Hulu CSS tokens
             const ctx = document.getElementById('cpuMemoryChart').getContext('2d');
             const maxDataPoints = 12; // 60 seconds / 5 second intervals
             const pal = getChartPalette();
@@ -880,7 +860,7 @@
                 updateMetrics();
             });
 
-            new MutationObserver(() => {
+            function syncSystemMonitorChartTheme() {
                 const nextPal = getChartPalette();
                 cpuMemoryChart.data.datasets[0].borderColor = nextPal.series1Color;
                 cpuMemoryChart.data.datasets[0].backgroundColor = withAlpha(nextPal.series1Color, 0.16);
@@ -898,7 +878,11 @@
                 cpuMemoryChart.options.plugins.tooltip.bodyColor = nextPal.chartTextColor;
                 cpuMemoryChart.options.plugins.tooltip.borderColor = nextPal.chartGridColor;
                 cpuMemoryChart.update('none');
-            }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+            }
+
+            window.addEventListener('siab:theme-change', syncSystemMonitorChartTheme);
+            new MutationObserver(syncSystemMonitorChartTheme)
+                .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
         }
     </script>
 {% endblock %}

@@ -1803,6 +1803,27 @@ body.dark .wrapper #content .btn-close {
     opacity: 1;
 }
 
+/* Cropper.js Theme-Synced Borders (Light & Dark Forest, Zero Shadow) */
+.cropper-view-box {
+    outline: 2px solid var(--action-primary);
+    outline-offset: -1px;
+}
+
+.cropper-dashed {
+    border-color: var(--border-control);
+}
+
+.cropper-line,
+.cropper-point {
+    background-color: var(--action-primary);
+    opacity: 1;
+}
+
+.cropper-modal {
+    background-color: var(--backdrop-scrim);
+    opacity: 1;
+}
+
 /* Performance guardrails: keep admin UI smooth on low-end tablets/phones. */
 @media (max-width: 768px), (prefers-reduced-motion: reduce) {
     html {
