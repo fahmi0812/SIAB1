@@ -1,8 +1,13 @@
 {# Admin Sidebar Navigation Partial (SSR, no inline script) #}
 <aside class="sidebar" id="main-sidebar" aria-label="Navigasi Admin">
     <div class="sidebar-header">
-        <i class="fas fa-graduation-cap" aria-hidden="true"></i>
-        <h1>SIAB1</h1>
+        <span class="school-logo-badge">
+            <img src="/static/img/logo-man1.jpeg" alt="Logo MAN 1 Rokan Hulu" width="32" height="32">
+        </span>
+        <div class="sidebar-brand">
+            <h1>SIAB1</h1>
+            <span class="sidebar-school">MAN 1 Rokan Hulu</span>
+        </div>
     </div>
 
     <ul class="nav-menu" id="nav-menu">
@@ -76,9 +81,15 @@
     </ul>
 
     <div class="sidebar-footer">
-        <button type="button" class="nav-link sidebar-theme-toggle" id="sidebar-theme-toggle" aria-pressed="false" aria-label="Ganti tema tampilan" title="Beralih ke mode terang">
-            <i class="fas fa-lightbulb is-dark" aria-hidden="true"></i>
-            <span>Mode Terang</span>
+        <button type="button" class="nav-link sidebar-theme-toggle" id="sidebar-theme-toggle" aria-pressed="false" aria-label="Ganti tema tampilan" title="Beralih ke mode gelap">
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="5"/>
+                <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+            </svg>
+            <span>Mode Gelap</span>
         </button>
         <a href="#" class="nav-link logout-link" id="logout-btn" aria-label="Logout">
             <i class="fas fa-right-from-bracket" aria-hidden="true"></i>

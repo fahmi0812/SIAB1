@@ -1,0 +1,357 @@
+/* Admin Login Page — MAN 1 Rokan Hulu (Light Default + Dark Forest 1:1) */
+
+@layer components {
+  body.admin-login-page {
+    font-family: var(--font-sans);
+    background-color: var(--bg-ground);
+    color: var(--text-primary);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+    position: relative;
+  }
+
+  .login-container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .login-card {
+    background-color: var(--bg-surface);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .login-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .login-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .login-brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .login-brand-school {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .login-theme-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border-radius: var(--radius-md);
+    border-width: 1px 1px 3px 1px;
+    border-style: solid;
+    border-color: var(--border-control);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform var(--dur-press) var(--ease-press),
+                border-bottom-color var(--dur-press) var(--ease-press),
+                background-color var(--dur-press) var(--ease-press);
+  }
+
+  .login-theme-toggle:hover {
+    background-color: var(--bg-raised);
+  }
+
+  .login-theme-toggle:active {
+    transform: translateY(2px);
+    border-bottom-color: var(--bg-raised);
+  }
+
+  .login-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .login-header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 0.35rem;
+    line-height: 1.25;
+  }
+
+  .login-header p {
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+    margin: 0;
+  }
+
+  .login-card .form-group {
+    margin-bottom: 1.125rem;
+  }
+
+  .login-card .form-label {
+    display: block;
+    margin-bottom: 0.45rem;
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+
+  .input-wrapper {
+    position: relative;
+  }
+
+  .input-icon {
+    position: absolute;
+    left: 0.95rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    pointer-events: none;
+    transition: color var(--dur-press) var(--ease-press);
+  }
+
+  .login-card .form-control {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.75rem 2.9rem 0.75rem 2.75rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 1rem;
+    transition: border-color var(--dur-press) var(--ease-press);
+  }
+
+  .login-card .form-control::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+
+  .login-card .form-control:focus {
+    border-color: var(--action-primary);
+    outline: 3px solid var(--action-primary);
+    outline-offset: 1px;
+  }
+
+  .login-card .form-control:focus + .input-icon {
+    color: var(--action-primary);
+  }
+
+  .toggle-password {
+    position: absolute;
+    right: 0.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    min-width: 44px;
+    min-height: 44px;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color var(--dur-press) var(--ease-press), background-color var(--dur-press) var(--ease-press);
+  }
+
+  .toggle-password:hover {
+    color: var(--action-primary);
+    background-color: var(--bg-raised);
+  }
+
+  .remember-me {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+    min-height: 44px;
+    padding-block: 0.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .remember-me input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: var(--action-primary);
+  }
+
+  .remember-me span {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .captcha-card {
+    background-color: var(--bg-telat-tint);
+    border: 1.5px solid var(--status-telat-border);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .captcha-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .captcha-card-question {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 0.75rem;
+  }
+
+  .captcha-card .form-control.captcha-input {
+    padding-left: 1rem;
+    padding-right: 1rem;
+    text-align: center;
+    letter-spacing: 0.08em;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .btn-login {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.8rem 1.25rem;
+    background-color: var(--action-primary);
+    border-width: 1px 1px 3px 1px;
+    border-style: solid;
+    border-color: var(--action-primary);
+    border-bottom-color: var(--tactile-edge-primary);
+    border-radius: var(--radius-md);
+    color: var(--on-action-primary);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: transform var(--dur-press) var(--ease-press),
+                border-bottom-color var(--dur-press) var(--ease-press),
+                background-color var(--dur-press) var(--ease-press);
+  }
+
+  .btn-login:hover:not(:disabled) {
+    background-color: var(--action-primary-hover);
+    border-color: var(--action-primary-hover);
+    border-bottom-color: var(--tactile-edge-primary);
+  }
+
+  .btn-login:active:not(:disabled) {
+    transform: translateY(2px);
+    border-bottom-color: var(--action-primary);
+  }
+
+  .btn-login:disabled {
+    background-color: var(--bg-raised);
+    color: var(--text-disabled);
+    border-color: var(--border-disabled);
+    border-bottom-width: 1px;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  html[data-theme="dark"] .btn-login:disabled {
+    background-color: var(--bg-ground);
+  }
+
+  /* Toast notifications (flat hairline border, zero side-tab) */
+  #toast-container {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .toast {
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-control);
+    border-radius: var(--radius-md);
+    padding: 0.9rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 280px;
+    max-width: min(420px, calc(100vw - 2rem));
+    color: var(--text-primary);
+  }
+
+  .toast.toast-success {
+    border-color: var(--action-primary);
+    background-color: var(--status-hadir-bg);
+    color: var(--status-hadir-ink);
+  }
+
+  .toast.toast-danger {
+    border-color: var(--text-danger);
+    background-color: var(--bg-danger-tint);
+    color: var(--text-danger);
+  }
+
+  .toast i:first-child {
+    font-size: 1.15rem;
+    flex-shrink: 0;
+  }
+
+  .toast-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .toast-title {
+    font-weight: 700;
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+
+  .toast-message {
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 480px) {
+    .login-card {
+      padding: 1.5rem 1.25rem;
+    }
+
+    .login-header h1 {
+      font-size: 1.35rem;
+    }
+  }
+}

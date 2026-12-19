@@ -1,11 +1,11 @@
-/* Live Monitoring Styles - Charcoal Lime (Dark Default) */
+/* Live Monitoring Styles - MAN 1 Rokan Hulu (Light Default + Dark Forest 1:1) */
 
 @layer components {
 .header-actions .btn,
 .ops-header-row .btn {
     min-height: 44px;
     min-width: 44px;
-    border-radius: var(--radius-pill, 999px);
+    border-radius: var(--radius-md, 12px);
 }
 
 .header-actions select.form-control,
@@ -15,18 +15,18 @@
 
 .session-card {
     position: relative;
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
-    border-left: 4px solid var(--status-green);
+    transition: border-color var(--transition-fast);
+    border: 1.5px solid var(--action-primary);
     content-visibility: auto;
     contain-intrinsic-size: auto 6rem;
 }
 
 .session-card.warning {
-    border-left-color: var(--status-amber);
+    border-color: var(--status-telat-border);
 }
 
 .session-card.danger {
-    border-left-color: var(--status-red);
+    border-color: var(--text-danger);
 }
 
 /* LIVE Badge Styles */
@@ -34,21 +34,20 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    background: var(--status-red);
-    color: var(--on-accent);
+    background: var(--status-alpa-bg);
+    color: var(--status-alpa-ink);
     padding: 0.35rem 0.85rem;
     border-radius: var(--radius-pill);
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.5px;
     text-transform: uppercase;
-    box-shadow: var(--shadow-xs);
 }
 
 .live-pulse {
     width: 8px;
     height: 8px;
-    background: var(--on-accent);
+    background: var(--status-alpa-ink);
     border-radius: 50%;
 }
 
@@ -62,7 +61,7 @@
     font-size: 0.8rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .quick-stat i {
@@ -108,18 +107,15 @@
 .stats-grid .stat-card {
     background: var(--bg-surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-card, 20px);
+    border-radius: var(--radius-card, 16px);
     padding: 1.5rem;
-    transition: transform var(--transition-base), border-color var(--transition-base);
+    transition: border-color var(--transition-base);
     position: relative;
     overflow: hidden;
-    box-shadow: none;
 }
 
 .stats-grid .stat-card:hover {
-    transform: translateY(-2px);
-    box-shadow: none;
-    border-color: var(--cta-primary-border);
+    border-color: var(--border-control);
 }
 
 .stats-grid .stat-icon {
@@ -412,9 +408,9 @@
 }
 
 .auto-restart-field input:focus {
-    outline: none;
-    border-color: var(--cta-primary);
-    box-shadow: var(--focus-ring);
+    outline: 3px solid var(--action-primary);
+    outline-offset: 1px;
+    border-color: var(--action-primary);
 }
 
 .auto-restart-helper {
@@ -453,37 +449,50 @@
 }
 
 .pause-btn {
-    padding: 1rem 2rem;
+    padding: 0.85rem 1.75rem;
     min-height: 44px;
-    font-size: 1.1rem;
+    min-width: 44px;
+    font-size: 1rem;
     font-weight: 600;
-    border-radius: var(--radius-sm);
-    transition: transform var(--transition-fast), filter var(--transition-fast);
+    border-radius: var(--radius-md);
+    border-width: 1px 1px 3px 1px;
+    border-style: solid;
+    transition: transform var(--dur-press) var(--ease-press),
+                border-bottom-color var(--dur-press) var(--ease-press),
+                background-color var(--dur-press) var(--ease-press);
     display: inline-flex;
     align-items: center;
     gap: 0.75rem;
+    cursor: pointer;
 }
 
 .pause-btn.pause {
-    background: var(--status-red);
-    color: var(--on-accent);
-    border: none;
+    background: var(--status-alpa-bg);
+    color: var(--status-alpa-ink);
+    border-color: var(--status-alpa-bg);
+    border-bottom-color: var(--text-primary);
 }
 
-.pause-btn.pause:hover {
-    filter: brightness(0.92);
-    transform: scale(1.02);
+.pause-btn.pause:active {
+    transform: translateY(2px);
+    border-bottom-color: var(--status-alpa-bg);
 }
 
 .pause-btn.resume {
-    background: var(--status-green);
-    color: var(--on-accent);
-    border: none;
+    background: var(--action-primary);
+    color: var(--on-action-primary);
+    border-color: var(--action-primary);
+    border-bottom-color: var(--tactile-edge-primary);
 }
 
 .pause-btn.resume:hover {
-    filter: brightness(0.92);
-    transform: scale(1.02);
+    background: var(--action-primary-hover);
+    border-color: var(--action-primary-hover);
+}
+
+.pause-btn.resume:active {
+    transform: translateY(2px);
+    border-bottom-color: var(--action-primary);
 }
 
 .pause-timer {
@@ -496,7 +505,7 @@
 
 /* ========== Real-time Session Status Modal Styles ========== */
 
-/* Pulse Indicator (static active dot, no infinite pulse) */
+/* Status Indicator (static active dot) */
 .pulse-indicator {
     width: 12px;
     height: 12px;
@@ -591,8 +600,9 @@
 
 .session-search-input:focus {
     background: var(--bg-surface);
-    border-color: var(--cta-primary);
-    box-shadow: var(--focus-ring);
+    border-color: var(--action-primary);
+    outline: 3px solid var(--action-primary);
+    outline-offset: 1px;
     color: var(--text-primary);
 }
 
@@ -616,14 +626,13 @@
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     text-align: center;
-    border-bottom: 4px solid var(--border-strong);
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    border-bottom: 3px solid var(--border-control);
+    transition: border-color var(--transition-fast);
     cursor: default;
 }
 
 .status-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-sm);
+    border-color: var(--border-control);
 }
 
 .status-card.status-active {
@@ -813,10 +822,12 @@
 }
 
 .exam-recovery-quick-btn {
-    border: 1px solid var(--status-red);
-    background: var(--status-red-soft);
-    color: var(--status-red-text);
-    border-radius: var(--radius-pill);
+    border-width: 1px 1px 3px 1px;
+    border-style: solid;
+    border-color: var(--text-danger);
+    background: var(--bg-danger-tint);
+    color: var(--text-danger);
+    border-radius: var(--radius-md);
     padding: 0.5rem 0.875rem;
     min-height: 44px;
     min-width: 44px;
@@ -826,12 +837,12 @@
     align-items: center;
     gap: 0.35rem;
     cursor: pointer;
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    transition: transform var(--dur-press) var(--ease-press), border-bottom-color var(--dur-press) var(--ease-press);
 }
 
-.exam-recovery-quick-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-xs);
+.exam-recovery-quick-btn:active {
+    transform: translateY(2px);
+    border-bottom-color: var(--bg-danger-tint);
 }
 
 .student-status-indicator {
@@ -845,7 +856,7 @@
 
 .student-status-indicator.online {
     background-color: var(--status-green);
-    box-shadow: 0 0 0 2px var(--status-green-soft);
+    border: 2px solid var(--status-hadir-bg);
 }
 
 .student-status-indicator.offline {
@@ -982,12 +993,10 @@
 }
 
 .fm-header h1 {
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
     color: var(--text-primary);
-    font-size: 1.5rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+    font-size: 1.375rem;
+    font-weight: 700;
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -1081,8 +1090,7 @@
     padding: 1rem;
     text-align: center;
     border: 2px solid var(--border-subtle);
-    box-shadow: var(--shadow-xs);
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+    transition: border-color var(--transition-fast);
     position: relative;
     content-visibility: auto;
     contain-intrinsic-size: auto 6rem;
@@ -1097,8 +1105,7 @@
 }
 
 .fm-student-card.danger {
-    border-color: var(--status-red);
-    box-shadow: var(--shadow-sm);
+    border-color: var(--text-danger);
 }
 
 .fm-student-card.submitted {
@@ -1253,7 +1260,7 @@
 
 .fm-student-status-dot.online {
     background: var(--status-green);
-    box-shadow: 0 0 0 2px var(--status-green-soft);
+    border: 2px solid var(--status-hadir-bg);
 }
 
 .fm-violations-sidebar {
@@ -1286,10 +1293,10 @@
 }
 
 .fm-violation-item {
-    background: var(--status-red-soft);
-    border-left: 3px solid var(--status-red);
+    background: var(--bg-danger-tint);
+    border: 1.5px solid var(--text-danger);
     padding: 0.75rem;
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    border-radius: var(--radius-sm);
     margin-bottom: 0.75rem;
     animation: slideInRight 0.25s ease;
     content-visibility: auto;
@@ -1297,8 +1304,8 @@
 }
 
 .fm-violation-item.warning {
-    background: var(--status-amber-soft);
-    border-color: var(--status-amber);
+    background: var(--bg-telat-tint);
+    border-color: var(--status-telat-border);
 }
 
 .fm-violation-name {
@@ -1345,25 +1352,35 @@
 
 /* Launch button */
 .fm-launch-btn {
-    background: var(--status-green);
-    color: var(--on-accent);
-    border: none;
+    background: var(--action-primary);
+    color: var(--on-action-primary);
+    border-width: 1px 1px 3px 1px;
+    border-style: solid;
+    border-color: var(--action-primary);
+    border-bottom-color: var(--tactile-edge-primary);
     padding: 0.625rem 1.5rem;
     min-height: 44px;
     min-width: 44px;
-    border-radius: var(--radius-pill, 999px);
+    border-radius: var(--radius-md);
     font-weight: 600;
     cursor: pointer;
     display: none;
     align-items: center;
     gap: 0.5rem;
-    transition: transform var(--transition-fast);
+    transition: transform var(--dur-press) var(--ease-press),
+                border-bottom-color var(--dur-press) var(--ease-press),
+                background-color var(--dur-press) var(--ease-press);
     animation: slideIn 0.25s ease;
 }
 
 .fm-launch-btn:hover {
-    transform: scale(1.03);
-    box-shadow: var(--shadow-sm);
+    background: var(--action-primary-hover);
+    border-color: var(--action-primary-hover);
+}
+
+.fm-launch-btn:active {
+    transform: translateY(2px);
+    border-bottom-color: var(--action-primary);
 }
 
 .fm-launch-btn.visible {

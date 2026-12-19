@@ -1,4 +1,4 @@
-/* Exam Builder Styles - Charcoal Lime (Dark Default) */
+/* Exam Builder Styles - MAN 1 Rokan Hulu (Light Default + Dark Forest 1:1) */
 
 @layer components {
 /* Header Bar */
@@ -23,8 +23,7 @@
     padding: 1rem;
     background: var(--bg-surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-card, 20px);
-    box-shadow: none;
+    border-radius: var(--radius-card, 16px);
     margin-bottom: 1.5rem;
     gap: 1rem;
     flex-wrap: wrap;
@@ -63,27 +62,21 @@
 }
 
 .exam-title-input:focus {
-    outline: none;
-    box-shadow: var(--focus-ring);
-    border-bottom-color: var(--cta-primary);
+    outline: 3px solid var(--action-primary);
+    outline-offset: 2px;
+    border-bottom-color: var(--action-primary);
 }
 
 .save-status {
     font-size: 0.8rem;
-    color: var(--status-green-text);
+    color: var(--status-green);
     display: flex;
     align-items: center;
     gap: 0.25rem;
 }
 
 .save-status.saving {
-    color: var(--status-amber-text);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .save-status.saving i {
-        animation: spin 1s linear infinite;
-    }
+    color: var(--status-amber);
 }
 
 /* Settings Card */
@@ -186,20 +179,20 @@
 .question-card {
     background: var(--bg-surface);
     border: 1.5px solid var(--border);
-    border-radius: var(--radius-card, 20px);
+    border-radius: var(--radius-card, 16px);
     padding: 1.5rem;
-    box-shadow: none;
-    transition: border-color var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast);
+    transition: border-color var(--transition-fast), opacity var(--transition-fast);
     position: relative;
 }
 
 .question-card:hover {
-    border-color: var(--cta-primary-border);
+    border-color: var(--border-control);
 }
 
 .question-card.active {
-    border-color: var(--cta-primary);
-    box-shadow: var(--focus-ring);
+    border-color: var(--action-primary);
+    outline: 2px solid var(--action-primary);
+    outline-offset: 1px;
 }
 
 .question-card.dragging {
@@ -270,41 +263,47 @@
 }
 
 .question-format-btn {
-    min-width: 34px;
-    height: 30px;
-    padding: 0 0.5rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.65rem;
     border-radius: var(--radius-sm);
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-surface-alt);
+    border-width: 1px 1px 3px 1px;
+    border-style: solid;
+    border-color: var(--border-control);
+    background: var(--bg-surface);
     color: var(--text-primary);
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
-    transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+    transition: border-bottom-color var(--dur-press) var(--ease-press),
+                color var(--dur-press) var(--ease-press),
+                background-color var(--dur-press) var(--ease-press),
+                transform var(--dur-press) var(--ease-press);
 }
 
 .question-format-btn:hover {
-    border-color: var(--cta-primary);
-    color: var(--cta-primary);
-    transform: translateY(-1px);
+    border-color: var(--action-primary);
+    color: var(--action-primary);
+    background: var(--bg-raised);
 }
 
 .question-format-btn.is-active,
 .question-format-btn[aria-pressed="true"] {
-    border-color: var(--status-green);
-    color: var(--status-green-text);
-    background: var(--status-green-soft);
+    border-color: var(--action-primary);
+    color: var(--status-hadir-ink);
+    background: var(--status-hadir-bg);
 }
 
 .question-format-btn.is-active:hover,
 .question-format-btn[aria-pressed="true"]:hover {
-    border-color: var(--status-green);
-    color: var(--status-green-text);
-    background: var(--status-green-soft);
+    border-color: var(--action-primary);
+    color: var(--status-hadir-ink);
+    background: var(--status-hadir-bg);
 }
 
 .question-format-btn:active {
-    transform: translateY(0);
+    transform: translateY(2px);
+    border-bottom-color: var(--bg-raised);
 }
 
 .question-format-btn.arabic {
@@ -366,9 +365,9 @@
 
 .question-text-input:focus,
 .question-rich-input:focus {
-    outline: none;
-    box-shadow: var(--focus-ring);
-    border-bottom-color: var(--cta-primary);
+    outline: 3px solid var(--action-primary);
+    outline-offset: 2px;
+    border-bottom-color: var(--action-primary);
 }
 
 .question-text-input::placeholder {
@@ -555,40 +554,47 @@
 }
 
 .option-input:focus {
-    outline: none;
-    box-shadow: var(--focus-ring);
-    border-bottom-color: var(--cta-primary);
+    outline: 3px solid var(--action-primary);
+    outline-offset: 2px;
+    border-bottom-color: var(--action-primary);
 }
 
 .option-delete {
+    min-width: 44px;
+    min-height: 44px;
     padding: 0.35rem 0.5rem;
-    background: var(--status-red-soft);
-    border: none;
-    color: var(--status-red-text);
+    background: var(--bg-danger-tint);
+    border: 1px solid var(--text-danger);
+    color: var(--text-danger);
     cursor: pointer;
     border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: background-color var(--transition-fast), color var(--transition-fast);
     opacity: 1;
 }
 
 .option-delete:hover {
-    background: var(--status-red);
-    color: var(--on-accent);
+    background: var(--status-alpa-bg);
+    color: var(--status-alpa-ink);
 }
 
 /* Add Option */
 .add-option-btn {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.5rem;
-    color: var(--cta-primary);
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    color: var(--action-primary);
     background: transparent;
-    border: none;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    font-size: 0.85rem;
+    font-size: 0.875rem;
     font-weight: 600;
-    transition: color var(--transition-fast);
+    transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .add-option-btn:hover {
@@ -794,19 +800,18 @@
 
 .modal {
     background: var(--bg-surface);
-    border-radius: var(--radius-card, 20px);
-    border: 1px solid var(--border);
-    box-shadow: none;
+    border-radius: var(--radius-card, 16px);
+    border: 2px solid var(--border-control);
     width: 90%;
     max-width: 600px;
     max-height: 90vh;
     overflow: hidden;
-    transform: scale(0.95) translateY(-12px);
+    transform: translateY(-12px);
     transition: transform var(--transition-base);
 }
 
 .modal-overlay.active .modal {
-    transform: scale(1) translateY(0);
+    transform: translateY(0);
 }
 
 .modal-header {

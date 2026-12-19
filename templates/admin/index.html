@@ -20,328 +20,41 @@
     <link rel="stylesheet" href="/static/css/tokens.css?v=20261127-ui6">
     <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261127-ui6">
     <link rel="stylesheet" href="/static/css/icons.css?v=20261127-ui6">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: var(--font-sans);
-            background: var(--bg-main);
-            color: var(--text-primary);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1rem;
-            position: relative;
-        }
-
-        /* Login Container */
-        .login-container {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            max-width: 440px;
-            animation: fadeInUp 0.4s ease;
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .login-card {
-            background: var(--bg-surface);
-            border-radius: 20px;
-            padding: 2.5rem;
-            border: 1px solid var(--border-subtle);
-            box-shadow: var(--shadow-lg);
-        }
-
-        /* Header */
-        .login-header {
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-
-        .login-icon {
-            width: 72px;
-            height: 72px;
-            background: var(--cta-primary);
-            border-radius: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 1.25rem;
-            box-shadow: var(--shadow-md);
-        }
-
-        .login-icon i {
-            font-size: 2.25rem;
-            color: var(--on-accent);
-        }
-
-        .login-header h1 {
-            font-size: 1.75rem;
-            font-weight: 800;
-            color: var(--text-primary);
-            margin-bottom: 0.4rem;
-        }
-
-        .login-header p {
-            color: var(--text-secondary);
-            font-size: 0.95rem;
-        }
-
-        /* Form */
-        .form-group {
-            margin-bottom: 1.25rem;
-        }
-
-        .form-label {
-            display: block;
-            margin-bottom: 0.5rem;
-            color: var(--text-primary);
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
-
-        .input-wrapper {
-            position: relative;
-        }
-
-        .input-icon {
-            position: absolute;
-            left: 1rem;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-secondary);
-            font-size: 1rem;
-            pointer-events: none;
-            transition: color 0.2s ease;
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 0.9rem 1rem 0.9rem 2.85rem;
-            background: var(--bg-surface-alt);
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            color: var(--text-primary);
-            font-size: 0.95rem;
-            transition: all 0.2s ease;
-            outline: none;
-        }
-
-        .form-control::placeholder {
-            color: var(--text-muted);
-        }
-
-        .form-control:focus {
-            background: var(--bg-surface);
-            border-color: var(--cta-primary);
-            box-shadow: 0 0 0 3px var(--cta-primary-soft);
-        }
-
-        .form-control:focus+.input-icon {
-            color: var(--cta-primary);
-        }
-
-        .toggle-password {
-            position: absolute;
-            right: 0.75rem;
-            top: 50%;
-            transform: translateY(-50%);
-            background: none;
-            border: none;
-            color: var(--text-secondary);
-            cursor: pointer;
-            padding: 0.5rem;
-            transition: color 0.2s ease;
-        }
-
-        .toggle-password:hover {
-            color: var(--cta-primary);
-        }
-
-        /* Checkbox */
-        .remember-me {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            cursor: pointer;
-            min-block-size: 44px;
-            padding-block: 0.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .remember-me input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
-            accent-color: var(--cta-primary);
-        }
-
-        .remember-me span {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-        }
-
-        /* Button */
-        .btn-login {
-            width: 100%;
-            padding: 0.95rem 1.25rem;
-            background: var(--cta-primary);
-            border: none;
-            border-radius: 12px;
-            color: var(--on-accent);
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            transition: all 0.2s ease;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .btn-login:hover {
-            background: var(--cta-primary-hover);
-            transform: translateY(-1px);
-            box-shadow: var(--shadow-md);
-        }
-
-        .btn-login:active {
-            transform: translateY(0);
-        }
-
-        .btn-login:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        /* Alert */
-        #toast-container {
-            position: fixed;
-            top: 1rem;
-            right: 1rem;
-            z-index: 10000;
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .toast {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            padding: 1rem 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            box-shadow: var(--shadow-lg);
-            border-left: 4px solid var(--border-strong);
-            animation: slideInRight 0.3s ease;
-            min-width: 300px;
-        }
-
-        @keyframes slideInRight {
-            from {
-                opacity: 0;
-                transform: translateX(100px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        .toast.hiding {
-            animation: slideOutRight 0.3s ease forwards;
-        }
-
-        @keyframes slideOutRight {
-            to {
-                opacity: 0;
-                transform: translateX(100px);
-            }
-        }
-
-        .toast.toast-success {
-            border-left-color: var(--status-green);
-        }
-
-        .toast.toast-danger {
-            border-left-color: var(--status-red);
-        }
-
-        .toast i:first-child {
-            font-size: 1.25rem;
-        }
-
-        .toast-content {
-            flex: 1;
-        }
-
-        .toast-title {
-            font-weight: 600;
-            color: var(--text-primary);
-            display: block;
-            margin-bottom: 0.25rem;
-        }
-
-        .toast-message {
-            font-size: 0.875rem;
-            color: var(--text-secondary);
-        }
-
-        /* Responsive */
-        @media (max-width: 480px) {
-            .login-card {
-                padding: 2rem 1.5rem;
-            }
-
-            .login-header h1 {
-                font-size: 1.5rem;
-            }
-
-            .login-icon {
-                width: 64px;
-                height: 64px;
-            }
-
-            .login-icon i {
-                font-size: 2rem;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="/static/css/admin-login.css?v=20261127-ui6">
 </head>
 
-<body>
-    <div class="login-container">
+<body class="admin-login-page">
+    <main class="login-container">
         <div class="login-card">
-            <div class="login-header">
-                <div class="login-icon">
-                    <i class="fas fa-graduation-cap"></i>
+            <div class="login-topbar">
+                <div class="login-brand">
+                    <span class="school-logo-badge">
+                        <img src="/static/img/logo-man1.jpeg" alt="Logo MAN 1 Rokan Hulu" width="32" height="32">
+                    </span>
+                    <div class="login-brand-text">
+                        <strong>SIAB1</strong>
+                        <span class="login-brand-school">MAN 1 Rokan Hulu</span>
+                    </div>
                 </div>
-                <h1>SIAB1</h1>
+                <button type="button" id="theme-toggle" class="login-theme-toggle" aria-pressed="false"
+                    aria-label="Ganti tema terang atau gelap" title="Beralih ke mode gelap">
+                    <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                    <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="5"/>
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
+                    <span id="theme-toggle-label">Gelap</span>
+                </button>
+            </div>
+
+            <div class="login-header">
+                <h1>Portal Admin &amp; Guru</h1>
                 <p>Masuk ke sistem manajemen ujian</p>
             </div>
 
-            <div id="alert-container"></div>
+            <div id="alert-container" role="status" aria-live="polite"></div>
 
             <form id="login-form">
                 <div class="form-group">
@@ -349,7 +62,7 @@
                     <div class="input-wrapper">
                         <input type="text" id="username" name="username" class="form-control"
                             placeholder="Masukkan username" autocomplete="username" required>
-                        <i class="fas fa-user input-icon"></i>
+                        <i class="fas fa-user input-icon" aria-hidden="true"></i>
                     </div>
                 </div>
 
@@ -358,10 +71,10 @@
                     <div class="input-wrapper">
                         <input type="password" id="password" name="password" class="form-control"
                             placeholder="Masukkan password" autocomplete="current-password" required>
-                        <i class="fas fa-lock input-icon"></i>
+                        <i class="fas fa-lock input-icon" aria-hidden="true"></i>
                         <button type="button" id="toggle-password" class="toggle-password"
-                            aria-label="Toggle password visibility">
-                            <i class="fas fa-eye"></i>
+                            aria-label="Lihat atau sembunyikan password">
+                            <i class="fas fa-eye" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -373,34 +86,68 @@
 
                 <!-- CAPTCHA Section (hidden by default) -->
                 <div id="captcha-section" class="form-group" style="display: none;">
-                    <div
-                        style="background: var(--status-amber-soft); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1rem; margin-bottom: 1rem;">
-                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
-                            <i class="fas fa-shield-alt" style="color: var(--status-amber);"></i>
-                            <span style="color: var(--status-amber-text); font-weight: 600;">Verifikasi Keamanan</span>
+                    <div class="captcha-card">
+                        <div class="captcha-card-header">
+                            <i class="fas fa-shield-alt" aria-hidden="true"></i>
+                            <span>Verifikasi Keamanan</span>
                         </div>
-                        <p id="captcha-question"
-                            style="font-size: 1.1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.75rem;">
-                        </p>
-                        <input type="text" id="captcha-answer" name="captcha_answer" class="form-control"
-                            placeholder="Masukkan jawaban" autocomplete="off"
-                            style="background: var(--bg-surface); font-size: 1rem; text-align: center; letter-spacing: 0.1em; padding-left: 1rem;">
+                        <p id="captcha-question" class="captcha-card-question"></p>
+                        <input type="text" id="captcha-answer" name="captcha_answer" class="form-control captcha-input"
+                            placeholder="Masukkan jawaban" autocomplete="off">
                         <input type="hidden" id="captcha-id" name="captcha_id">
                     </div>
                 </div>
 
                 <button type="submit" class="btn-login">
-                    <i class="fas fa-sign-in-alt"></i>
+                    <i class="fas fa-sign-in-alt" aria-hidden="true"></i>
                     <span>Masuk</span>
                 </button>
             </form>
         </div>
-    </div>
+    </main>
 
     <script src="/static/js/modern-modals.js?v=20261127-ui6"></script>
     <script src="/static/js/api.js?v=20261127-ui6"></script>
     <script src="/static/js/auth.js?v=20261127-ui6"></script>
     <script>
+        // Theme toggle (MAN 1 Light Default <-> Dark Forest 1:1)
+        (function initAdminLoginThemeToggle() {
+            const toggleBtn = document.getElementById('theme-toggle');
+            const labelEl = document.getElementById('theme-toggle-label');
+            const themeMeta = document.querySelector('meta[name="theme-color"]');
+            if (!toggleBtn) return;
+
+            function syncThemeUI(isDark) {
+                toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+                toggleBtn.title = isDark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap';
+                if (labelEl) labelEl.textContent = isDark ? 'Terang' : 'Gelap';
+                if (themeMeta) themeMeta.setAttribute('content', isDark ? '#0F1F10' : '#F7F7F7');
+            }
+
+            syncThemeUI(document.documentElement.dataset.theme === 'dark');
+
+            toggleBtn.addEventListener('click', () => {
+                const isDark = document.documentElement.dataset.theme !== 'dark';
+                const nextTheme = isDark ? 'dark' : 'light';
+                document.documentElement.dataset.theme = nextTheme;
+                try {
+                    localStorage.setItem('siab1_theme', nextTheme);
+                } catch (_) {}
+                syncThemeUI(isDark);
+                window.dispatchEvent(new CustomEvent('siab:theme-change', { detail: { theme: nextTheme } }));
+            });
+
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'siab1_theme') {
+                    const isDark = e.newValue === 'dark';
+                    const nextTheme = isDark ? 'dark' : 'light';
+                    document.documentElement.dataset.theme = nextTheme;
+                    syncThemeUI(isDark);
+                    window.dispatchEvent(new CustomEvent('siab:theme-change', { detail: { theme: nextTheme } }));
+                }
+            });
+        })();
+
         // CAPTCHA state
         let captchaRequired = false;
         let currentChallengeId = null;
