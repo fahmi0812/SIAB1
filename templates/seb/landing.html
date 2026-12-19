@@ -60,14 +60,14 @@
         }
 
         .header h1 {
-            font-size: 1.875rem;
-            font-weight: 800;
+            font-size: 1.75rem;
+            font-weight: 700;
             margin-bottom: 0.5rem;
             color: var(--text-primary);
         }
 
         .header p {
-            color: var(--text-secondary);
+            color: var(--text-muted);
         }
 
         .card {
@@ -76,7 +76,6 @@
             padding: 1.5rem;
             margin-bottom: 1.5rem;
             border: 1px solid var(--border-subtle);
-            box-shadow: var(--shadow-xs);
         }
 
         .exam-info {
@@ -115,17 +114,16 @@
         }
 
         .platform-card {
-            background-color: var(--bg-surface-alt);
+            background-color: var(--bg-raised);
             border-radius: var(--radius-md);
             padding: 1.25rem;
             text-align: center;
-            transition: border-color var(--transition-base), box-shadow var(--transition-base);
+            transition: border-color var(--dur-press) var(--ease-press);
             border: 1px solid var(--border-subtle);
         }
 
         .platform-card:hover {
-            border-color: var(--cta-primary-border);
-            box-shadow: var(--shadow-sm);
+            border-color: var(--action-primary);
         }
 
         .platform-card i.platform-hero-icon {
@@ -238,7 +236,6 @@
             border-radius: var(--radius-md);
             display: inline-block;
             margin: 1rem 0;
-            box-shadow: var(--shadow-sm);
         }
 
         .qr-code img {
@@ -295,12 +292,12 @@
 
         .copy-btn {
             background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
+            border: 1px solid var(--border-control);
             border-radius: var(--radius-sm);
-            color: var(--cta-primary);
+            color: var(--action-primary);
             cursor: pointer;
-            min-width: 36px;
-            min-height: 36px;
+            min-width: 44px;
+            min-height: 44px;
             padding: 0.4rem 0.6rem;
             display: inline-flex;
             align-items: center;

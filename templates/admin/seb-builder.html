@@ -38,14 +38,12 @@
 
         .platform-btn:hover {
             background: var(--bg-surface-hover);
-            transform: translateY(-2px);
         }
 
         .platform-btn.active {
-            background: var(--cta-primary);
-            border-color: var(--cta-primary);
-            color: var(--on-accent);
-            box-shadow: var(--shadow-sm);
+            background: var(--action-primary);
+            border-color: var(--action-primary);
+            color: var(--on-action-primary);
         }
 
         /* Builder Sections */
@@ -149,10 +147,10 @@
         .form-group input:focus,
         .form-group select:focus,
         .form-group textarea:focus {
-            outline: none;
-            border-color: var(--cta-primary);
+            outline: 3px solid var(--action-primary);
+            outline-offset: 2px;
+            border-color: var(--action-primary);
             background: var(--bg-surface);
-            box-shadow: var(--focus-ring);
         }
 
         /* Preset Buttons */
@@ -176,7 +174,6 @@
 
         .preset-btn:hover {
             background: var(--bg-surface-hover);
-            transform: translateY(-2px);
         }
 
         .preset-btn.strict {
@@ -225,14 +222,12 @@
         }
 
         .btn-primary {
-            background: var(--cta-primary);
-            color: var(--on-accent);
+            background: var(--action-primary);
+            color: var(--on-action-primary);
         }
 
         .btn-primary:hover {
-            background: var(--cta-primary-hover);
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-sm);
+            background: var(--action-primary-hover);
         }
 
         .btn-secondary {
@@ -357,16 +352,15 @@
         .legacy-notice {
             margin: 1rem 0 1.5rem;
             padding: 1rem 1.25rem;
-            border: 1px solid var(--status-amber);
-            border-left: 4px solid var(--status-amber);
-            background: var(--status-amber-soft);
-            border-radius: 0.75rem;
-            color: var(--text-secondary);
+            border: 1.5px solid var(--status-telat-border);
+            background: var(--status-telat-bg);
+            border-radius: var(--radius-md);
+            color: var(--status-telat-ink);
             line-height: 1.55;
         }
 
         .legacy-notice strong {
-            color: var(--status-amber-text);
+            color: var(--status-telat-ink);
         }
 
         .runtime-badge {

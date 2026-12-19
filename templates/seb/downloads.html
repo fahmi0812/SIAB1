@@ -34,10 +34,9 @@
             width: 100%;
             max-width: 950px;
             background: var(--bg-surface);
-            border: 1.5px solid var(--border-subtle);
-            border-radius: var(--radius-xl);
-            padding: 2.5rem;
-            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 2.25rem;
         }
 
         .header-section {
@@ -63,8 +62,8 @@
         }
 
         .header-section h1 {
-            font-size: 1.875rem;
-            font-weight: 800;
+            font-size: 1.75rem;
+            font-weight: 700;
             margin-bottom: 0.5rem;
             color: var(--text-primary);
         }
@@ -81,17 +80,16 @@
         }
 
         .platform-section {
-            background: var(--bg-surface-alt);
+            background: var(--bg-raised);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
             padding: 1.75rem;
             text-align: center;
-            transition: border-color var(--transition-base), box-shadow var(--transition-base);
+            transition: border-color var(--dur-press) var(--ease-press);
         }
 
         .platform-section:hover {
-            border-color: var(--cta-primary-border);
-            box-shadow: var(--shadow-sm);
+            border-color: var(--action-primary);
         }
 
         .platform-icon {
@@ -135,7 +133,6 @@
             border-radius: var(--radius-md);
             display: inline-block;
             margin: 0.25rem 0 1.5rem;
-            box-shadow: var(--shadow-sm);
         }
 
         .qr-wrapper img {
@@ -161,22 +158,30 @@
             width: 100%;
             min-height: 48px;
             padding: 0.875rem 1.5rem;
-            background: var(--cta-primary);
-            color: var(--on-accent);
-            border: 1.5px solid var(--cta-primary);
+            background: var(--action-primary);
+            color: var(--on-action-primary);
+            border-width: 1px 1px 3px 1px;
+            border-style: solid;
+            border-color: var(--action-primary);
+            border-bottom-color: var(--tactile-edge-primary);
             border-radius: var(--radius-md);
             font-weight: 600;
             font-size: 1rem;
             text-decoration: none;
-            box-shadow: var(--shadow-primary);
-            transition: background-color var(--transition-fast), border-color var(--transition-fast);
+            transition: background-color var(--dur-press) var(--ease-press), border-color var(--dur-press) var(--ease-press), transform var(--dur-press) var(--ease-press);
             margin-bottom: 1.5rem;
         }
 
         .download-btn:hover {
-            background: var(--cta-primary-hover);
-            border-color: var(--cta-primary-hover);
-            color: var(--on-accent);
+            background: var(--action-primary-hover);
+            border-color: var(--action-primary-hover);
+            border-bottom-color: var(--tactile-edge-primary);
+            color: var(--on-action-primary);
+        }
+
+        .download-btn:active {
+            transform: translateY(2px);
+            border-bottom-color: var(--action-primary);
         }
 
         .instruction-list {
@@ -213,16 +218,16 @@
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            min-height: 40px;
+            min-height: 44px;
             padding: 0.5rem 1rem;
             background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
+            border: 1px solid var(--border-control);
             border-radius: var(--radius-sm);
             color: var(--text-primary);
             text-decoration: none;
             font-size: 0.85rem;
             font-weight: 600;
-            transition: background-color var(--transition-fast), border-color var(--transition-fast);
+            transition: background-color var(--dur-press) var(--ease-press), border-color var(--dur-press) var(--ease-press);
         }
 
         @media (max-width: 768px) {
@@ -287,13 +292,12 @@
             gap: 0.5rem;
             font-weight: 600;
             font-size: 0.875rem;
-            min-height: 40px;
+            min-height: 44px;
             padding: 0.5rem 1rem;
             background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
+            border: 1px solid var(--border-control);
             border-radius: var(--radius-pill);
-            box-shadow: var(--shadow-xs);
-            transition: background-color var(--transition-fast), border-color var(--transition-fast);
+            transition: background-color var(--dur-press) var(--ease-press), border-color var(--dur-press) var(--ease-press);
             z-index: 100;
         }
 

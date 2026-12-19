@@ -49,8 +49,14 @@
                         <i class="fas fa-wifi" aria-hidden="true"></i>
                     </div>
 
-                    <button type="button" class="btn-theme-toggle" id="exam-theme-toggle" aria-label="Ganti tema terang atau gelap" aria-pressed="false" title="Ganti Tema">
-                        <i class="fas fa-lightbulb" aria-hidden="true"></i>
+                    <button type="button" class="btn-theme-toggle" id="exam-theme-toggle" aria-label="Aktifkan mode gelap" aria-pressed="false" title="Aktifkan mode gelap">
+                        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/>
+                        </svg>
+                        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                        </svg>
                     </button>
 
                     <div class="timer-pill" id="timer-container">
@@ -70,7 +76,14 @@
     </header>
 
     <!-- Main Content -->
-    <main class="exam-main">
+    <main class="exam-main" id="main-content" tabindex="-1">
+        <div class="exam-status-strip">
+            <div class="autosave-status" id="exam-autosave-status" role="status" aria-live="polite">
+                <i class="fas fa-circle-check" aria-hidden="true"></i>
+                <span id="exam-autosave-text">Sinkronisasi otomatis aktif · Jawaban tersimpan lokal</span>
+            </div>
+            <span class="shortcut-hint">Pintasan: A–D / 1–4 pilih · ←/→ pindah · R ragu · G daftar soal · Esc tutup</span>
+        </div>
         <div id="question-container">
             <div class="question-card question-loading-card">
                 <i class="fas fa-spinner fa-spin question-loading-icon" aria-hidden="true"></i>
@@ -472,7 +485,9 @@
             modal.classList.add('active');
         }
 
-        // Toggle navigator modal (<dialog> with showModal/close)
+        // Toggle navigator modal (<dialog> with showModal/close + focus restoration)
+        let lastNavigatorTrigger = null;
+
         function toggleNavigator() {
             const modal = document.getElementById('navigator-modal');
             if (!modal) return;
@@ -480,12 +495,24 @@
                 if (modal.open) {
                     modal.close();
                 } else {
+                    lastNavigatorTrigger = document.activeElement;
                     modal.showModal();
                 }
             } else {
                 modal.classList.toggle('active');
             }
         }
+
+        (function initNavigatorFocusRestoration() {
+            const navDialog = document.getElementById('navigator-modal');
+            if (!navDialog) return;
+            navDialog.addEventListener('close', () => {
+                if (lastNavigatorTrigger && typeof lastNavigatorTrigger.focus === 'function') {
+                    lastNavigatorTrigger.focus();
+                    lastNavigatorTrigger = null;
+                }
+            });
+        })();
 
         // Light-dismiss fallback for browsers without <dialog closedby="any">
         (function initNavigatorDialogFallback() {
@@ -511,9 +538,11 @@
             const themeMeta = document.querySelector('meta[name="theme-color"]');
 
             function syncThemeUI(isDark) {
+                const label = isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
                 if (toggleBtn) {
                     toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-                    toggleBtn.title = isDark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap';
+                    toggleBtn.setAttribute('aria-label', label);
+                    toggleBtn.title = label;
                 }
                 if (themeMeta) {
                     themeMeta.setAttribute('content', isDark ? '#0F1F10' : '#F7F7F7');
@@ -550,6 +579,95 @@
         function toggleSidebar() {
             toggleNavigator();
         }
+
+        // Autosave live status announcement helper
+        function updateAutosaveStatus(message) {
+            const el = document.getElementById('exam-autosave-text');
+            if (el) el.textContent = message;
+        }
+
+        function formatNowWib() {
+            const d = new Date();
+            return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' WIB';
+        }
+
+        document.addEventListener('click', (event) => {
+            const opt = event.target && event.target.closest ? event.target.closest('.option-item, .option-btn, .radio-btn') : null;
+            if (opt) {
+                updateAutosaveStatus(
+                    navigator.onLine
+                        ? 'Jawaban tersimpan · ' + formatNowWib()
+                        : 'Antrean luring aktif · Tersimpan lokal ' + formatNowWib()
+                );
+            }
+        });
+
+        // Keyboard shortcuts: A-D / 1-4, ArrowLeft/ArrowRight, R (flag), G (navigator), Esc (close modals)
+        document.addEventListener('keydown', (event) => {
+            const zoomEl = document.getElementById('imageZoomModal');
+            const submitModal = document.getElementById('submit-modal');
+            const navDialog = document.getElementById('navigator-modal');
+            const timeupModal = document.getElementById('timeup-modal');
+            const successModal = document.getElementById('success-modal');
+
+            const isZoomOpen = Boolean(zoomEl && zoomEl.classList.contains('active'));
+            const isSubmitOpen = Boolean(submitModal && submitModal.classList.contains('active'));
+            const isNavOpen = Boolean(navDialog && (navDialog.open || navDialog.classList.contains('active')));
+            const isOtherModalOpen = Boolean(
+                (timeupModal && timeupModal.classList.contains('active'))
+                || (successModal && successModal.classList.contains('active'))
+            );
+
+            if (event.key === 'Escape') {
+                if (isZoomOpen) {
+                    closeImageZoom(event);
+                    return;
+                }
+                if (isSubmitOpen && submitModal) {
+                    submitModal.classList.remove('active');
+                    return;
+                }
+                if (isNavOpen) {
+                    toggleNavigator();
+                    return;
+                }
+                return;
+            }
+
+            if (isZoomOpen || isSubmitOpen || isNavOpen || isOtherModalOpen) {
+                if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '1', '2', '3', '4', '5'].includes(event.key)) {
+                    event.stopImmediatePropagation();
+                }
+                return;
+            }
+
+            const target = event.target || document.activeElement;
+            const tag = String(target?.tagName || '').toUpperCase();
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+                return;
+            }
+            if (event.ctrlKey || event.metaKey || event.altKey) {
+                return;
+            }
+
+            const keyLower = String(event.key || '').toLowerCase();
+            if (['a', 'b', 'c', 'd'].includes(keyLower)) {
+                const idx = keyLower.charCodeAt(0) - 97;
+                const options = document.querySelectorAll('.option-item, .option-btn');
+                if (options[idx]) {
+                    event.preventDefault();
+                    options[idx].click();
+                }
+            } else if (keyLower === 'r') {
+                event.preventDefault();
+                if (window.examSystem && typeof window.examSystem.toggleFlag === 'function') {
+                    window.examSystem.toggleFlag();
+                }
+            } else if (keyLower === 'g') {
+                event.preventDefault();
+                toggleNavigator();
+            }
+        }, true);
 
         // Safe refresh - saves answers before reload
         let currentSessionId = null;
@@ -592,11 +710,13 @@
                 statusEl.classList.remove('offline');
                 if (icon) icon.className = 'fas fa-wifi';
                 statusEl.title = "Online";
+                updateAutosaveStatus('Sinkronisasi otomatis aktif · Daring');
             } else {
                 statusEl.style.display = 'inline-flex';
                 statusEl.classList.add('offline');
                 if (icon) icon.className = 'fas fa-wifi-slash';
                 statusEl.title = "Offline - Jawaban disimpan lokal";
+                updateAutosaveStatus('Mode luring · Jawaban disimpan di perangkat');
 
                 showNotification('Anda sedang OFFLINE. Jawaban tersimpan di perangkat.', 'warning');
             }
