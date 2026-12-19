@@ -78,7 +78,6 @@
 
     .sidebar.mobile-open {
         transform: translateX(0);
-        box-shadow: none;
         border-right: 1px solid var(--border);
     }
 
@@ -235,7 +234,8 @@
     .btn:hover,
     .card:hover,
     table tr:hover {
-        transition: all 0.2s ease;
+        transition: background-color var(--dur-press, 120ms) var(--ease-press, ease),
+                    border-color var(--dur-press, 120ms) var(--ease-press, ease);
     }
 }
 
@@ -323,7 +323,7 @@
 
     body {
         background: #FFFFFF !important;
-        color: #111111 !important;
+        color: #0D2A1C !important;
     }
 }
 
@@ -334,18 +334,18 @@
 /* High contrast mode */
 @media (prefers-contrast: high) {
     :root {
-        --border-subtle: #F5F5F2;
-        --border: #F5F5F2;
-        --border-color: #F5F5F2;
+        --border-subtle: #0D2A1C;
+        --border: #0D2A1C;
+        --border-color: #0D2A1C;
     }
 
-    :root[data-theme="light"],
-    :root.light,
-    html.light,
-    body.light {
-        --border-subtle: #111111;
-        --border: #111111;
-        --border-color: #111111;
+    :root[data-theme="dark"],
+    :root.dark,
+    html.dark,
+    body.dark {
+        --border-subtle: #FFFFFF;
+        --border: #FFFFFF;
+        --border-color: #FFFFFF;
     }
 
     .btn {

@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-    <meta name="theme-color" content="#0B0B0B">
-    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#F7F7F7">
+    <meta name="color-scheme" content="light dark">
     <script>
       try {
-        if (localStorage.getItem('siab1_theme') === 'light') {
-          document.documentElement.dataset.theme = 'light';
+        if (localStorage.getItem('siab1_theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
           var themeMeta = document.querySelector('meta[name="theme-color"]');
-          if (themeMeta) themeMeta.setAttribute('content', '#F4F4F0');
+          if (themeMeta) themeMeta.setAttribute('content', '#0F1F10');
         }
       } catch (_) {}
     </script>
@@ -505,47 +505,43 @@
             });
         })();
 
-        // Theme toggle (Charcoal Lime Dark <-> Optional Light)
+        // Theme toggle (MAN 1 Light Default <-> Dark Forest 1:1)
         (function initExamThemeToggle() {
             const toggleBtn = document.getElementById('exam-theme-toggle');
             const themeMeta = document.querySelector('meta[name="theme-color"]');
 
-            function syncThemeUI(isLight) {
+            function syncThemeUI(isDark) {
                 if (toggleBtn) {
-                    toggleBtn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
-                    toggleBtn.title = isLight ? 'Beralih ke mode gelap' : 'Beralih ke mode terang';
+                    toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+                    toggleBtn.title = isDark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap';
                 }
                 if (themeMeta) {
-                    themeMeta.setAttribute('content', isLight ? '#F4F4F0' : '#0B0B0B');
+                    themeMeta.setAttribute('content', isDark ? '#0F1F10' : '#F7F7F7');
                 }
             }
 
-            syncThemeUI(document.documentElement.dataset.theme === 'light');
+            syncThemeUI(document.documentElement.dataset.theme === 'dark');
 
             if (toggleBtn) {
                 toggleBtn.addEventListener('click', () => {
-                    const isLight = document.documentElement.dataset.theme !== 'light';
-                    if (isLight) {
-                        document.documentElement.dataset.theme = 'light';
-                    } else {
-                        delete document.documentElement.dataset.theme;
-                    }
+                    const isDark = document.documentElement.dataset.theme !== 'dark';
+                    const nextTheme = isDark ? 'dark' : 'light';
+                    document.documentElement.dataset.theme = nextTheme;
                     try {
-                        localStorage.setItem('siab1_theme', isLight ? 'light' : 'dark');
+                        localStorage.setItem('siab1_theme', nextTheme);
                     } catch (_) {}
-                    syncThemeUI(isLight);
+                    syncThemeUI(isDark);
+                    window.dispatchEvent(new CustomEvent('siab:theme-change', { detail: { theme: nextTheme } }));
                 });
             }
 
             window.addEventListener('storage', (e) => {
                 if (e.key === 'siab1_theme') {
-                    const isLight = e.newValue === 'light';
-                    if (isLight) {
-                        document.documentElement.dataset.theme = 'light';
-                    } else {
-                        delete document.documentElement.dataset.theme;
-                    }
-                    syncThemeUI(isLight);
+                    const isDark = e.newValue === 'dark';
+                    const nextTheme = isDark ? 'dark' : 'light';
+                    document.documentElement.dataset.theme = nextTheme;
+                    syncThemeUI(isDark);
+                    window.dispatchEvent(new CustomEvent('siab:theme-change', { detail: { theme: nextTheme } }));
                 }
             });
         })();

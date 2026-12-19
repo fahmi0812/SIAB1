@@ -32,16 +32,9 @@
 .fa-4x { font-size: 4em; }
 .fa-5x { font-size: 5em; }
 
+/* Static spinner icon (low-RAM, zero continuous GPU loops) */
 .fa-spin {
-  animation: siab1-fa-spin 1.2s linear infinite;
-}
-
-@keyframes siab1-fa-spin {
-  to { transform: rotate(360deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fa-spin { animation: none; }
+  display: inline-block;
 }
 
 /* Icon Definitions */
