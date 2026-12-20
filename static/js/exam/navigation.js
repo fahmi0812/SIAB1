@@ -2,6 +2,12 @@
 
     setupKeyboardNavigation() {
         document.addEventListener('keydown', (e) => {
+            const target = e.target || document.activeElement;
+            const tag = String(target?.tagName || '').toUpperCase();
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+                return;
+            }
+
             if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
                 e.preventDefault();
                 this.nextQuestion();
@@ -222,13 +228,19 @@
         if (model2Enabled) {
             optionsHtml = this.renderModel2Layout(question, options, savedAnswer, false);
         } else {
+            const hasSelected = options.some(o => savedAnswer == o.id);
             options.forEach((opt, i) => {
                 const isSelected = savedAnswer == opt.id;
                 const letter = letters[i] || (i + 1);
                 optionsHtml += `
                     <div class="option-item ${isSelected ? 'selected' : ''}"
                          data-option-id="${opt.id}"
-                         onclick="window.examSystem.selectOption(${question.id}, '${opt.id}')">
+                         data-option-letter="${letter}"
+                         role="radio"
+                         tabindex="${isSelected || (!hasSelected && i === 0) ? '0' : '-1'}"
+                         aria-checked="${isSelected ? 'true' : 'false'}"
+                         onclick="window.examSystem.selectOption(${question.id}, '${opt.id}', event)"
+                         onkeydown="window.examSystem.handleOptionKeydown(event, ${question.id}, '${opt.id}', false)">
                         <div class="option-letter">${isSelected ? '✓' : letter}</div>
                         <span class="option-text">${escapeHtml(opt.option_text)}</span>
                     </div>
@@ -261,7 +273,7 @@
                 ${question.image_url && !model2Enabled ? renderQuestionImage(question.image_url) : ''}
                 ${videoHtml}
                 ${audioHtml}
-                <div class="options-list">${optionsHtml}</div>
+                <div class="options-list" role="radiogroup" aria-label="Pilihan jawaban">${optionsHtml}</div>
             </div>
             ${this.renderNavigationButtons(index)}
         `;
@@ -368,12 +380,20 @@
                     optionsHtml += `
                         <div class="option-item checkbox-option ${isSelected ? 'selected' : ''}"
                              data-option-id="${opt.id}"
-                             onclick="document.getElementById('opt_${opt.id}').click()">
+                             data-option-letter="${letter}"
+                             role="checkbox"
+                             tabindex="0"
+                             aria-checked="${isSelected ? 'true' : 'false'}"
+                             onclick="window.examSystem.handleComplexOptionClick(event, ${question.id}, '${opt.id}')"
+                             onkeydown="window.examSystem.handleOptionKeydown(event, ${question.id}, '${opt.id}', true)">
                             <div class="option-letter">${isSelected ? '✓' : letter}</div>
                             <input type="checkbox"
                                    id="opt_${opt.id}"
                                    value="${opt.id}"
+                                   tabindex="-1"
+                                   aria-hidden="true"
                                    ${isSelected ? 'checked' : ''}
+                                   onclick="event.stopPropagation()"
                                    onchange="event.stopPropagation(); window.examSystem.toggleComplexOption(${question.id}, '${opt.id}', this.checked)"
                                    style="display: none;">
                             <span class="option-text">${escapeHtml(opt.option_text)}</span>
@@ -386,7 +406,7 @@
                         <i class="fas fa-info-circle"></i>
                         <span>Pilih semua jawaban yang benar</span>
                     </div>
-                    <div class="options-list">${optionsHtml}</div>
+                    <div class="options-list" role="group" aria-label="Pilihan jawaban ganda">${optionsHtml}</div>
                 `;
             }
         }
@@ -508,16 +528,87 @@
         return '';
     }
 
-    async selectOption(questionId, optionId) {
+    handleComplexOptionClick(event, questionId, optionId) {
+        if (event && event.target && event.target.tagName && event.target.tagName.toLowerCase() === 'img') {
+            return;
+        }
+        const checkbox = document.getElementById(`opt_${optionId}`);
+        const currentAnswers = Array.isArray(this.answers[questionId]) ? this.answers[questionId] : [];
+        const isCurrentlySelected = checkbox
+            ? checkbox.checked
+            : currentAnswers.some(id => String(id) === String(optionId));
+        const nextChecked = !isCurrentlySelected;
+        if (checkbox) {
+            checkbox.checked = nextChecked;
+        }
+        this.toggleComplexOption(questionId, optionId, nextChecked);
+    }
+
+    handleOptionKeydown(event, questionId, optionId, isMulti) {
+        if (!event) return;
+        const key = event.key;
+        if (key === 'Enter' || key === ' ' || key === 'Spacebar') {
+            event.preventDefault();
+            event.stopPropagation();
+            if (isMulti) {
+                this.handleComplexOptionClick(null, questionId, optionId);
+            } else {
+                this.selectOption(questionId, optionId);
+            }
+            return;
+        }
+
+        if (key === 'ArrowDown' || key === 'ArrowRight' || key === 'ArrowUp' || key === 'ArrowLeft') {
+            const currentItem = event.currentTarget;
+            const list = currentItem && currentItem.closest ? currentItem.closest('.options-list') : null;
+            if (!list) return;
+            const items = Array.from(list.querySelectorAll('.option-item'));
+            const currentIndex = items.indexOf(currentItem);
+            if (currentIndex < 0 || items.length === 0) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+            const delta = (key === 'ArrowDown' || key === 'ArrowRight') ? 1 : -1;
+            const nextIndex = (currentIndex + delta + items.length) % items.length;
+            const nextItem = items[nextIndex];
+            if (!nextItem) return;
+
+            if (!isMulti) {
+                items.forEach((item, idx) => {
+                    item.setAttribute('tabindex', idx === nextIndex ? '0' : '-1');
+                });
+                const nextOptionId = nextItem.dataset.optionId;
+                if (nextOptionId !== undefined) {
+                    this.selectOption(questionId, nextOptionId);
+                }
+            }
+            nextItem.focus();
+        }
+    }
+
+    async selectOption(questionId, optionId, event = null) {
+        if (event && event.target && event.target.tagName && event.target.tagName.toLowerCase() === 'img') {
+            return;
+        }
         const finalId = /^\d+$/.test(optionId) ? parseInt(optionId) : optionId;
         this.answers[questionId] = finalId;
 
         // UI Update (Faster feedback)
         const container = document.getElementById('question-container');
         if (container) {
-            container.querySelectorAll('.option-item').forEach(item => {
+            const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+            container.querySelectorAll('.option-item').forEach((item, idx) => {
                 const isSelected = item.dataset.optionId == String(optionId);
                 item.classList.toggle('selected', isSelected);
+                item.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+                if (item.getAttribute('role') === 'radio') {
+                    item.setAttribute('tabindex', isSelected ? '0' : '-1');
+                }
+                const letterEl = item.querySelector('.option-letter');
+                if (letterEl) {
+                    const fallbackLetter = item.dataset.optionLetter || letters[idx] || String(idx + 1);
+                    letterEl.textContent = isSelected ? '✓' : fallbackLetter;
+                }
                 const radio = item.querySelector('.option-radio');
                 if (radio) radio.textContent = isSelected ? '✓' : radio.textContent.replace('✓', '').trim() || '-';
             });
@@ -557,31 +648,21 @@
         // UI Update - Instant visual feedback (same pattern as selectOption)
         const container = document.getElementById('question-container');
         if (container) {
-            container.querySelectorAll('.option-item.checkbox-option').forEach(item => {
+            const checkboxItems = Array.from(container.querySelectorAll('.option-item.checkbox-option'));
+            const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+            checkboxItems.forEach((item, itemIndex) => {
                 const itemOptionId = item.dataset.optionId;
                 const isThisSelected = this.answers[questionId].some(id => String(id) === String(itemOptionId));
 
-                // Update selected class
+                // Update selected class and ARIA state
                 item.classList.toggle('selected', isThisSelected);
-
-                // Update visual styling directly
-                item.style.background = isThisSelected
-                    ? 'var(--cta-primary-soft, rgba(198, 243, 107, 0.14))'
-                    : 'var(--bg-surface, #1A1A1A)';
-                item.style.border = isThisSelected
-                    ? '1.5px solid var(--cta-primary, #C6F36B)'
-                    : '1.5px solid var(--border-subtle, #2E2E2E)';
+                item.setAttribute('aria-checked', isThisSelected ? 'true' : 'false');
 
                 // Update letter/checkmark indicator
-                const letterDiv = item.querySelector('div[style*="width: 44px"]');
+                const letterDiv = item.querySelector('.option-letter') || item.querySelector('div[style*="width: 44px"]');
                 if (letterDiv) {
-                    const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
-                    const itemIndex = Array.from(container.querySelectorAll('.option-item.checkbox-option')).indexOf(item);
-                    letterDiv.textContent = isThisSelected ? '✓' : (letters[itemIndex] || (itemIndex + 1));
-                    letterDiv.style.background = isThisSelected
-                        ? 'var(--cta-primary, #C6F36B)'
-                        : 'var(--bg-surface-alt, #242424)';
-                    letterDiv.style.color = isThisSelected ? 'var(--on-accent, #111111)' : 'var(--text-secondary, #9A9A96)';
+                    const fallbackLetter = item.dataset.optionLetter || letters[itemIndex] || String(itemIndex + 1);
+                    letterDiv.textContent = isThisSelected ? '✓' : fallbackLetter;
                 }
 
                 // Update hidden checkbox state
@@ -941,11 +1022,20 @@
 
             await this.autoSave();
             await this.flushPendingAnswersForForceSubmit();
-            const result = await api.submitExam(this.sessionId);
+            const result = await api.submitExam(this.sessionId, {
+                onRetry: (info) => {
+                    showNotification(
+                        `Server sedang ramai (HTTP ${info.status || 'jaringan'}), mencoba mengirim ulang otomatis (${info.attempt}/${info.maxRetries})...`,
+                        'warning'
+                    );
+                }
+            });
 
             console.log('📊 Submit Result:', result);
             console.log('📊 Show Results Flag:', this.showResults);
             console.log('📊 Score:', result.score);
+
+            this.disableBeforeUnload();
 
             clearInterval(this.timerInterval);
             clearInterval(this.autoSaveInterval);
@@ -964,12 +1054,13 @@
             if (this.showResults && result.score !== undefined && result.score !== null) {
                 // ✅ SHOW RESULTS with 10-second timer
                 console.log('✅ Showing results with timer');
-                this.showResultsWithTimer(result.score);
+                this.showResultsWithTimer(result.score, result);
             } else {
                 // ❌ SKIP RESULTS, redirect immediately
                 console.log('❌ Skipping results, redirecting...');
                 showNotification('Ujian berhasil dikumpulkan! Nilai akan diumumkan oleh guru.', 'success');
                 setTimeout(() => {
+                    this.disableBeforeUnload();
                     window.location.href = '/student/';
                 }, 2000);  // Small delay to show notification
             }
@@ -977,23 +1068,24 @@
             console.error('Submit error:', error);
 
             // Check if exam was already submitted
-            if (error.message && error.message.includes('sudah dikumpulkan')) {
+            if (error?.message && error.message.includes('sudah dikumpulkan')) {
                 console.log('✅ Exam already submitted, redirecting to dashboard...');
+                this.disableBeforeUnload();
                 showNotification('Ujian sudah dikumpulkan sebelumnya. Mengarahkan ke dashboard...', 'info');
                 setTimeout(() => {
+                    this.disableBeforeUnload();
                     window.location.href = '/student/';
                 }, 2000);
                 return;
             }
 
-            const errorMsg = 'Gagal mengumpulkan ujian: ' + error.message;
+            const errorMsg = 'Gagal mengumpulkan ujian: ' + (error?.message || 'Terjadi kesalahan');
             showNotification(errorMsg, 'error');
-        } finally {
             this.submitInProgress = false;
         }
     }
 
-    showResultsWithTimer(score) {
+    showResultsWithTimer(score, result = null) {
         // 🛡️ DEFENSE IN DEPTH: Safety check to prevent showing results when disabled
         // Even if this method is called incorrectly, we validate again
         if (!this.showResults || score === null || score === undefined) {
@@ -1001,25 +1093,33 @@
             console.log('showResults flag:', this.showResults, 'score:', score);
             showNotification('Ujian berhasil dikumpulkan! Nilai akan diumumkan oleh guru.', 'success');
             setTimeout(() => {
+                this.disableBeforeUnload();
                 window.location.href = '/student/';
             }, 2000);
             return;
         }
 
+        // Always persist exam_result in sessionStorage so /student/result.html renders reliably
+        const totalQuestions = Number(result?.total_questions ?? result?.total ?? this.questions.length ?? 0);
+        const correctAnswers = Number(result?.correct_answers ?? result?.correct ?? 0);
+        const passingScore = Number(result?.passing_score ?? this.examMetadata?.passing_score ?? 70);
+        const passed = typeof result?.passed === 'boolean'
+            ? result.passed
+            : Number(score) >= passingScore;
+        const resultData = {
+            score: score,
+            correct: correctAnswers,
+            total: totalQuestions,
+            passed: passed,
+            subject: result?.subject || this.examMetadata?.subject || null,
+            exam_type: result?.exam_type || this.examMetadata?.exam_type || null,
+            exam_title: result?.exam_title || this.examMetadata?.exam_title || null
+        };
+        sessionStorage.setItem('exam_result', JSON.stringify(resultData));
+
         const successModal = document.getElementById('success-modal');
         if (!successModal) {
-            // Prepare result data for result.html page
-            const resultData = {
-                score: score,
-                correct: 0, // Will be calculated by server
-                total: this.questions.length,
-                passed: true, // Will be recalculated
-                // Include metadata for result page display
-                subject: this.examMetadata?.subject || null,
-                exam_type: this.examMetadata?.exam_type || null,
-                exam_title: this.examMetadata?.exam_title || null
-            };
-            sessionStorage.setItem('exam_result', JSON.stringify(resultData));
+            this.disableBeforeUnload();
             window.location.href = '/student/result.html';
             return;
         }
@@ -1031,35 +1131,48 @@
         const statusEl = document.getElementById('success-status');
         if (statusEl) {
             statusEl.innerHTML = `
-                <div style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--status-green-text);">
-                    ${score}
+                <div style="font-size: 2.5rem; font-weight: 700; line-height: 1.1; margin-bottom: 0.25rem; color: var(--status-hadir-ink);">
+                    ${escapeHtml(score)}
                 </div>
-                <div style="font-size: 0.9rem; opacity: 0.9; color: var(--text-secondary);">Nilai Anda</div>
+                <div style="font-size: 0.9rem; color: var(--status-hadir-ink);">Nilai Anda</div>
             `;
         }
 
-        // Update button to show countdown
+        // Update buttons & countdown
         const resultButton = document.getElementById('result-button');
+        const detailButton = document.getElementById('view-result-detail-btn');
         if (!resultButton) return;
 
         let countdown = 10;
-        resultButton.innerHTML = `<i class="fas fa-chart-bar"></i> Kembali ke Dashboard (${countdown})`;
+        const homeIconSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>';
+        resultButton.innerHTML = `${homeIconSvg} <span>Kembali ke Dashboard (${countdown})</span>`;
 
         // Countdown interval
         const countdownInterval = setInterval(() => {
             countdown--;
             if (countdown > 0) {
-                resultButton.innerHTML = `<i class="fas fa-chart-bar"></i> Kembali ke Dashboard (${countdown})`;
+                resultButton.innerHTML = `${homeIconSvg} <span>Kembali ke Dashboard (${countdown})</span>`;
             } else {
                 clearInterval(countdownInterval);
-                window.location.href = '/student/';
+                this.disableBeforeUnload();
+                window.location.href = '/student/dashboard.html';
             }
         }, 1000);
 
-        // Allow user to skip countdown by clicking button
+        if (detailButton) {
+            detailButton.style.display = '';
+            detailButton.onclick = () => {
+                clearInterval(countdownInterval);
+                this.disableBeforeUnload();
+                window.location.href = '/student/result.html';
+            };
+        }
+
+        // Allow user to skip countdown by clicking dashboard button
         resultButton.onclick = () => {
             clearInterval(countdownInterval);
-            window.location.href = '/student/';
+            this.disableBeforeUnload();
+            window.location.href = '/student/dashboard.html';
         };
     }
 
@@ -1111,10 +1224,17 @@
             const isCurrent = i === this.currentQuestionIndex;
             const isFlagged = this.flagged.has(q.id);
 
+            const statusParts = [];
+            if (isCurrent) statusParts.push('Saat ini');
+            if (isFlagged) statusParts.push('Ragu');
+            if (isAnswered) statusParts.push('Dijawab');
+            const navLabel = statusParts.length ? `Soal ${i + 1} (${statusParts.join(', ')})` : `Soal ${i + 1}`;
+
             navHtml += `
-                <button class="question-nav-btn ${isAnswered ? 'answered' : ''} ${isCurrent ? 'current' : ''} ${isFlagged ? 'flagged' : ''}"
+                <button type="button" class="question-nav-btn ${isAnswered ? 'answered' : ''} ${isCurrent ? 'current' : ''} ${isFlagged ? 'flagged' : ''}"
                      onclick="window.examSystem.jumpToQuestion(${i}); toggleNavigator();"
-                     title="Soal ${i + 1}">
+                     title="${navLabel}"
+                     aria-label="${navLabel}">
                     ${i + 1}
                 </button>
             `;

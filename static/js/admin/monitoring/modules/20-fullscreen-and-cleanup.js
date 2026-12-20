@@ -859,14 +859,18 @@
 
                 return `
                             <div class="card session-card ${violationClass}" style="padding: 1.5rem; cursor: pointer;">
-                                <div class="exam-checkbox-wrapper">
+                                <label class="exam-checkbox-wrapper"
+                                       for="checkbox-exam-${group.exam.id}"
+                                       onclick="event.stopPropagation()"
+                                       title="Pilih untuk Live Monitor">
                                     <input type="checkbox"
                                            class="exam-checkbox"
                                            id="checkbox-exam-${group.exam.id}"
                                            ${isChecked ? 'checked' : ''}
                                            onclick="toggleExamSelection(${group.exam.id}, event)"
+                                           aria-label="Pilih untuk Live Monitor"
                                            title="Pilih untuk Live Monitor">
-                                </div>
+                                </label>
                                 <div onclick="openSessionStatusModal(${group.exam.id})"
                                      style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; padding-left: 2.5rem;">
                                     <div style="flex: 1; min-width: 200px;">

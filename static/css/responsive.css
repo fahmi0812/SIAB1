@@ -106,6 +106,12 @@
         overflow-x: clip;
     }
 
+    .main-content {
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: clip;
+    }
+
     /* Cards responsive */
     .card {
         margin-bottom: 1rem;
@@ -197,6 +203,7 @@
 
     .main-content {
         flex: 1;
+        min-width: 0;
         margin-left: var(--sidebar-width);
         padding: 2rem;
     }

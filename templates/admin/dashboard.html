@@ -338,8 +338,10 @@
                         <td>${formatWIB(exam.start_time)}</td>
                         <td><span class="badge badge-${statusClass}">${status}</span></td>
                         <td>
-                            <a href="/admin/exams.html?id=${exam.id}" class="btn btn-sm btn-secondary">
-                                <i class="fas fa-eye"></i>
+                            <a href="/admin/exams.html?id=${exam.id}" class="btn btn-sm btn-secondary"
+                               aria-label="Lihat detail ujian ${String(exam.title || '').replace(/"/g, '&quot;')}"
+                               title="Lihat detail ujian">
+                                <i class="fas fa-eye" aria-hidden="true"></i>
                             </a>
                         </td>
                     </tr>

@@ -9,7 +9,9 @@
     <meta name="color-scheme" content="light dark">
     <script>
       try {
-        if (localStorage.getItem('siab1_theme') === 'dark') {
+        var savedTheme = localStorage.getItem('siab1_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
           document.documentElement.dataset.theme = 'dark';
           var themeMeta = document.querySelector('meta[name="theme-color"]');
           if (themeMeta) themeMeta.setAttribute('content', '#0F1F10');
@@ -178,70 +180,72 @@
                 <p class="submit-modal-subtitle">Pastikan Anda sudah memeriksa semua jawaban</p>
             </div>
 
-            <!-- Statistics Card -->
-            <div class="submit-stats-card">
-                <h3 class="submit-stats-heading">
-                    <i class="fas fa-chart-simple" aria-hidden="true"></i> Statistik Jawaban
-                </h3>
-                <div class="submit-stats-grid">
-                    <!-- Answered -->
-                    <div class="submit-stat-box answered">
-                        <div class="submit-stat-value" id="modal-answered">0</div>
-                        <div class="submit-stat-label">
-                            <i class="fas fa-circle-check" aria-hidden="true"></i> Dijawab
+            <div class="submit-modal-body">
+                <!-- Statistics Card -->
+                <div class="submit-stats-card">
+                    <h3 class="submit-stats-heading">
+                        <i class="fas fa-chart-simple" aria-hidden="true"></i> Statistik Jawaban
+                    </h3>
+                    <div class="submit-stats-grid">
+                        <!-- Answered -->
+                        <div class="submit-stat-box answered">
+                            <div class="submit-stat-value" id="modal-answered">0</div>
+                            <div class="submit-stat-label">
+                                <i class="fas fa-circle-check" aria-hidden="true"></i> Dijawab
+                            </div>
                         </div>
-                    </div>
-                    <!-- Unanswered -->
-                    <div class="submit-stat-box unanswered">
-                        <div class="submit-stat-value" id="modal-unanswered">0</div>
-                        <div class="submit-stat-label">
-                            <i class="fas fa-circle-xmark" aria-hidden="true"></i> Belum
+                        <!-- Unanswered -->
+                        <div class="submit-stat-box unanswered">
+                            <div class="submit-stat-value" id="modal-unanswered">0</div>
+                            <div class="submit-stat-label">
+                                <i class="fas fa-circle-xmark" aria-hidden="true"></i> Belum
+                            </div>
                         </div>
-                    </div>
-                    <!-- Flagged -->
-                    <div class="submit-stat-box flagged">
-                        <div class="submit-stat-value" id="modal-flagged">0</div>
-                        <div class="submit-stat-label">
-                            <i class="fas fa-flag" aria-hidden="true"></i> Ragu
+                        <!-- Flagged -->
+                        <div class="submit-stat-box flagged">
+                            <div class="submit-stat-value" id="modal-flagged">0</div>
+                            <div class="submit-stat-label">
+                                <i class="fas fa-flag" aria-hidden="true"></i> Ragu
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Warning for Unanswered -->
-            <div class="alert alert-danger" id="submit-warning-unanswered" style="display: none; margin-bottom: 1rem;">
-                <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
-                <div>
-                    <strong>Masih ada soal yang belum dijawab!</strong>
-                    <p style="font-size: 0.85rem; margin-top: 0.25rem; opacity: 0.9; margin-bottom: 0;">
-                        Anda memiliki <span id="warning-unanswered-count" style="font-weight: 600;">0</span> soal yang
-                        belum dijawab
-                    </p>
+                <!-- Warning for Unanswered -->
+                <div class="alert alert-danger" id="submit-warning-unanswered" style="display: none; margin-bottom: 1rem;">
+                    <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+                    <div>
+                        <strong>Masih ada soal yang belum dijawab!</strong>
+                        <p style="font-size: 0.85rem; margin-top: 0.25rem; opacity: 0.9; margin-bottom: 0;">
+                            Anda memiliki <span id="warning-unanswered-count" style="font-weight: 600;">0</span> soal yang
+                            belum dijawab
+                        </p>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Warning for Flagged -->
-            <div class="alert alert-warning" id="submit-warning-flagged" style="display: none; margin-bottom: 1rem;">
-                <i class="fas fa-flag" aria-hidden="true"></i>
-                <div>
-                    <strong>Ada soal yang ditandai ragu-ragu</strong>
-                    <p style="font-size: 0.85rem; margin-top: 0.25rem; opacity: 0.9; margin-bottom: 0;">
-                        Anda memiliki <span id="warning-flagged-count" style="font-weight: 600;">0</span> soal yang
-                        ditandai ragu-ragu
-                    </p>
+                <!-- Warning for Flagged -->
+                <div class="alert alert-warning" id="submit-warning-flagged" style="display: none; margin-bottom: 1rem;">
+                    <i class="fas fa-flag" aria-hidden="true"></i>
+                    <div>
+                        <strong>Ada soal yang ditandai ragu-ragu</strong>
+                        <p style="font-size: 0.85rem; margin-top: 0.25rem; opacity: 0.9; margin-bottom: 0;">
+                            Anda memiliki <span id="warning-flagged-count" style="font-weight: 600;">0</span> soal yang
+                            ditandai ragu-ragu
+                        </p>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Success Message (all answered) -->
-            <div class="alert alert-success" id="submit-success" style="display: none; margin-bottom: 1rem;">
-                <i class="fas fa-circle-check" aria-hidden="true"></i>
-                <span>Semua soal sudah dijawab! Ujian siap dikumpulkan.</span>
-            </div>
+                <!-- Success Message (all answered) -->
+                <div class="alert alert-success" id="submit-success" style="display: none; margin-bottom: 1rem;">
+                    <i class="fas fa-circle-check" aria-hidden="true"></i>
+                    <span>Semua soal sudah dijawab! Ujian siap dikumpulkan.</span>
+                </div>
 
-            <!-- Confirmation Question -->
-            <p class="submit-confirm-text">
-                Apakah Anda yakin ingin mengumpulkan ujian sekarang?
-            </p>
+                <!-- Confirmation Question -->
+                <p class="submit-confirm-text">
+                    Apakah Anda yakin ingin mengumpulkan ujian sekarang?
+                </p>
+            </div>
 
             <!-- Action Buttons -->
             <div class="modal-actions-row">
@@ -279,9 +283,15 @@
                     <span id="success-status">Sedang menghitung nilai...</span>
                 </div>
             </div>
-            <button type="button" id="result-button" class="btn btn-success btn-lg" onclick="goToResult()">
-                <i class="fas fa-chart-simple" aria-hidden="true"></i> Lihat Detail (10)
-            </button>
+            <div class="modal-actions-row success-modal-actions">
+                <button type="button" id="view-result-detail-btn" class="btn btn-primary btn-lg" onclick="goToResult()">
+                    <i class="fas fa-chart-simple" aria-hidden="true"></i> Lihat Detail Hasil
+                </button>
+                <button type="button" id="result-button" class="btn btn-secondary btn-lg" onclick="window.location.href='/student/dashboard.html'">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>Kembali ke Dashboard (10)</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -297,8 +307,8 @@
 
     <!-- Core Dependencies -->
     <script src="/static/js/auth.js?v=20261127-ui6"></script>
-    <script src="/static/js/api.js?v=20261127-ui6"></script>
-    <script src="/static/js/exam-system.js?v=20261127-ui6"></script>
+    <script src="/static/js/api.js?v=20261127-submit1"></script>
+    <script src="/static/js/exam-system.js?v=20261201-shield2"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             if (!auth.requireAuth(['student', 'guruplus'])) return;

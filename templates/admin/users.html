@@ -62,6 +62,15 @@
             border: 1px solid var(--border-subtle);
         }
 
+        .checkbox-hit-area {
+            min-width: 44px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
         /* Custom Checkbox */
         .custom-checkbox {
             appearance: none;
@@ -170,9 +179,9 @@
                     <div class="search-box" style="flex: 1; min-width: 200px;">
                         <i class="fas fa-magnifying-glass"></i>
                         <input type="text" id="search-users" class="form-control" placeholder="Cari nama, username..."
-                            autocomplete="off">
+                            aria-label="Cari pengguna" autocomplete="off">
                     </div>
-                    <select class="form-control" id="filter-role" style="width: auto; min-width: 140px;">
+                    <select class="form-control" id="filter-role" aria-label="Filter berdasarkan role" style="width: auto; min-width: 140px;">
                         <option value="">Semua Role</option>
                         <option value="student">Siswa</option>
                         <option value="guruplus">GuruPlus</option>
@@ -181,11 +190,11 @@
                         <option value="admin">Admin</option>
                         <option value="developer">Developer</option>
                     </select>
-                    <select class="form-control" id="filter-class" style="width: auto; min-width: 140px;">
+                    <select class="form-control" id="filter-class" aria-label="Filter berdasarkan kelas" style="width: auto; min-width: 140px;">
                         <option value="">Semua Kelas</option>
                         <!-- Populated via JS -->
                     </select>
-                    <select class="form-control" id="filter-status" style="width: auto; min-width: 140px;">
+                    <select class="form-control" id="filter-status" aria-label="Filter berdasarkan status" style="width: auto; min-width: 140px;">
                         <option value="">Semua Status</option>
                         <option value="true">Aktif</option>
                         <option value="false">Non-Aktif</option>
@@ -205,9 +214,11 @@
                     <table>
                         <thead>
                             <tr>
-                                <th width="40" style="text-align: center;">
-                                    <input class="custom-checkbox" type="checkbox" id="select-all-users"
-                                        onchange="toggleSelectAll()">
+                                <th width="52" style="text-align: center; padding: 0.25rem;">
+                                    <label class="checkbox-hit-area" for="select-all-users" title="Pilih semua pengguna">
+                                        <input class="custom-checkbox" type="checkbox" id="select-all-users"
+                                            aria-label="Pilih semua pengguna" onchange="toggleSelectAll()">
+                                    </label>
                                 </th>
                                 <th>Pengguna</th>
                                 <th>Role</th>
@@ -494,10 +505,13 @@
                 const avatar = escapeHtml((u.full_name || u.username || '?').charAt(0).toUpperCase());
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td style="text-align: center;">
+                    <td style="text-align: center; padding: 0.25rem;">
                         ${canManageDeveloperAccount
-                            ? `<input class="custom-checkbox user-checkbox" type="checkbox" value="${u.id}"
-                                ${selectedUserIds.has(u.id) ? 'checked' : ''} onchange="toggleSelectUser(${u.id})">`
+                            ? `<label class="checkbox-hit-area" title="Pilih pengguna ${fullName}">
+                                <input class="custom-checkbox user-checkbox" type="checkbox" value="${u.id}"
+                                    aria-label="Pilih pengguna ${fullName}"
+                                    ${selectedUserIds.has(u.id) ? 'checked' : ''} onchange="toggleSelectUser(${u.id})">
+                               </label>`
                             : `<i class="fas fa-lock" title="Akun developer hanya dapat dikelola developer" style="color: var(--warning);"></i>`}
                     </td>
                     <td>

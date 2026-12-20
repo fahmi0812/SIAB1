@@ -1337,9 +1337,15 @@
 /* Checkbox styling for exam cards */
 .exam-checkbox-wrapper {
     position: absolute;
-    top: 1rem;
-    left: 1rem;
+    top: 0.5rem;
+    left: 0.5rem;
     z-index: 10;
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
 }
 
 .exam-checkbox {

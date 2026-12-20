@@ -33,41 +33,74 @@ function showNotification(message, type = 'info') {
         info: 'fa-info-circle'
     };
 
-    const colors = {
-        success: 'var(--status-green, #16A34A)',
-        warning: 'var(--status-amber, #D97706)',
-        error: 'var(--status-red, #DC2626)',
-        info: 'var(--status-teal, #0D9488)'
+    // Opaque high-contrast solid surfaces for Light & Dark Forest (>= 7:1 contrast)
+    const palettes = {
+        success: {
+            bg: 'var(--status-hadir-bg, #C3EDCE)',
+            ink: 'var(--status-hadir-ink, #0D2A1C)',
+            border: 'var(--action-primary, #17592F)'
+        },
+        warning: {
+            bg: 'var(--status-telat-bg, #F6E016)',
+            ink: 'var(--status-telat-ink, #0D2A1C)',
+            border: 'var(--status-telat-border, #0D2A1C)'
+        },
+        error: {
+            bg: 'var(--status-alpa-bg, #991B1B)',
+            ink: 'var(--status-alpa-ink, #FFFFFF)',
+            border: 'var(--status-alpa-ink, #FFFFFF)'
+        },
+        info: {
+            bg: 'var(--status-izin-bg, #D7E8F7)',
+            ink: 'var(--status-izin-ink, #0D2A1C)',
+            border: 'var(--border-control, #5F6B64)'
+        }
     };
+
+    const palette = palettes[type] || palettes.info;
+    const isAlert = type === 'error' || type === 'warning';
 
     const notif = document.createElement('div');
     notif.className = `exam-notification ${type}`;
+    notif.setAttribute('role', isAlert ? 'alert' : 'status');
+    notif.setAttribute('aria-live', isAlert ? 'assertive' : 'polite');
+    notif.setAttribute('aria-atomic', 'true');
     notif.innerHTML = `
         <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <i class="fas ${icons[type] || icons.info}" style="font-size: 1.25rem;"></i>
-            <span style="flex: 1;">${escapeHtml(message)}</span>
-            <button onclick="this.closest('.exam-notification').remove()" style="background: none; border: none; color: var(--on-accent, #FFFFFF); cursor: pointer; padding: 0.25rem; opacity: 0.8;">
-                <i class="fas fa-times"></i>
+            <i class="fas ${icons[type] || icons.info}" aria-hidden="true" style="font-size: 1.25rem; flex-shrink: 0; color: inherit;"></i>
+            <span style="flex: 1; line-height: 1.45; color: inherit;">${escapeHtml(message)}</span>
+            <button type="button" aria-label="Tutup notifikasi" onclick="this.closest('.exam-notification').remove()" style="background: transparent; border: 1.5px solid currentColor; border-radius: 999px; color: inherit; cursor: pointer; min-width: 44px; min-height: 44px; width: 44px; height: 44px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; padding: 0;">
+                <i class="fas fa-times" aria-hidden="true"></i>
             </button>
         </div>
-        <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: rgba(255,255,255,0.3); border-radius: 0 0 0.75rem 0.75rem;">
-            <div style="height: 100%; background: var(--on-accent, #FFFFFF); animation: notifProgress 5s linear forwards;"></div>
+        <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: transparent; overflow: hidden; border-radius: 0 0 0.65rem 0.65rem;">
+            <div style="height: 100%; background: currentColor; animation: notifProgress 5s linear forwards;"></div>
         </div>
     `;
+    const hdr = document.querySelector('.exam-header, .student-header, .topbar, header');
+    const rootFs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const hdrBottom = hdr ? Math.ceil(hdr.getBoundingClientRect().bottom + 12) : 0;
+    const extraRem = window.innerWidth <= 480 ? 2.5 : 0.5;
+    const topOffset = hdrBottom > 0
+        ? `${(Math.max(76, hdrBottom) / rootFs + extraRem).toFixed(3)}rem`
+        : 'calc(env(safe-area-inset-top, 0px) + 76px)';
+
     notif.style.cssText = `
         position: fixed;
-        top: 20px;
-        right: 20px;
-        min-width: 300px;
-        max-width: 450px;
-        padding: 1rem 1rem 1.25rem 1rem;
+        top: ${topOffset};
+        right: 16px;
+        left: auto;
+        min-width: min(280px, calc(100vw - 32px));
+        max-width: min(420px, calc(100vw - 32px));
+        padding: 0.85rem 0.85rem 1.05rem 1rem;
         border-radius: 0.75rem;
-        background: ${colors[type] || colors.info};
-        color: var(--on-accent, #FFFFFF);
-        z-index: 950;
-        box-shadow: 0 10px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.1);
-        animation: slideIn 0.4s ease;
-        font-weight: 500;
+        background: ${palette.bg};
+        color: ${palette.ink};
+        border: 2px solid ${palette.border};
+        z-index: 1100;
+        animation: slideIn 0.25s ease;
+        font-weight: 600;
+        box-sizing: border-box;
     `;
 
     if (!document.getElementById('notif-styles')) {
@@ -87,7 +120,23 @@ function showNotification(message, type = 'info') {
     }
 
     document.body.appendChild(notif);
-    setTimeout(() => notif.remove(), 5000);
+    let resizeObserver = null;
+    if (hdr && typeof ResizeObserver !== 'undefined') {
+        resizeObserver = new ResizeObserver(() => {
+            if (!notif.isConnected) {
+                resizeObserver.disconnect();
+                return;
+            }
+            const nextFs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+            const nextBottom = Math.ceil(hdr.getBoundingClientRect().bottom + 12);
+            notif.style.top = `${(Math.max(76, nextBottom) / nextFs + 0.5).toFixed(3)}rem`;
+        });
+        resizeObserver.observe(hdr);
+    }
+    setTimeout(() => {
+        if (resizeObserver) resizeObserver.disconnect();
+        notif.remove();
+    }, 5000);
 }
 
 function escapeHtml(value) {
@@ -826,6 +875,16 @@ class ExamSystem {
         this._lastTimerState = null;
         this.lastNativeTimerSyncAt = 0;
         this.lastNativeStateSyncAt = 0;
+        this.splitScreenStrikeCount = 0;
+        this.isSplitScreenActive = false;
+        this.isBlurShieldActive = false;
+        this.splitScreenPollInterval = null;
+        this.blurShieldTimer = null;
+        this.antiCheatShieldReason = null;
+        this.allowUnload = false;
+        this._beforeUnloadHandler = null;
+        this._lastTextInputInteractionAt = 0;
+        this._textInputTrackingAttached = false;
 
         this.init();
     }
@@ -903,6 +962,8 @@ class ExamSystem {
             screenshot_attempt: 'Screenshot',
             screen_recording: 'Rekam Layar',
             overlay_app: 'Overlay App',
+            split_screen: 'Layar Belah (Split-Screen)',
+            multi_window: 'Layar Belah (Split-Screen)',
             external_display: 'Display Eksternal',
             accessibility_risk: 'Aksesibilitas Berisiko',
             apk_tampering: 'APK Dimodifikasi',
@@ -1086,23 +1147,61 @@ class ExamSystem {
 
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
+                if (this.blurShieldTimer) {
+                    clearTimeout(this.blurShieldTimer);
+                    this.blurShieldTimer = null;
+                }
                 this.logBrowserViolation('tab_switch', {
                     action: 'visibility_hidden'
                 }, {
                     throttleKey: 'tab_switch',
                     cooldownMs: 2000
                 });
+            } else {
+                this.checkSplitScreenState();
             }
         });
 
         window.addEventListener('blur', () => {
             if (document.hidden) return;
+            if (this.isTextInputActiveOrRecent(2500)) return;
             this.logBrowserViolation('focus_lost', {
                 action: 'window_blur'
             }, {
                 throttleKey: 'focus_lost',
                 cooldownMs: 2000
             });
+
+            if (!this.sessionId || this.submitInProgress) return;
+            if (this.blurShieldTimer) {
+                clearTimeout(this.blurShieldTimer);
+            }
+            this.blurShieldTimer = setTimeout(() => {
+                this.blurShieldTimer = null;
+                if (!this.sessionId || this.submitInProgress || document.hidden) return;
+                if (this.isTextInputActiveOrRecent(2500)) return;
+                if (typeof document.hasFocus === 'function' && document.hasFocus()) return;
+                this.isBlurShieldActive = true;
+                if (!this.isSplitScreenActive) {
+                    this.showAntiCheatShield(
+                        'Fokus Layar Ujian Terdeteksi Keluar',
+                        'Fokus Layar Ujian Terdeteksi Keluar — Ketuk kembali layar ujian SIAB1 untuk melanjutkan.',
+                        'blur'
+                    );
+                }
+            }, 300);
+        });
+
+        window.addEventListener('focus', () => {
+            if (this.blurShieldTimer) {
+                clearTimeout(this.blurShieldTimer);
+                this.blurShieldTimer = null;
+            }
+            this.isBlurShieldActive = false;
+            if (!this.isSplitScreenActive) {
+                this.hideAntiCheatShield('blur');
+            }
+            this.checkSplitScreenState();
         });
 
         // Prevent copy
@@ -1171,7 +1270,305 @@ class ExamSystem {
             }
         });
 
+        this.setupSplitScreenProtection();
+
         console.log('🔒 Clipboard protection enabled');
+    }
+
+    // ============================================================================
+    // ANTI-CHEAT OPAQUE SHIELD & SPLIT-SCREEN / FLOATING WINDOW DETECTION
+    // ============================================================================
+
+    ensureAntiCheatShield() {
+        let shield = document.getElementById('siab1-anti-cheat-shield');
+        if (shield) {
+            return shield;
+        }
+
+        shield = document.createElement('div');
+        shield.id = 'siab1-anti-cheat-shield';
+        shield.setAttribute('role', 'alertdialog');
+        shield.setAttribute('aria-modal', 'true');
+        shield.setAttribute('aria-live', 'assertive');
+        shield.style.cssText = [
+            'position: fixed',
+            'inset: 0',
+            'z-index: 2147483647',
+            'background: #0B0B0B',
+            'color: #F5F5F5',
+            'display: none',
+            'flex-direction: column',
+            'align-items: center',
+            'justify-content: center',
+            'text-align: center',
+            'padding: 2rem',
+            "font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif)",
+            'user-select: none',
+            '-webkit-user-select: none',
+            'pointer-events: auto'
+        ].join('; ');
+
+        const card = document.createElement('div');
+        card.style.cssText = [
+            'max-width: 460px',
+            'width: 100%',
+            'background: #161616',
+            'border: 2px solid #FF5A4E',
+            'border-radius: 18px',
+            'padding: 2rem 1.5rem',
+            'box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75)'
+        ].join('; ');
+
+        const icon = document.createElement('div');
+        icon.style.cssText = 'font-size: 2.5rem; margin-bottom: 0.75rem; color: #FF5A4E;';
+        icon.textContent = '🛡️';
+
+        const titleEl = document.createElement('h2');
+        titleEl.id = 'siab1-anti-cheat-shield-title';
+        titleEl.style.cssText = 'font-size: 1.35rem; font-weight: 700; margin: 0 0 0.75rem 0; color: #F5F5F5;';
+        titleEl.textContent = 'Peringatan Keamanan Ujian';
+
+        const msgEl = document.createElement('p');
+        msgEl.id = 'siab1-anti-cheat-shield-message';
+        msgEl.style.cssText = 'font-size: 1rem; line-height: 1.55; margin: 0; color: #D4D4D0;';
+        msgEl.textContent = 'Kembalikan layar ujian ke mode penuh untuk melanjutkan.';
+
+        card.appendChild(icon);
+        card.appendChild(titleEl);
+        card.appendChild(msgEl);
+        shield.appendChild(card);
+        shield._titleEl = titleEl;
+        shield._msgEl = msgEl;
+
+        const host = document.body || document.documentElement;
+        if (host && typeof host.appendChild === 'function') {
+            host.appendChild(shield);
+        }
+        if (typeof shield.addEventListener === 'function') {
+            shield.addEventListener('click', () => {
+                if (this.antiCheatShieldReason === 'blur') {
+                    const hasFocus = typeof document.hasFocus !== 'function' || document.hasFocus();
+                    if (hasFocus || this.isTextInputActiveOrRecent(2500)) {
+                        this.isBlurShieldActive = false;
+                        this.hideAntiCheatShield('blur');
+                    }
+                }
+            });
+        }
+        return shield;
+    }
+
+    isEditableElement(el) {
+        if (!el) return false;
+        const tag = String(el.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+            return true;
+        }
+        if (el.isContentEditable === true) {
+            return true;
+        }
+        if (typeof el.closest === 'function') {
+            return Boolean(el.closest('input, textarea, select, [contenteditable="true"]'));
+        }
+        return false;
+    }
+
+    isTextInputActiveOrRecent(graceMs = 2500) {
+        if (this.isEditableElement(document.activeElement)) {
+            return true;
+        }
+        const lastAt = Number(this._lastTextInputInteractionAt || 0);
+        return lastAt > 0 && (Date.now() - lastAt) < graceMs;
+    }
+
+    showAntiCheatShield(title, message, reason = 'security') {
+        const shield = this.ensureAntiCheatShield();
+        const titleEl = shield._titleEl || document.getElementById('siab1-anti-cheat-shield-title');
+        const msgEl = shield._msgEl || document.getElementById('siab1-anti-cheat-shield-message');
+        if (titleEl) titleEl.textContent = title || 'Peringatan Keamanan Ujian';
+        if (msgEl) msgEl.textContent = message || 'Kembalikan layar ujian ke mode penuh untuk melanjutkan.';
+        shield.style.display = 'flex';
+        this.antiCheatShieldReason = reason;
+        return shield;
+    }
+
+    hideAntiCheatShield(reason = null) {
+        if (reason === 'blur' && this.isSplitScreenActive) {
+            return;
+        }
+        if (reason === 'split_screen' && this.isBlurShieldActive) {
+            this.showAntiCheatShield(
+                'Fokus Layar Ujian Terdeteksi Keluar',
+                'Fokus Layar Ujian Terdeteksi Keluar — Ketuk kembali layar ujian SIAB1 untuk melanjutkan.',
+                'blur'
+            );
+            return;
+        }
+        const shield = document.getElementById('siab1-anti-cheat-shield');
+        if (shield) {
+            shield.style.display = 'none';
+        }
+        if (!reason || this.antiCheatShieldReason === reason || (!this.isSplitScreenActive && !this.isBlurShieldActive)) {
+            this.antiCheatShieldReason = null;
+        }
+    }
+
+    evaluateSplitScreenState() {
+        const ua = String(navigator?.userAgent || '');
+        const isMobileOrWebView = (Number(navigator?.maxTouchPoints || 0) > 0)
+            || /Android|SXB-Client|Mobile/i.test(ua)
+            || Boolean(window.flutter_inappwebview);
+
+        const rawScreenW = Number(window.screen?.width || 0);
+        const rawScreenH = Number(window.screen?.height || 0);
+        const rawAvailW = Number(window.screen?.availWidth || 0);
+        const rawAvailH = Number(window.screen?.availHeight || 0);
+        const screenW = Math.max(rawScreenW, rawAvailW);
+        const screenH = Math.max(rawScreenH, rawAvailH);
+
+        const innerW = Number(window.innerWidth || 0);
+        const innerH = Number(window.innerHeight || 0);
+        const outerW = Number(window.outerWidth || 0);
+        const outerH = Number(window.outerHeight || 0);
+
+        const orientationType = String(window.screen?.orientation?.type || '').toLowerCase();
+        let isLandscape;
+        if (orientationType.includes('landscape')) {
+            isLandscape = true;
+        } else if (orientationType.includes('portrait')) {
+            isLandscape = false;
+        } else if (typeof window.orientation === 'number') {
+            isLandscape = Math.abs(window.orientation) === 90;
+        } else if (typeof window.matchMedia === 'function' && rawScreenW >= rawScreenH) {
+            isLandscape = Boolean(window.matchMedia('(orientation: landscape)')?.matches);
+        } else {
+            isLandscape = rawScreenW > rawScreenH;
+        }
+
+        const expectedH = isLandscape ? Math.min(screenW, screenH) : Math.max(screenW, screenH);
+        const expectedW = isLandscape ? Math.max(screenW, screenH) : Math.min(screenW, screenH);
+
+        const isTextInputFocused = this.isTextInputActiveOrRecent(2500);
+
+        const isWidthShrunk = expectedW >= 320 && innerW > 0 && (innerW / expectedW) < 0.80;
+        const isHeightShrunkWithoutInput = !isTextInputFocused
+            && expectedH >= 480
+            && innerH > 0
+            && (innerH / expectedH) < 0.58
+            && (outerH <= 0 || (outerH / expectedH) < 0.68);
+
+        const isSplit = Boolean(
+            isMobileOrWebView && (isWidthShrunk || isHeightShrunkWithoutInput)
+        );
+
+        return {
+            isSplit,
+            isMobileOrWebView,
+            isTextInputFocused,
+            innerW,
+            innerH,
+            outerW,
+            outerH,
+            expectedW,
+            expectedH
+        };
+    }
+
+    checkSplitScreenState() {
+        if (!this.sessionId || this.submitInProgress || this.serverSubmitHandled || this.serverKickHandled) {
+            if ((this.submitInProgress || this.serverSubmitHandled || this.serverKickHandled) && this.splitScreenPollInterval) {
+                clearInterval(this.splitScreenPollInterval);
+                this.splitScreenPollInterval = null;
+            }
+            return false;
+        }
+
+        const state = this.evaluateSplitScreenState();
+        if (state.isSplit) {
+            this.showAntiCheatShield(
+                'Layar Belah (Split-Screen) Terdeteksi',
+                'Layar Belah (Split-Screen) Terdeteksi — Kembalikan aplikasi SIAB1 ke layar penuh untuk melanjutkan ujian. Pelanggaran dicatat ke pengawas.',
+                'split_screen'
+            );
+
+            this.logBrowserViolation('split_screen', {
+                action: 'split_screen_detected',
+                inner_w: state.innerW,
+                inner_h: state.innerH,
+                outer_w: state.outerW,
+                outer_h: state.outerH,
+                screen_w: state.expectedW,
+                screen_h: state.expectedH
+            }, {
+                throttleKey: 'split_screen',
+                cooldownMs: 3000
+            });
+
+            if (!this.isSplitScreenActive) {
+                this.isSplitScreenActive = true;
+                this.splitScreenStrikeCount = (this.splitScreenStrikeCount || 0) + 1;
+            }
+            return true;
+        }
+
+        if (this.isSplitScreenActive || this.antiCheatShieldReason === 'split_screen') {
+            this.isSplitScreenActive = false;
+            this.hideAntiCheatShield('split_screen');
+        }
+        return false;
+    }
+
+    setupSplitScreenProtection() {
+        this.ensureAntiCheatShield();
+
+        if (!this._textInputTrackingAttached && typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+            this._textInputTrackingAttached = true;
+            const markTextInteraction = (e) => {
+                if (this.isEditableElement(e?.target)) {
+                    this._lastTextInputInteractionAt = Date.now();
+                }
+            };
+            document.addEventListener('focusin', (e) => {
+                if (this.isEditableElement(e?.target)) {
+                    this._lastTextInputInteractionAt = Date.now();
+                    if (this.blurShieldTimer) {
+                        clearTimeout(this.blurShieldTimer);
+                        this.blurShieldTimer = null;
+                    }
+                    if (this.isBlurShieldActive) {
+                        this.isBlurShieldActive = false;
+                        this.hideAntiCheatShield('blur');
+                    }
+                    this.checkSplitScreenState();
+                }
+            });
+            document.addEventListener('focusout', markTextInteraction);
+            document.addEventListener('pointerdown', markTextInteraction);
+        }
+
+        this.checkSplitScreenState();
+
+        if (!this._splitScreenListenersAttached) {
+            this._splitScreenListenersAttached = true;
+            window.addEventListener('resize', () => {
+                this.checkSplitScreenState();
+            });
+            if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
+                window.visualViewport.addEventListener('resize', () => {
+                    this.checkSplitScreenState();
+                });
+            }
+        }
+
+        if (this.splitScreenPollInterval) {
+            clearInterval(this.splitScreenPollInterval);
+        }
+        this.splitScreenPollInterval = setInterval(() => {
+            this.checkSplitScreenState();
+        }, 1500);
+        if (this.splitScreenPollInterval && typeof this.splitScreenPollInterval.unref === 'function') {
+            this.splitScreenPollInterval.unref();
+        }
     }
 
     async logClipboardViolation(action) {
@@ -1740,7 +2137,9 @@ class ExamSystem {
         }
 
         // Redirect to dashboard after 5 seconds
+        this.disableBeforeUnload();
         setTimeout(() => {
+            this.disableBeforeUnload();
             ExamSystem.clearSessionStorage();
             window.location.href = '/student/dashboard.html?kicked=1';
         }, 5000);
@@ -1828,6 +2227,7 @@ class ExamSystem {
 
         // Stop all timers and intervals
         this.cleanup();
+        this.disableBeforeUnload();
 
         // Remove any existing cancelled modal
         const existingModal = document.getElementById('cancelled-modal');
@@ -1933,6 +2333,7 @@ class ExamSystem {
             }
 
             // Clear session and redirect to login
+            this.disableBeforeUnload();
             ExamSystem.clearSessionStorage();
             window.location.href = '/login.html?cancelled=1';
         });
@@ -2075,13 +2476,28 @@ class ExamSystem {
         }
     }
 
+    disableBeforeUnload() {
+        this.allowUnload = true;
+        if (this._beforeUnloadHandler) {
+            window.removeEventListener('beforeunload', this._beforeUnloadHandler);
+            this._beforeUnloadHandler = null;
+        }
+    }
+
     setupBeforeUnload() {
-        window.addEventListener('beforeunload', (e) => {
+        if (this._beforeUnloadHandler) {
+            window.removeEventListener('beforeunload', this._beforeUnloadHandler);
+        }
+        this._beforeUnloadHandler = (e) => {
+            if (this.allowUnload || this.submitInProgress || this.serverSubmitHandled || this.serverKickHandled) {
+                return;
+            }
             this.autoSave();
             e.preventDefault();
             e.returnValue = 'Anda yakin ingin meninggalkan ujian?';
             return e.returnValue;
-        });
+        };
+        window.addEventListener('beforeunload', this._beforeUnloadHandler);
     }
 
 /* ===== Module: navigation.js ===== */
@@ -2090,6 +2506,12 @@ class ExamSystem {
 
     setupKeyboardNavigation() {
         document.addEventListener('keydown', (e) => {
+            const target = e.target || document.activeElement;
+            const tag = String(target?.tagName || '').toUpperCase();
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+                return;
+            }
+
             if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
                 e.preventDefault();
                 this.nextQuestion();
@@ -2310,13 +2732,19 @@ class ExamSystem {
         if (model2Enabled) {
             optionsHtml = this.renderModel2Layout(question, options, savedAnswer, false);
         } else {
+            const hasSelected = options.some(o => savedAnswer == o.id);
             options.forEach((opt, i) => {
                 const isSelected = savedAnswer == opt.id;
                 const letter = letters[i] || (i + 1);
                 optionsHtml += `
                     <div class="option-item ${isSelected ? 'selected' : ''}"
                          data-option-id="${opt.id}"
-                         onclick="window.examSystem.selectOption(${question.id}, '${opt.id}')">
+                         data-option-letter="${letter}"
+                         role="radio"
+                         tabindex="${isSelected || (!hasSelected && i === 0) ? '0' : '-1'}"
+                         aria-checked="${isSelected ? 'true' : 'false'}"
+                         onclick="window.examSystem.selectOption(${question.id}, '${opt.id}', event)"
+                         onkeydown="window.examSystem.handleOptionKeydown(event, ${question.id}, '${opt.id}', false)">
                         <div class="option-letter">${isSelected ? '✓' : letter}</div>
                         <span class="option-text">${escapeHtml(opt.option_text)}</span>
                     </div>
@@ -2349,7 +2777,7 @@ class ExamSystem {
                 ${question.image_url && !model2Enabled ? renderQuestionImage(question.image_url) : ''}
                 ${videoHtml}
                 ${audioHtml}
-                <div class="options-list">${optionsHtml}</div>
+                <div class="options-list" role="radiogroup" aria-label="Pilihan jawaban">${optionsHtml}</div>
             </div>
             ${this.renderNavigationButtons(index)}
         `;
@@ -2456,12 +2884,20 @@ class ExamSystem {
                     optionsHtml += `
                         <div class="option-item checkbox-option ${isSelected ? 'selected' : ''}"
                              data-option-id="${opt.id}"
-                             onclick="document.getElementById('opt_${opt.id}').click()">
+                             data-option-letter="${letter}"
+                             role="checkbox"
+                             tabindex="0"
+                             aria-checked="${isSelected ? 'true' : 'false'}"
+                             onclick="window.examSystem.handleComplexOptionClick(event, ${question.id}, '${opt.id}')"
+                             onkeydown="window.examSystem.handleOptionKeydown(event, ${question.id}, '${opt.id}', true)">
                             <div class="option-letter">${isSelected ? '✓' : letter}</div>
                             <input type="checkbox"
                                    id="opt_${opt.id}"
                                    value="${opt.id}"
+                                   tabindex="-1"
+                                   aria-hidden="true"
                                    ${isSelected ? 'checked' : ''}
+                                   onclick="event.stopPropagation()"
                                    onchange="event.stopPropagation(); window.examSystem.toggleComplexOption(${question.id}, '${opt.id}', this.checked)"
                                    style="display: none;">
                             <span class="option-text">${escapeHtml(opt.option_text)}</span>
@@ -2474,7 +2910,7 @@ class ExamSystem {
                         <i class="fas fa-info-circle"></i>
                         <span>Pilih semua jawaban yang benar</span>
                     </div>
-                    <div class="options-list">${optionsHtml}</div>
+                    <div class="options-list" role="group" aria-label="Pilihan jawaban ganda">${optionsHtml}</div>
                 `;
             }
         }
@@ -2596,16 +3032,87 @@ class ExamSystem {
         return '';
     }
 
-    async selectOption(questionId, optionId) {
+    handleComplexOptionClick(event, questionId, optionId) {
+        if (event && event.target && event.target.tagName && event.target.tagName.toLowerCase() === 'img') {
+            return;
+        }
+        const checkbox = document.getElementById(`opt_${optionId}`);
+        const currentAnswers = Array.isArray(this.answers[questionId]) ? this.answers[questionId] : [];
+        const isCurrentlySelected = checkbox
+            ? checkbox.checked
+            : currentAnswers.some(id => String(id) === String(optionId));
+        const nextChecked = !isCurrentlySelected;
+        if (checkbox) {
+            checkbox.checked = nextChecked;
+        }
+        this.toggleComplexOption(questionId, optionId, nextChecked);
+    }
+
+    handleOptionKeydown(event, questionId, optionId, isMulti) {
+        if (!event) return;
+        const key = event.key;
+        if (key === 'Enter' || key === ' ' || key === 'Spacebar') {
+            event.preventDefault();
+            event.stopPropagation();
+            if (isMulti) {
+                this.handleComplexOptionClick(null, questionId, optionId);
+            } else {
+                this.selectOption(questionId, optionId);
+            }
+            return;
+        }
+
+        if (key === 'ArrowDown' || key === 'ArrowRight' || key === 'ArrowUp' || key === 'ArrowLeft') {
+            const currentItem = event.currentTarget;
+            const list = currentItem && currentItem.closest ? currentItem.closest('.options-list') : null;
+            if (!list) return;
+            const items = Array.from(list.querySelectorAll('.option-item'));
+            const currentIndex = items.indexOf(currentItem);
+            if (currentIndex < 0 || items.length === 0) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+            const delta = (key === 'ArrowDown' || key === 'ArrowRight') ? 1 : -1;
+            const nextIndex = (currentIndex + delta + items.length) % items.length;
+            const nextItem = items[nextIndex];
+            if (!nextItem) return;
+
+            if (!isMulti) {
+                items.forEach((item, idx) => {
+                    item.setAttribute('tabindex', idx === nextIndex ? '0' : '-1');
+                });
+                const nextOptionId = nextItem.dataset.optionId;
+                if (nextOptionId !== undefined) {
+                    this.selectOption(questionId, nextOptionId);
+                }
+            }
+            nextItem.focus();
+        }
+    }
+
+    async selectOption(questionId, optionId, event = null) {
+        if (event && event.target && event.target.tagName && event.target.tagName.toLowerCase() === 'img') {
+            return;
+        }
         const finalId = /^\d+$/.test(optionId) ? parseInt(optionId) : optionId;
         this.answers[questionId] = finalId;
 
         // UI Update (Faster feedback)
         const container = document.getElementById('question-container');
         if (container) {
-            container.querySelectorAll('.option-item').forEach(item => {
+            const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+            container.querySelectorAll('.option-item').forEach((item, idx) => {
                 const isSelected = item.dataset.optionId == String(optionId);
                 item.classList.toggle('selected', isSelected);
+                item.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+                if (item.getAttribute('role') === 'radio') {
+                    item.setAttribute('tabindex', isSelected ? '0' : '-1');
+                }
+                const letterEl = item.querySelector('.option-letter');
+                if (letterEl) {
+                    const fallbackLetter = item.dataset.optionLetter || letters[idx] || String(idx + 1);
+                    letterEl.textContent = isSelected ? '✓' : fallbackLetter;
+                }
                 const radio = item.querySelector('.option-radio');
                 if (radio) radio.textContent = isSelected ? '✓' : radio.textContent.replace('✓', '').trim() || '-';
             });
@@ -2645,31 +3152,21 @@ class ExamSystem {
         // UI Update - Instant visual feedback (same pattern as selectOption)
         const container = document.getElementById('question-container');
         if (container) {
-            container.querySelectorAll('.option-item.checkbox-option').forEach(item => {
+            const checkboxItems = Array.from(container.querySelectorAll('.option-item.checkbox-option'));
+            const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+            checkboxItems.forEach((item, itemIndex) => {
                 const itemOptionId = item.dataset.optionId;
                 const isThisSelected = this.answers[questionId].some(id => String(id) === String(itemOptionId));
 
-                // Update selected class
+                // Update selected class and ARIA state
                 item.classList.toggle('selected', isThisSelected);
-
-                // Update visual styling directly
-                item.style.background = isThisSelected
-                    ? 'var(--cta-primary-soft, rgba(198, 243, 107, 0.14))'
-                    : 'var(--bg-surface, #1A1A1A)';
-                item.style.border = isThisSelected
-                    ? '1.5px solid var(--cta-primary, #C6F36B)'
-                    : '1.5px solid var(--border-subtle, #2E2E2E)';
+                item.setAttribute('aria-checked', isThisSelected ? 'true' : 'false');
 
                 // Update letter/checkmark indicator
-                const letterDiv = item.querySelector('div[style*="width: 44px"]');
+                const letterDiv = item.querySelector('.option-letter') || item.querySelector('div[style*="width: 44px"]');
                 if (letterDiv) {
-                    const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
-                    const itemIndex = Array.from(container.querySelectorAll('.option-item.checkbox-option')).indexOf(item);
-                    letterDiv.textContent = isThisSelected ? '✓' : (letters[itemIndex] || (itemIndex + 1));
-                    letterDiv.style.background = isThisSelected
-                        ? 'var(--cta-primary, #C6F36B)'
-                        : 'var(--bg-surface-alt, #242424)';
-                    letterDiv.style.color = isThisSelected ? 'var(--on-accent, #111111)' : 'var(--text-secondary, #9A9A96)';
+                    const fallbackLetter = item.dataset.optionLetter || letters[itemIndex] || String(itemIndex + 1);
+                    letterDiv.textContent = isThisSelected ? '✓' : fallbackLetter;
                 }
 
                 // Update hidden checkbox state
@@ -3029,11 +3526,20 @@ class ExamSystem {
 
             await this.autoSave();
             await this.flushPendingAnswersForForceSubmit();
-            const result = await api.submitExam(this.sessionId);
+            const result = await api.submitExam(this.sessionId, {
+                onRetry: (info) => {
+                    showNotification(
+                        `Server sedang ramai (HTTP ${info.status || 'jaringan'}), mencoba mengirim ulang otomatis (${info.attempt}/${info.maxRetries})...`,
+                        'warning'
+                    );
+                }
+            });
 
             console.log('📊 Submit Result:', result);
             console.log('📊 Show Results Flag:', this.showResults);
             console.log('📊 Score:', result.score);
+
+            this.disableBeforeUnload();
 
             clearInterval(this.timerInterval);
             clearInterval(this.autoSaveInterval);
@@ -3052,12 +3558,13 @@ class ExamSystem {
             if (this.showResults && result.score !== undefined && result.score !== null) {
                 // ✅ SHOW RESULTS with 10-second timer
                 console.log('✅ Showing results with timer');
-                this.showResultsWithTimer(result.score);
+                this.showResultsWithTimer(result.score, result);
             } else {
                 // ❌ SKIP RESULTS, redirect immediately
                 console.log('❌ Skipping results, redirecting...');
                 showNotification('Ujian berhasil dikumpulkan! Nilai akan diumumkan oleh guru.', 'success');
                 setTimeout(() => {
+                    this.disableBeforeUnload();
                     window.location.href = '/student/';
                 }, 2000);  // Small delay to show notification
             }
@@ -3065,23 +3572,24 @@ class ExamSystem {
             console.error('Submit error:', error);
 
             // Check if exam was already submitted
-            if (error.message && error.message.includes('sudah dikumpulkan')) {
+            if (error?.message && error.message.includes('sudah dikumpulkan')) {
                 console.log('✅ Exam already submitted, redirecting to dashboard...');
+                this.disableBeforeUnload();
                 showNotification('Ujian sudah dikumpulkan sebelumnya. Mengarahkan ke dashboard...', 'info');
                 setTimeout(() => {
+                    this.disableBeforeUnload();
                     window.location.href = '/student/';
                 }, 2000);
                 return;
             }
 
-            const errorMsg = 'Gagal mengumpulkan ujian: ' + error.message;
+            const errorMsg = 'Gagal mengumpulkan ujian: ' + (error?.message || 'Terjadi kesalahan');
             showNotification(errorMsg, 'error');
-        } finally {
             this.submitInProgress = false;
         }
     }
 
-    showResultsWithTimer(score) {
+    showResultsWithTimer(score, result = null) {
         // 🛡️ DEFENSE IN DEPTH: Safety check to prevent showing results when disabled
         // Even if this method is called incorrectly, we validate again
         if (!this.showResults || score === null || score === undefined) {
@@ -3089,25 +3597,33 @@ class ExamSystem {
             console.log('showResults flag:', this.showResults, 'score:', score);
             showNotification('Ujian berhasil dikumpulkan! Nilai akan diumumkan oleh guru.', 'success');
             setTimeout(() => {
+                this.disableBeforeUnload();
                 window.location.href = '/student/';
             }, 2000);
             return;
         }
 
+        // Always persist exam_result in sessionStorage so /student/result.html renders reliably
+        const totalQuestions = Number(result?.total_questions ?? result?.total ?? this.questions.length ?? 0);
+        const correctAnswers = Number(result?.correct_answers ?? result?.correct ?? 0);
+        const passingScore = Number(result?.passing_score ?? this.examMetadata?.passing_score ?? 70);
+        const passed = typeof result?.passed === 'boolean'
+            ? result.passed
+            : Number(score) >= passingScore;
+        const resultData = {
+            score: score,
+            correct: correctAnswers,
+            total: totalQuestions,
+            passed: passed,
+            subject: result?.subject || this.examMetadata?.subject || null,
+            exam_type: result?.exam_type || this.examMetadata?.exam_type || null,
+            exam_title: result?.exam_title || this.examMetadata?.exam_title || null
+        };
+        sessionStorage.setItem('exam_result', JSON.stringify(resultData));
+
         const successModal = document.getElementById('success-modal');
         if (!successModal) {
-            // Prepare result data for result.html page
-            const resultData = {
-                score: score,
-                correct: 0, // Will be calculated by server
-                total: this.questions.length,
-                passed: true, // Will be recalculated
-                // Include metadata for result page display
-                subject: this.examMetadata?.subject || null,
-                exam_type: this.examMetadata?.exam_type || null,
-                exam_title: this.examMetadata?.exam_title || null
-            };
-            sessionStorage.setItem('exam_result', JSON.stringify(resultData));
+            this.disableBeforeUnload();
             window.location.href = '/student/result.html';
             return;
         }
@@ -3119,35 +3635,48 @@ class ExamSystem {
         const statusEl = document.getElementById('success-status');
         if (statusEl) {
             statusEl.innerHTML = `
-                <div style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--status-green-text);">
-                    ${score}
+                <div style="font-size: 2.5rem; font-weight: 700; line-height: 1.1; margin-bottom: 0.25rem; color: var(--status-hadir-ink);">
+                    ${escapeHtml(score)}
                 </div>
-                <div style="font-size: 0.9rem; opacity: 0.9; color: var(--text-secondary);">Nilai Anda</div>
+                <div style="font-size: 0.9rem; color: var(--status-hadir-ink);">Nilai Anda</div>
             `;
         }
 
-        // Update button to show countdown
+        // Update buttons & countdown
         const resultButton = document.getElementById('result-button');
+        const detailButton = document.getElementById('view-result-detail-btn');
         if (!resultButton) return;
 
         let countdown = 10;
-        resultButton.innerHTML = `<i class="fas fa-chart-bar"></i> Kembali ke Dashboard (${countdown})`;
+        const homeIconSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>';
+        resultButton.innerHTML = `${homeIconSvg} <span>Kembali ke Dashboard (${countdown})</span>`;
 
         // Countdown interval
         const countdownInterval = setInterval(() => {
             countdown--;
             if (countdown > 0) {
-                resultButton.innerHTML = `<i class="fas fa-chart-bar"></i> Kembali ke Dashboard (${countdown})`;
+                resultButton.innerHTML = `${homeIconSvg} <span>Kembali ke Dashboard (${countdown})</span>`;
             } else {
                 clearInterval(countdownInterval);
-                window.location.href = '/student/';
+                this.disableBeforeUnload();
+                window.location.href = '/student/dashboard.html';
             }
         }, 1000);
 
-        // Allow user to skip countdown by clicking button
+        if (detailButton) {
+            detailButton.style.display = '';
+            detailButton.onclick = () => {
+                clearInterval(countdownInterval);
+                this.disableBeforeUnload();
+                window.location.href = '/student/result.html';
+            };
+        }
+
+        // Allow user to skip countdown by clicking dashboard button
         resultButton.onclick = () => {
             clearInterval(countdownInterval);
-            window.location.href = '/student/';
+            this.disableBeforeUnload();
+            window.location.href = '/student/dashboard.html';
         };
     }
 
@@ -3199,10 +3728,17 @@ class ExamSystem {
             const isCurrent = i === this.currentQuestionIndex;
             const isFlagged = this.flagged.has(q.id);
 
+            const statusParts = [];
+            if (isCurrent) statusParts.push('Saat ini');
+            if (isFlagged) statusParts.push('Ragu');
+            if (isAnswered) statusParts.push('Dijawab');
+            const navLabel = statusParts.length ? `Soal ${i + 1} (${statusParts.join(', ')})` : `Soal ${i + 1}`;
+
             navHtml += `
-                <button class="question-nav-btn ${isAnswered ? 'answered' : ''} ${isCurrent ? 'current' : ''} ${isFlagged ? 'flagged' : ''}"
+                <button type="button" class="question-nav-btn ${isAnswered ? 'answered' : ''} ${isCurrent ? 'current' : ''} ${isFlagged ? 'flagged' : ''}"
                      onclick="window.examSystem.jumpToQuestion(${i}); toggleNavigator();"
-                     title="Soal ${i + 1}">
+                     title="${navLabel}"
+                     aria-label="${navLabel}">
                     ${i + 1}
                 </button>
             `;

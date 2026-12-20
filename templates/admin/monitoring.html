@@ -26,9 +26,9 @@
 
         #admin-lite-mode-banner {
             margin-bottom: 1rem;
-            border: 1.5px solid var(--border-control);
-            background: var(--status-izin-bg);
-            color: var(--status-izin-ink);
+            border: 1.5px solid var(--status-telat-border);
+            background: var(--bg-raised);
+            color: var(--text-primary);
         }
     </style>
 {% endblock %}
@@ -49,13 +49,14 @@
                 </div>
 
 
-                <div class="header-actions" style="display: flex; gap: 0.75rem; align-items: center;">
-                    <select id="exam-filter" class="form-control"
+                <div class="header-actions" style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                    <select id="exam-filter" class="form-control" aria-label="Filter ujian aktif"
                         style="width: auto; min-width: 200px; background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-primary);">
                         <option value="">Semua Ujian Aktif</option>
                     </select>
-                    <button class="btn btn-sm btn-outline-primary" onclick="refreshData()" title="Refresh Data" aria-label="Refresh Data">
-                        <i class="fas fa-sync-alt"></i>
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="refreshData()" title="Muat Ulang Data" aria-label="Muat Ulang Data" style="width: auto; white-space: nowrap; flex-shrink: 0;">
+                        <i class="fas fa-sync-alt" aria-hidden="true"></i>
+                        <span>Muat Ulang</span>
                     </button>
                 </div>
             </div>
@@ -64,10 +65,10 @@
 
             <div class="card" id="admin-lite-mode-banner">
                 <div style="display: flex; align-items: flex-start; gap: 0.85rem;">
-                    <i class="fas fa-gauge-high" style="color: var(--status-izin-ink); margin-top: 0.15rem;" aria-hidden="true"></i>
+                    <i class="fas fa-gauge-high" style="color: var(--status-amber); margin-top: 0.15rem;" aria-hidden="true"></i>
                     <div>
-                        <strong style="color: var(--status-izin-ink); display: block; margin-bottom: 0.25rem;">Mode admin ringkas saat ujian ramai</strong>
-                        <span style="color: var(--status-izin-ink); font-size: 0.9rem; line-height: 1.5;">
+                        <strong style="color: var(--text-primary); display: block; margin-bottom: 0.25rem;">Mode admin ringkas saat ujian ramai</strong>
+                        <span style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.5;">
                             Prioritaskan pantauan agregat, sesi aktif, dan final submit siswa. Buka detail siswa/pelanggaran hanya saat perlu investigasi.
                         </span>
                     </div>

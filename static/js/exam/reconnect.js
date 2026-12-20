@@ -247,7 +247,9 @@
         }
 
         // Redirect to dashboard after 5 seconds
+        this.disableBeforeUnload();
         setTimeout(() => {
+            this.disableBeforeUnload();
             ExamSystem.clearSessionStorage();
             window.location.href = '/student/dashboard.html?kicked=1';
         }, 5000);
@@ -335,6 +337,7 @@
 
         // Stop all timers and intervals
         this.cleanup();
+        this.disableBeforeUnload();
 
         // Remove any existing cancelled modal
         const existingModal = document.getElementById('cancelled-modal');
@@ -440,6 +443,7 @@
             }
 
             // Clear session and redirect to login
+            this.disableBeforeUnload();
             ExamSystem.clearSessionStorage();
             window.location.href = '/login.html?cancelled=1';
         });

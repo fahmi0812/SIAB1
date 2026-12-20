@@ -465,6 +465,10 @@
   /* ==========================================================
      NATIVE <dialog> MODALS (dashboard.html)
      ========================================================== */
+  dialog.student-dialog:not([open]) {
+    display: none;
+  }
+
   dialog.student-dialog {
     padding: 0;
     border: 2px solid var(--border-control);
@@ -473,7 +477,16 @@
     color: var(--text-primary);
     max-inline-size: min(92vw, 32rem);
     inline-size: 100%;
+    max-height: calc(100dvh - 24px);
+    overflow: hidden;
     margin: auto;
+  }
+
+  dialog.student-dialog[open] {
+    max-height: calc(100dvh - 24px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
   }
 
   dialog.student-dialog:modal {
@@ -494,6 +507,8 @@
     display: flex;
     flex-direction: column;
     width: 100%;
+    max-height: calc(100dvh - 24px);
+    overflow: hidden;
   }
 
   .student-dialog-header {
@@ -504,6 +519,7 @@
     padding: var(--space-4, 1rem) var(--space-5, 1.25rem);
     background-color: var(--bg-raised);
     border-block-end: 1px solid var(--border-subtle);
+    flex-shrink: 0;
   }
 
   .student-dialog-header h3 {
@@ -544,6 +560,10 @@
 
   .student-dialog-body {
     padding: var(--space-5, 1.25rem);
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    min-height: 0;
   }
 
   .dialog-lead {
@@ -587,6 +607,7 @@
     padding: var(--space-4, 1rem) var(--space-5, 1.25rem);
     background-color: var(--bg-raised);
     border-block-start: 1px solid var(--border-subtle);
+    flex-shrink: 0;
   }
 
   .student-dialog-center {
@@ -787,7 +808,7 @@
      ========================================================== */
   #alert-container {
     position: fixed;
-    inset-block-start: var(--space-4, 1rem);
+    inset-block-start: calc(env(safe-area-inset-top, 0px) + 5.5rem);
     inset-inline-end: var(--space-4, 1rem);
     z-index: 9999;
     width: min(calc(100vw - 2rem), 440px);
@@ -848,12 +869,14 @@
   }
 
   .alert-close:hover {
-    background-color: var(--bg-raised);
+    background-color: transparent;
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
   }
 
   .alert-success {
     background-color: var(--status-hadir-bg);
-    border-color: var(--action-primary);
+    border: 2px solid var(--action-primary);
     color: var(--status-hadir-ink);
   }
 
@@ -863,14 +886,14 @@
 
   .alert-danger,
   .alert-error {
-    background-color: var(--bg-danger-tint);
-    border-color: var(--text-danger);
-    color: var(--text-danger);
+    background-color: var(--status-alpa-bg, #991B1B);
+    border: 2px solid var(--text-primary);
+    color: var(--status-alpa-ink, #FFFFFF);
   }
 
   .alert-danger i,
   .alert-error i {
-    color: var(--text-danger);
+    color: var(--status-alpa-ink, #FFFFFF);
   }
 
   .alert-warning {
@@ -976,6 +999,90 @@
 
     .token-join-btn {
       width: 100%;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .student-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-2, 0.5rem);
+    }
+
+    .student-header .header-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2, 0.5rem);
+      align-items: center;
+    }
+
+    .student-header .header-actions .user-pill {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+      min-height: 40px;
+      padding: 0.3rem 0.75rem;
+    }
+
+    .student-header .header-actions .btn {
+      width: 100%;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+    }
+
+    dialog.student-dialog {
+      max-inline-size: calc(100vw - 16px);
+      max-height: calc(100dvh - 16px);
+    }
+
+    dialog.student-dialog[open],
+    .student-dialog-inner {
+      max-height: calc(100dvh - 16px);
+    }
+
+    .student-dialog-header {
+      padding: 0.65rem 0.85rem;
+      gap: 0.5rem;
+    }
+
+    .student-dialog-header h3 {
+      font-size: 1rem;
+    }
+
+    .student-dialog-body {
+      padding: 0.75rem 0.85rem;
+    }
+
+    .dialog-lead {
+      margin-block-end: 0.5rem;
+    }
+
+    .exam-summary-box {
+      padding: 0.75rem;
+      margin-block-end: 0.65rem;
+    }
+
+    .student-dialog-body .alert {
+      padding: 0.65rem 0.75rem;
+      font-size: 0.8125rem;
+      gap: 0.5rem;
+    }
+
+    .student-dialog-footer {
+      padding: 0.65rem 0.85rem;
+      gap: 0.5rem;
+      flex-wrap: nowrap;
+    }
+
+    .student-dialog-footer .btn {
+      flex: 1 1 0;
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      justify-content: center;
+      white-space: nowrap;
     }
   }
 

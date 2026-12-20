@@ -974,9 +974,20 @@
   }
 
   .question-nav-btn.flagged.answered {
-    background-color: var(--status-hadir-bg);
+    background-color: var(--status-telat-bg);
     border: 2px dashed var(--status-telat-border);
-    color: var(--status-hadir-ink);
+    color: var(--status-telat-ink);
+  }
+
+  .question-nav-btn.flagged.answered::before {
+    content: '';
+    position: absolute;
+    inset-block-end: 4px;
+    inset-inline-start: 4px;
+    width: 7px;
+    height: 7px;
+    border-radius: var(--radius-pill);
+    background-color: var(--action-primary);
   }
 
   .question-nav-btn.current {
@@ -1050,7 +1061,7 @@
   .modal-overlay {
     position: fixed;
     inset: 0;
-    z-index: 1000;
+    z-index: 10020;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1076,9 +1087,33 @@
     padding: 1.5rem;
     width: 100%;
     max-inline-size: 520px;
-    max-block-size: 90dvh;
+    max-block-size: calc(100dvh - 24px);
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+
+  #submit-modal .modal {
+    max-height: calc(100dvh - 24px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #submit-modal .submit-modal-header {
+    flex-shrink: 0;
+  }
+
+  #submit-modal .submit-modal-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    min-height: 0;
+    overscroll-behavior: contain;
+  }
+
+  #submit-modal .modal-actions-row {
+    flex-shrink: 0;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-subtle);
   }
 
   .submit-modal-header {
@@ -1221,11 +1256,24 @@
 
   .success-status-row {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--space-3);
+    text-align: center;
+    gap: var(--space-2);
     color: var(--status-hadir-ink);
     font-weight: 600;
+  }
+
+  .success-modal-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .success-modal-actions .btn {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
   }
 
   #success-modal.active .modal {
@@ -1238,8 +1286,8 @@
     inset: 0;
     width: 100%;
     height: 100dvh;
-    background: rgba(15, 31, 16, 0.94);
-    z-index: 9999;
+    background: rgba(10, 18, 12, 0.98);
+    z-index: 10050;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1258,6 +1306,8 @@
     position: relative;
     width: 100%;
     height: 100%;
+    padding: 16px;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1287,7 +1337,7 @@
     align-items: center;
     justify-content: center;
     font-size: 1.5rem;
-    z-index: 10002;
+    z-index: 10052;
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -1306,7 +1356,7 @@
     background: #162A17;
     color: #FFFFFF;
     font-weight: 700;
-    z-index: 10002;
+    z-index: 10052;
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -1314,7 +1364,7 @@
 
   .zoom-hint {
     position: absolute;
-    bottom: 4.5rem;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 4.75rem);
     left: 50%;
     transform: translateX(-50%);
     color: #FFFFFF;
@@ -1323,8 +1373,12 @@
     padding: 0.5rem 1rem;
     border-radius: var(--radius-pill);
     font-size: 0.8rem;
+    white-space: nowrap;
+    max-width: calc(100vw - 32px);
+    overflow: hidden;
+    text-overflow: ellipsis;
     pointer-events: none;
-    z-index: 10000;
+    z-index: 10051;
   }
 
   /* ============== MEDIA ============== */
@@ -1512,27 +1566,112 @@
     }
   }
 
-  @media (max-width: 340px) {
+  @media (max-width: 600px) {
+    #submit-modal.modal-overlay {
+      padding: 12px;
+    }
+
+    #submit-modal .modal {
+      max-height: calc(100dvh - 24px);
+      padding: 0.875rem;
+    }
+
+    #submit-modal .submit-modal-header {
+      margin-block-end: 0.5rem;
+    }
+
+    #submit-modal .submit-modal-emoji {
+      font-size: 1.5rem;
+      margin-block-end: 0.25rem;
+    }
+
+    #submit-modal .submit-modal-title {
+      font-size: 1.0625rem;
+      margin-block-end: 0.2rem;
+    }
+
+    #submit-modal .submit-modal-subtitle {
+      font-size: 0.8125rem;
+    }
+
+    #submit-modal .submit-stats-card {
+      padding: 8px;
+      margin-block-end: 0.5rem;
+    }
+
+    #submit-modal .submit-stats-heading {
+      margin-block-end: 0.4rem;
+      font-size: 0.72rem;
+    }
+
+    #submit-modal .submit-stats-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    #submit-modal .submit-stat-box {
+      padding: 8px 4px;
+    }
+
+    #submit-modal .submit-stat-value {
+      font-size: 1.15rem;
+    }
+
+    #submit-modal .submit-stat-label {
+      font-size: 0.6875rem;
+    }
+
+    #submit-modal .submit-confirm-text {
+      font-size: 0.875rem;
+      margin-block-end: 0.5rem;
+    }
+
+    #submit-modal .modal-actions-row {
+      flex-wrap: nowrap;
+      gap: 8px;
+      padding-top: 0.625rem;
+    }
+
+    #submit-modal .modal-actions-row .btn {
+      flex: 1 1 0;
+      min-height: 44px;
+      padding: 0.5rem 0.5rem;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .exam-footer {
+      padding-inline: max(6px, env(safe-area-inset-left, 0px)) max(6px, env(safe-area-inset-right, 0px));
+    }
+
     .exam-footer-inner {
       gap: 4px;
     }
 
-    .exam-footer {
-      padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
-      padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
+    .exam-footer .nav-btn {
+      min-height: 44px;
+      font-size: 0.65rem;
+      padding: 0.35rem 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .exam-footer .nav-btn {
-      font-size: 0.6875rem;
-      padding-inline: 0.2rem;
+    .exam-footer .nav-btn-prev,
+    .exam-footer .nav-btn-all,
+    .exam-footer .nav-btn-next {
+      flex: 1.15 1 0;
+      padding-inline: 6px;
+    }
+
+    .exam-footer .nav-btn-flag {
+      flex: 0.8 1 0;
+      padding-inline: 4px;
     }
 
     .question-nav-grid {
       grid-template-columns: repeat(4, 1fr);
-    }
-
-    .submit-stats-grid {
-      grid-template-columns: 1fr;
     }
   }
 }

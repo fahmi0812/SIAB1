@@ -25,41 +25,74 @@ function showNotification(message, type = 'info') {
         info: 'fa-info-circle'
     };
 
-    const colors = {
-        success: 'var(--status-green, #16A34A)',
-        warning: 'var(--status-amber, #D97706)',
-        error: 'var(--status-red, #DC2626)',
-        info: 'var(--status-teal, #0D9488)'
+    // Opaque high-contrast solid surfaces for Light & Dark Forest (>= 7:1 contrast)
+    const palettes = {
+        success: {
+            bg: 'var(--status-hadir-bg, #C3EDCE)',
+            ink: 'var(--status-hadir-ink, #0D2A1C)',
+            border: 'var(--action-primary, #17592F)'
+        },
+        warning: {
+            bg: 'var(--status-telat-bg, #F6E016)',
+            ink: 'var(--status-telat-ink, #0D2A1C)',
+            border: 'var(--status-telat-border, #0D2A1C)'
+        },
+        error: {
+            bg: 'var(--status-alpa-bg, #991B1B)',
+            ink: 'var(--status-alpa-ink, #FFFFFF)',
+            border: 'var(--status-alpa-ink, #FFFFFF)'
+        },
+        info: {
+            bg: 'var(--status-izin-bg, #D7E8F7)',
+            ink: 'var(--status-izin-ink, #0D2A1C)',
+            border: 'var(--border-control, #5F6B64)'
+        }
     };
+
+    const palette = palettes[type] || palettes.info;
+    const isAlert = type === 'error' || type === 'warning';
 
     const notif = document.createElement('div');
     notif.className = `exam-notification ${type}`;
+    notif.setAttribute('role', isAlert ? 'alert' : 'status');
+    notif.setAttribute('aria-live', isAlert ? 'assertive' : 'polite');
+    notif.setAttribute('aria-atomic', 'true');
     notif.innerHTML = `
         <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <i class="fas ${icons[type] || icons.info}" style="font-size: 1.25rem;"></i>
-            <span style="flex: 1;">${escapeHtml(message)}</span>
-            <button onclick="this.closest('.exam-notification').remove()" style="background: none; border: none; color: var(--on-accent, #FFFFFF); cursor: pointer; padding: 0.25rem; opacity: 0.8;">
-                <i class="fas fa-times"></i>
+            <i class="fas ${icons[type] || icons.info}" aria-hidden="true" style="font-size: 1.25rem; flex-shrink: 0; color: inherit;"></i>
+            <span style="flex: 1; line-height: 1.45; color: inherit;">${escapeHtml(message)}</span>
+            <button type="button" aria-label="Tutup notifikasi" onclick="this.closest('.exam-notification').remove()" style="background: transparent; border: 1.5px solid currentColor; border-radius: 999px; color: inherit; cursor: pointer; min-width: 44px; min-height: 44px; width: 44px; height: 44px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; padding: 0;">
+                <i class="fas fa-times" aria-hidden="true"></i>
             </button>
         </div>
-        <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: rgba(255,255,255,0.3); border-radius: 0 0 0.75rem 0.75rem;">
-            <div style="height: 100%; background: var(--on-accent, #FFFFFF); animation: notifProgress 5s linear forwards;"></div>
+        <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: transparent; overflow: hidden; border-radius: 0 0 0.65rem 0.65rem;">
+            <div style="height: 100%; background: currentColor; animation: notifProgress 5s linear forwards;"></div>
         </div>
     `;
+    const hdr = document.querySelector('.exam-header, .student-header, .topbar, header');
+    const rootFs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const hdrBottom = hdr ? Math.ceil(hdr.getBoundingClientRect().bottom + 12) : 0;
+    const extraRem = window.innerWidth <= 480 ? 2.5 : 0.5;
+    const topOffset = hdrBottom > 0
+        ? `${(Math.max(76, hdrBottom) / rootFs + extraRem).toFixed(3)}rem`
+        : 'calc(env(safe-area-inset-top, 0px) + 76px)';
+
     notif.style.cssText = `
         position: fixed;
-        top: 20px;
-        right: 20px;
-        min-width: 300px;
-        max-width: 450px;
-        padding: 1rem 1rem 1.25rem 1rem;
+        top: ${topOffset};
+        right: 16px;
+        left: auto;
+        min-width: min(280px, calc(100vw - 32px));
+        max-width: min(420px, calc(100vw - 32px));
+        padding: 0.85rem 0.85rem 1.05rem 1rem;
         border-radius: 0.75rem;
-        background: ${colors[type] || colors.info};
-        color: var(--on-accent, #FFFFFF);
-        z-index: 950;
-        box-shadow: 0 10px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.1);
-        animation: slideIn 0.4s ease;
-        font-weight: 500;
+        background: ${palette.bg};
+        color: ${palette.ink};
+        border: 2px solid ${palette.border};
+        z-index: 1100;
+        animation: slideIn 0.25s ease;
+        font-weight: 600;
+        box-sizing: border-box;
     `;
 
     if (!document.getElementById('notif-styles')) {
@@ -79,7 +112,23 @@ function showNotification(message, type = 'info') {
     }
 
     document.body.appendChild(notif);
-    setTimeout(() => notif.remove(), 5000);
+    let resizeObserver = null;
+    if (hdr && typeof ResizeObserver !== 'undefined') {
+        resizeObserver = new ResizeObserver(() => {
+            if (!notif.isConnected) {
+                resizeObserver.disconnect();
+                return;
+            }
+            const nextFs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+            const nextBottom = Math.ceil(hdr.getBoundingClientRect().bottom + 12);
+            notif.style.top = `${(Math.max(76, nextBottom) / nextFs + 0.5).toFixed(3)}rem`;
+        });
+        resizeObserver.observe(hdr);
+    }
+    setTimeout(() => {
+        if (resizeObserver) resizeObserver.disconnect();
+        notif.remove();
+    }, 5000);
 }
 
 function escapeHtml(value) {

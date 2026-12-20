@@ -345,7 +345,7 @@
                     Analitik Ujian
                 </h1>
                 <div class="header-actions">
-                    <select id="exam-select" class="form-control"
+                    <select id="exam-select" class="form-control" aria-label="Pilih ujian untuk analitik"
                         style="width: auto; min-width: 250px; margin-right: 1rem;">
                         <option value="">Pilih Ujian...</option>
                     </select>
@@ -499,7 +499,7 @@
                     <!-- Class Performance -->
                     <div class="card">
                         <h2 style="font-size: 1.125rem; margin-bottom: 1rem;"><i class="fas fa-school" aria-hidden="true"></i> Performa per Kelas</h2>
-                        <select id="class-select" class="form-control" style="margin-bottom: 1rem;" disabled>
+                        <select id="class-select" class="form-control" aria-label="Filter kelas performa" style="margin-bottom: 1rem;" disabled>
                             <option value="">Pilih Ujian Dulu...</option>
                         </select>
                         <div id="class-performance">
@@ -530,12 +530,11 @@
                         <i class="fas fa-file-signature" aria-hidden="true"></i> Analisis Hasil Asesmen (PAN / PAP)
                     </h2>
                     <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-                        Analisis asesmen menggunakan mode per-kelas atau gabungan kelas.
-                        Gabungan kelas hanya tersedia untuk Ujian Akhir Madrasah.
+                        Analisis asesmen menggunakan mode per-kelas atau gabungan kelas untuk semua jenis ujian.
                     </p>
                     <div class="assessment-controls">
                         <div class="assessment-control-row">
-                            <select id="assessment-class-select" class="form-control" disabled>
+                            <select id="assessment-class-select" class="form-control" aria-label="Pilih kelas untuk analisis asesmen" disabled>
                                 <option value="">Pilih Ujian Dulu...</option>
                             </select>
                             <button type="button" class="btn btn-secondary" id="assessment-combine-btn"
@@ -563,7 +562,7 @@
         <div class="assessment-modal-card">
             <div class="assessment-modal-header">
                 <h3 style="margin:0; font-size: 1rem;">
-                    <i class="fas fa-layer-group"></i> Gabungkan Kelas (Khusus UAM)
+                    <i class="fas fa-layer-group"></i> Gabungkan Kelas
                 </h3>
             </div>
             <div class="assessment-modal-body">
@@ -747,7 +746,7 @@
             const combineBtn = document.getElementById('assessment-combine-btn');
             const classNames = getCurrentExamClassNames();
             const hasClasses = classNames.length > 0;
-            const canUseCombine = hasClasses && classNames.length >= 2 && isCurrentExamUam();
+            const canUseCombine = hasClasses && classNames.length >= 2;
 
             if (assessmentSelect && !hasClasses) {
                 assessmentSelect.value = '';
@@ -757,8 +756,6 @@
                 combineBtn.disabled = !canUseCombine;
                 if (!hasClasses) {
                     combineBtn.title = 'Belum ada data kelas pada ujian ini';
-                } else if (!isCurrentExamUam()) {
-                    combineBtn.title = 'Gabungan kelas hanya untuk Ujian Akhir Madrasah';
                 } else if (classNames.length < 2) {
                     combineBtn.title = 'Minimal 2 kelas untuk gabungan';
                 } else {
@@ -1360,10 +1357,6 @@
         function openCombineClassesModal() {
             if (!currentExamId) {
                 notifyAlert('Pilih ujian terlebih dahulu', 'warning');
-                return;
-            }
-            if (!isCurrentExamUam()) {
-                notifyAlert('Gabungan kelas hanya tersedia untuk Ujian Akhir Madrasah', 'warning');
                 return;
             }
 
@@ -2042,10 +2035,6 @@
             const activeScope = resolveAssessmentScope();
             if (!activeScope) {
                 notifyAlert('Pilih kelas atau gabungan kelas terlebih dahulu untuk export Analisis Asesmen', 'warning');
-                return;
-            }
-            if (activeScope.mode === 'combined' && !isCurrentExamUam()) {
-                notifyAlert('Gabungan kelas hanya tersedia untuk Ujian Akhir Madrasah', 'warning');
                 return;
             }
 

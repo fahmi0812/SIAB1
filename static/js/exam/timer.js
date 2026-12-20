@@ -88,11 +88,26 @@
         }
     }
 
+    disableBeforeUnload() {
+        this.allowUnload = true;
+        if (this._beforeUnloadHandler) {
+            window.removeEventListener('beforeunload', this._beforeUnloadHandler);
+            this._beforeUnloadHandler = null;
+        }
+    }
+
     setupBeforeUnload() {
-        window.addEventListener('beforeunload', (e) => {
+        if (this._beforeUnloadHandler) {
+            window.removeEventListener('beforeunload', this._beforeUnloadHandler);
+        }
+        this._beforeUnloadHandler = (e) => {
+            if (this.allowUnload || this.submitInProgress || this.serverSubmitHandled || this.serverKickHandled) {
+                return;
+            }
             this.autoSave();
             e.preventDefault();
             e.returnValue = 'Anda yakin ingin meninggalkan ujian?';
             return e.returnValue;
-        });
+        };
+        window.addEventListener('beforeunload', this._beforeUnloadHandler);
     }

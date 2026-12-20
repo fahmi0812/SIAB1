@@ -898,14 +898,47 @@ td {
     vertical-align: top;
 }
 
-/* Hide scrollbar but keep scroll functionality */
-.table-container::-webkit-scrollbar {
-    display: none;
+/* Subtle horizontal scrollbar affordance for wide tables on mobile/tablet */
+.table-container {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-control) var(--bg-raised);
 }
 
-.table-container {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+.table-container::-webkit-scrollbar {
+    height: 6px;
+}
+
+.table-container::-webkit-scrollbar-track {
+    background: var(--bg-raised);
+    border-radius: var(--radius-pill);
+}
+
+.table-container::-webkit-scrollbar-thumb {
+    background: var(--border-control);
+    border-radius: var(--radius-pill);
+}
+
+.mobile-scroll-hint {
+    display: none;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+}
+
+@media (max-width: 1023px) {
+    .mobile-scroll-hint {
+        display: inline-flex;
+    }
+
+    .table-container {
+        margin: 0;
+        padding: 0;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+    }
 }
 
 /* Badges */

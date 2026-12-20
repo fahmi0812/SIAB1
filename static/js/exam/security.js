@@ -50,6 +50,16 @@ class ExamSystem {
         this._lastTimerState = null;
         this.lastNativeTimerSyncAt = 0;
         this.lastNativeStateSyncAt = 0;
+        this.splitScreenStrikeCount = 0;
+        this.isSplitScreenActive = false;
+        this.isBlurShieldActive = false;
+        this.splitScreenPollInterval = null;
+        this.blurShieldTimer = null;
+        this.antiCheatShieldReason = null;
+        this.allowUnload = false;
+        this._beforeUnloadHandler = null;
+        this._lastTextInputInteractionAt = 0;
+        this._textInputTrackingAttached = false;
 
         this.init();
     }
@@ -127,6 +137,8 @@ class ExamSystem {
             screenshot_attempt: 'Screenshot',
             screen_recording: 'Rekam Layar',
             overlay_app: 'Overlay App',
+            split_screen: 'Layar Belah (Split-Screen)',
+            multi_window: 'Layar Belah (Split-Screen)',
             external_display: 'Display Eksternal',
             accessibility_risk: 'Aksesibilitas Berisiko',
             apk_tampering: 'APK Dimodifikasi',
@@ -310,23 +322,61 @@ class ExamSystem {
 
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
+                if (this.blurShieldTimer) {
+                    clearTimeout(this.blurShieldTimer);
+                    this.blurShieldTimer = null;
+                }
                 this.logBrowserViolation('tab_switch', {
                     action: 'visibility_hidden'
                 }, {
                     throttleKey: 'tab_switch',
                     cooldownMs: 2000
                 });
+            } else {
+                this.checkSplitScreenState();
             }
         });
 
         window.addEventListener('blur', () => {
             if (document.hidden) return;
+            if (this.isTextInputActiveOrRecent(2500)) return;
             this.logBrowserViolation('focus_lost', {
                 action: 'window_blur'
             }, {
                 throttleKey: 'focus_lost',
                 cooldownMs: 2000
             });
+
+            if (!this.sessionId || this.submitInProgress) return;
+            if (this.blurShieldTimer) {
+                clearTimeout(this.blurShieldTimer);
+            }
+            this.blurShieldTimer = setTimeout(() => {
+                this.blurShieldTimer = null;
+                if (!this.sessionId || this.submitInProgress || document.hidden) return;
+                if (this.isTextInputActiveOrRecent(2500)) return;
+                if (typeof document.hasFocus === 'function' && document.hasFocus()) return;
+                this.isBlurShieldActive = true;
+                if (!this.isSplitScreenActive) {
+                    this.showAntiCheatShield(
+                        'Fokus Layar Ujian Terdeteksi Keluar',
+                        'Fokus Layar Ujian Terdeteksi Keluar — Ketuk kembali layar ujian SIAB1 untuk melanjutkan.',
+                        'blur'
+                    );
+                }
+            }, 300);
+        });
+
+        window.addEventListener('focus', () => {
+            if (this.blurShieldTimer) {
+                clearTimeout(this.blurShieldTimer);
+                this.blurShieldTimer = null;
+            }
+            this.isBlurShieldActive = false;
+            if (!this.isSplitScreenActive) {
+                this.hideAntiCheatShield('blur');
+            }
+            this.checkSplitScreenState();
         });
 
         // Prevent copy
@@ -395,7 +445,305 @@ class ExamSystem {
             }
         });
 
+        this.setupSplitScreenProtection();
+
         console.log('🔒 Clipboard protection enabled');
+    }
+
+    // ============================================================================
+    // ANTI-CHEAT OPAQUE SHIELD & SPLIT-SCREEN / FLOATING WINDOW DETECTION
+    // ============================================================================
+
+    ensureAntiCheatShield() {
+        let shield = document.getElementById('siab1-anti-cheat-shield');
+        if (shield) {
+            return shield;
+        }
+
+        shield = document.createElement('div');
+        shield.id = 'siab1-anti-cheat-shield';
+        shield.setAttribute('role', 'alertdialog');
+        shield.setAttribute('aria-modal', 'true');
+        shield.setAttribute('aria-live', 'assertive');
+        shield.style.cssText = [
+            'position: fixed',
+            'inset: 0',
+            'z-index: 2147483647',
+            'background: #0B0B0B',
+            'color: #F5F5F5',
+            'display: none',
+            'flex-direction: column',
+            'align-items: center',
+            'justify-content: center',
+            'text-align: center',
+            'padding: 2rem',
+            "font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif)",
+            'user-select: none',
+            '-webkit-user-select: none',
+            'pointer-events: auto'
+        ].join('; ');
+
+        const card = document.createElement('div');
+        card.style.cssText = [
+            'max-width: 460px',
+            'width: 100%',
+            'background: #161616',
+            'border: 2px solid #FF5A4E',
+            'border-radius: 18px',
+            'padding: 2rem 1.5rem',
+            'box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75)'
+        ].join('; ');
+
+        const icon = document.createElement('div');
+        icon.style.cssText = 'font-size: 2.5rem; margin-bottom: 0.75rem; color: #FF5A4E;';
+        icon.textContent = '🛡️';
+
+        const titleEl = document.createElement('h2');
+        titleEl.id = 'siab1-anti-cheat-shield-title';
+        titleEl.style.cssText = 'font-size: 1.35rem; font-weight: 700; margin: 0 0 0.75rem 0; color: #F5F5F5;';
+        titleEl.textContent = 'Peringatan Keamanan Ujian';
+
+        const msgEl = document.createElement('p');
+        msgEl.id = 'siab1-anti-cheat-shield-message';
+        msgEl.style.cssText = 'font-size: 1rem; line-height: 1.55; margin: 0; color: #D4D4D0;';
+        msgEl.textContent = 'Kembalikan layar ujian ke mode penuh untuk melanjutkan.';
+
+        card.appendChild(icon);
+        card.appendChild(titleEl);
+        card.appendChild(msgEl);
+        shield.appendChild(card);
+        shield._titleEl = titleEl;
+        shield._msgEl = msgEl;
+
+        const host = document.body || document.documentElement;
+        if (host && typeof host.appendChild === 'function') {
+            host.appendChild(shield);
+        }
+        if (typeof shield.addEventListener === 'function') {
+            shield.addEventListener('click', () => {
+                if (this.antiCheatShieldReason === 'blur') {
+                    const hasFocus = typeof document.hasFocus !== 'function' || document.hasFocus();
+                    if (hasFocus || this.isTextInputActiveOrRecent(2500)) {
+                        this.isBlurShieldActive = false;
+                        this.hideAntiCheatShield('blur');
+                    }
+                }
+            });
+        }
+        return shield;
+    }
+
+    isEditableElement(el) {
+        if (!el) return false;
+        const tag = String(el.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+            return true;
+        }
+        if (el.isContentEditable === true) {
+            return true;
+        }
+        if (typeof el.closest === 'function') {
+            return Boolean(el.closest('input, textarea, select, [contenteditable="true"]'));
+        }
+        return false;
+    }
+
+    isTextInputActiveOrRecent(graceMs = 2500) {
+        if (this.isEditableElement(document.activeElement)) {
+            return true;
+        }
+        const lastAt = Number(this._lastTextInputInteractionAt || 0);
+        return lastAt > 0 && (Date.now() - lastAt) < graceMs;
+    }
+
+    showAntiCheatShield(title, message, reason = 'security') {
+        const shield = this.ensureAntiCheatShield();
+        const titleEl = shield._titleEl || document.getElementById('siab1-anti-cheat-shield-title');
+        const msgEl = shield._msgEl || document.getElementById('siab1-anti-cheat-shield-message');
+        if (titleEl) titleEl.textContent = title || 'Peringatan Keamanan Ujian';
+        if (msgEl) msgEl.textContent = message || 'Kembalikan layar ujian ke mode penuh untuk melanjutkan.';
+        shield.style.display = 'flex';
+        this.antiCheatShieldReason = reason;
+        return shield;
+    }
+
+    hideAntiCheatShield(reason = null) {
+        if (reason === 'blur' && this.isSplitScreenActive) {
+            return;
+        }
+        if (reason === 'split_screen' && this.isBlurShieldActive) {
+            this.showAntiCheatShield(
+                'Fokus Layar Ujian Terdeteksi Keluar',
+                'Fokus Layar Ujian Terdeteksi Keluar — Ketuk kembali layar ujian SIAB1 untuk melanjutkan.',
+                'blur'
+            );
+            return;
+        }
+        const shield = document.getElementById('siab1-anti-cheat-shield');
+        if (shield) {
+            shield.style.display = 'none';
+        }
+        if (!reason || this.antiCheatShieldReason === reason || (!this.isSplitScreenActive && !this.isBlurShieldActive)) {
+            this.antiCheatShieldReason = null;
+        }
+    }
+
+    evaluateSplitScreenState() {
+        const ua = String(navigator?.userAgent || '');
+        const isMobileOrWebView = (Number(navigator?.maxTouchPoints || 0) > 0)
+            || /Android|SXB-Client|Mobile/i.test(ua)
+            || Boolean(window.flutter_inappwebview);
+
+        const rawScreenW = Number(window.screen?.width || 0);
+        const rawScreenH = Number(window.screen?.height || 0);
+        const rawAvailW = Number(window.screen?.availWidth || 0);
+        const rawAvailH = Number(window.screen?.availHeight || 0);
+        const screenW = Math.max(rawScreenW, rawAvailW);
+        const screenH = Math.max(rawScreenH, rawAvailH);
+
+        const innerW = Number(window.innerWidth || 0);
+        const innerH = Number(window.innerHeight || 0);
+        const outerW = Number(window.outerWidth || 0);
+        const outerH = Number(window.outerHeight || 0);
+
+        const orientationType = String(window.screen?.orientation?.type || '').toLowerCase();
+        let isLandscape;
+        if (orientationType.includes('landscape')) {
+            isLandscape = true;
+        } else if (orientationType.includes('portrait')) {
+            isLandscape = false;
+        } else if (typeof window.orientation === 'number') {
+            isLandscape = Math.abs(window.orientation) === 90;
+        } else if (typeof window.matchMedia === 'function' && rawScreenW >= rawScreenH) {
+            isLandscape = Boolean(window.matchMedia('(orientation: landscape)')?.matches);
+        } else {
+            isLandscape = rawScreenW > rawScreenH;
+        }
+
+        const expectedH = isLandscape ? Math.min(screenW, screenH) : Math.max(screenW, screenH);
+        const expectedW = isLandscape ? Math.max(screenW, screenH) : Math.min(screenW, screenH);
+
+        const isTextInputFocused = this.isTextInputActiveOrRecent(2500);
+
+        const isWidthShrunk = expectedW >= 320 && innerW > 0 && (innerW / expectedW) < 0.80;
+        const isHeightShrunkWithoutInput = !isTextInputFocused
+            && expectedH >= 480
+            && innerH > 0
+            && (innerH / expectedH) < 0.58
+            && (outerH <= 0 || (outerH / expectedH) < 0.68);
+
+        const isSplit = Boolean(
+            isMobileOrWebView && (isWidthShrunk || isHeightShrunkWithoutInput)
+        );
+
+        return {
+            isSplit,
+            isMobileOrWebView,
+            isTextInputFocused,
+            innerW,
+            innerH,
+            outerW,
+            outerH,
+            expectedW,
+            expectedH
+        };
+    }
+
+    checkSplitScreenState() {
+        if (!this.sessionId || this.submitInProgress || this.serverSubmitHandled || this.serverKickHandled) {
+            if ((this.submitInProgress || this.serverSubmitHandled || this.serverKickHandled) && this.splitScreenPollInterval) {
+                clearInterval(this.splitScreenPollInterval);
+                this.splitScreenPollInterval = null;
+            }
+            return false;
+        }
+
+        const state = this.evaluateSplitScreenState();
+        if (state.isSplit) {
+            this.showAntiCheatShield(
+                'Layar Belah (Split-Screen) Terdeteksi',
+                'Layar Belah (Split-Screen) Terdeteksi — Kembalikan aplikasi SIAB1 ke layar penuh untuk melanjutkan ujian. Pelanggaran dicatat ke pengawas.',
+                'split_screen'
+            );
+
+            this.logBrowserViolation('split_screen', {
+                action: 'split_screen_detected',
+                inner_w: state.innerW,
+                inner_h: state.innerH,
+                outer_w: state.outerW,
+                outer_h: state.outerH,
+                screen_w: state.expectedW,
+                screen_h: state.expectedH
+            }, {
+                throttleKey: 'split_screen',
+                cooldownMs: 3000
+            });
+
+            if (!this.isSplitScreenActive) {
+                this.isSplitScreenActive = true;
+                this.splitScreenStrikeCount = (this.splitScreenStrikeCount || 0) + 1;
+            }
+            return true;
+        }
+
+        if (this.isSplitScreenActive || this.antiCheatShieldReason === 'split_screen') {
+            this.isSplitScreenActive = false;
+            this.hideAntiCheatShield('split_screen');
+        }
+        return false;
+    }
+
+    setupSplitScreenProtection() {
+        this.ensureAntiCheatShield();
+
+        if (!this._textInputTrackingAttached && typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+            this._textInputTrackingAttached = true;
+            const markTextInteraction = (e) => {
+                if (this.isEditableElement(e?.target)) {
+                    this._lastTextInputInteractionAt = Date.now();
+                }
+            };
+            document.addEventListener('focusin', (e) => {
+                if (this.isEditableElement(e?.target)) {
+                    this._lastTextInputInteractionAt = Date.now();
+                    if (this.blurShieldTimer) {
+                        clearTimeout(this.blurShieldTimer);
+                        this.blurShieldTimer = null;
+                    }
+                    if (this.isBlurShieldActive) {
+                        this.isBlurShieldActive = false;
+                        this.hideAntiCheatShield('blur');
+                    }
+                    this.checkSplitScreenState();
+                }
+            });
+            document.addEventListener('focusout', markTextInteraction);
+            document.addEventListener('pointerdown', markTextInteraction);
+        }
+
+        this.checkSplitScreenState();
+
+        if (!this._splitScreenListenersAttached) {
+            this._splitScreenListenersAttached = true;
+            window.addEventListener('resize', () => {
+                this.checkSplitScreenState();
+            });
+            if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
+                window.visualViewport.addEventListener('resize', () => {
+                    this.checkSplitScreenState();
+                });
+            }
+        }
+
+        if (this.splitScreenPollInterval) {
+            clearInterval(this.splitScreenPollInterval);
+        }
+        this.splitScreenPollInterval = setInterval(() => {
+            this.checkSplitScreenState();
+        }, 1500);
+        if (this.splitScreenPollInterval && typeof this.splitScreenPollInterval.unref === 'function') {
+            this.splitScreenPollInterval.unref();
+        }
     }
 
     async logClipboardViolation(action) {

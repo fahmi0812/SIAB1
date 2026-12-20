@@ -280,7 +280,14 @@ const AdminCore = {
 
     getSavedTheme() {
         try {
-            return localStorage.getItem('siab1_theme') === 'dark' ? 'dark' : 'light';
+            const saved = localStorage.getItem('siab1_theme');
+            if (saved === 'dark' || saved === 'light') {
+                return saved;
+            }
+            const prefersDark = typeof window !== 'undefined'
+                && window.matchMedia
+                && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            return prefersDark ? 'dark' : 'light';
         } catch (_) {
             return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
         }

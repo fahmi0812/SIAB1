@@ -9,7 +9,9 @@
     <meta name="theme-color" content="#F7F7F7">
     <script>
       try {
-        if (localStorage.getItem('siab1_theme') === 'dark') {
+        var savedTheme = localStorage.getItem('siab1_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
           document.documentElement.dataset.theme = 'dark';
           var themeMeta = document.querySelector('meta[name="theme-color"]');
           if (themeMeta) themeMeta.setAttribute('content', '#0F1F10');
@@ -182,7 +184,9 @@
 
             let isDark = document.documentElement.dataset.theme === 'dark';
             try {
-                isDark = localStorage.getItem('siab1_theme') === 'dark';
+                const savedTheme = localStorage.getItem('siab1_theme');
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                isDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
             } catch (_) { }
 
             document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
@@ -211,8 +215,17 @@
         // Alert notification function
         function showAlert(message, type = 'success') {
             const container = document.getElementById('alert-container');
+            const headerEl = document.querySelector('.student-header');
+            if (headerEl && container) {
+                const headerRect = headerEl.getBoundingClientRect();
+                const topOffset = Math.max(16, Math.ceil(headerRect.bottom + 12));
+                container.style.top = `${topOffset}px`;
+            }
+
             const alert = document.createElement('div');
             alert.className = `alert alert-${type}`;
+            const isAlert = type === 'danger' || type === 'error' || type === 'warning';
+            alert.setAttribute('role', isAlert ? 'alert' : 'status');
 
             // Icon based on type
             let icon = 'circle-check';

@@ -188,7 +188,7 @@
   .remember-me {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 10px;
     cursor: pointer;
     min-height: 44px;
     padding-block: 0.25rem;
@@ -196,8 +196,10 @@
   }
 
   .remember-me input[type="checkbox"] {
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    margin: 0;
     cursor: pointer;
     accent-color: var(--action-primary);
   }

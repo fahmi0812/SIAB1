@@ -8,7 +8,9 @@
     <meta name="theme-color" content="#F7F7F7">
     <script>
       try {
-        if (localStorage.getItem('siab1_theme') === 'dark') {
+        var savedTheme = localStorage.getItem('siab1_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
           document.documentElement.dataset.theme = 'dark';
           var themeMeta = document.querySelector('meta[name="theme-color"]');
           if (themeMeta) themeMeta.setAttribute('content', '#0F1F10');

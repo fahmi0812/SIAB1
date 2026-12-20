@@ -782,10 +782,14 @@
   .table-responsive {
     container-type: inline-size;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
     max-inline-size: 100%;
     background-color: var(--bg-surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-card, 20px);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-control) var(--bg-raised);
   }
 
   .table {

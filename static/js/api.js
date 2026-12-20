@@ -275,7 +275,8 @@ class ApiClient {
     /**
      * MAIN REQUEST METHOD WITH TOKEN REFRESH INTERCEPTOR
      */
-    async request(method, endpoint, data = null) {
+    async request(method, endpoint, data = null, requestOptions = null) {
+        const opts = (requestOptions && typeof requestOptions === 'object') ? requestOptions : {};
         const config = {
             method,
             headers: this.getHeaders()
@@ -294,25 +295,33 @@ class ApiClient {
         apiDebug('   Full URL:', fullUrl);
         apiDebug('   Config:', config);
 
-        // ===== RETRY CONFIGURATION (using class constants) =====
-        const maxRetries = ApiClient.MAX_RETRIES;
+        // ===== RETRY CONFIGURATION (using class constants + requestOptions) =====
+        const effectiveMaxRetries = (typeof opts.maxRetries === 'number' && Number.isFinite(opts.maxRetries) && opts.maxRetries >= 0)
+            ? Math.floor(opts.maxRetries)
+            : ApiClient.MAX_RETRIES;
+        const retryStatuses = Array.isArray(opts.retryStatuses) ? opts.retryStatuses : [];
+        const onRetry = typeof opts.onRetry === 'function' ? opts.onRetry : null;
         const baseDelay = ApiClient.BASE_DELAY_MS;
-        const timeout = ApiClient.getTimeoutForEndpoint(endpoint);
+        const timeout = (typeof opts.timeoutMs === 'number' && Number.isFinite(opts.timeoutMs) && opts.timeoutMs > 0)
+            ? opts.timeoutMs
+            : ApiClient.getTimeoutForEndpoint(endpoint);
 
         let lastError = null;
 
-        for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        for (let attempt = 0; attempt <= effectiveMaxRetries; attempt++) {
             try {
                 // Create abort controller for timeout
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), timeout);
-
-                const response = await fetch(fullUrl, {
-                    ...config,
-                    signal: controller.signal
-                });
-
-                clearTimeout(timeoutId);
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timeoutId = controller ? setTimeout(() => controller.abort(), timeout) : null;
+                let response;
+                try {
+                    response = await fetch(fullUrl, controller ? {
+                        ...config,
+                        signal: controller.signal
+                    } : config);
+                } finally {
+                    if (timeoutId) clearTimeout(timeoutId);
+                }
 
                 // ===== SILENT TOKEN REFRESH INTERCEPTOR =====
                 if (response.status === 401) {
@@ -344,10 +353,18 @@ class ApiClient {
                             return { success: true };
                         }
 
-                        const retryResult = await retryResponse.json();
+                        let retryResult = null;
+                        try {
+                            retryResult = await retryResponse.json();
+                        } catch (_) {
+                            retryResult = null;
+                        }
 
                         if (!retryResponse.ok) {
-                            throw new Error(retryResult.detail || 'Request failed');
+                            const retryErr = new Error(retryResult?.detail || retryResult?.message || ('HTTP ' + retryResponse.status));
+                            retryErr.isHttpError = true;
+                            retryErr.status = retryResponse.status;
+                            throw retryErr;
                         }
 
                         return retryResult;
@@ -366,7 +383,9 @@ class ApiClient {
                             window.location.href = '/admin/';
                         }
 
-                        throw new Error('Sesi Anda telah berakhir. Silakan login kembali.');
+                        const authErr = new Error('Sesi Anda telah berakhir. Silakan login kembali.');
+                        authErr.isHttpError = true;
+                        throw authErr;
                     }
                 }
                 // ===== END TOKEN REFRESH INTERCEPTOR =====
@@ -376,30 +395,60 @@ class ApiClient {
                     return { success: true };
                 }
 
-                const result = await response.json();
+                let result = null;
+                try {
+                    result = await response.json();
+                } catch (_) {
+                    result = null;
+                }
 
                 if (!response.ok) {
-                    // Enhanced error logging for debugging
-                    console.error('API Error Response:', {
+                    if (retryStatuses.includes(response.status) && attempt < effectiveMaxRetries) {
+                        const delayMs = Math.min(8000, baseDelay * Math.pow(2, attempt)) + Math.floor(Math.random() * 500);
+                        if (onRetry) {
+                            try {
+                                onRetry({
+                                    attempt: attempt + 1,
+                                    maxRetries: effectiveMaxRetries,
+                                    status: response.status,
+                                    delayMs
+                                });
+                            } catch (_) {}
+                        }
+                        apiDebug(`🔄 HTTP ${response.status}, retrying in ${delayMs}ms (attempt ${attempt + 1}/${effectiveMaxRetries})...`);
+                        await new Promise(resolve => setTimeout(resolve, delayMs));
+                        continue;
+                    }
+
+                    // Enhanced error logging: keep 4xx client responses on apiDebug, console.error for 5xx+
+                    const errorLogPayload = {
                         status: response.status,
                         endpoint,
                         method,
                         payload: data,
                         error: result
-                    });
+                    };
+                    if (response.status >= 400 && response.status < 500) {
+                        apiDebug('API Client Error (4xx):', errorLogPayload);
+                    } else {
+                        console.error('API Error Response:', errorLogPayload);
+                    }
                     // Extract error message - handle various formats
-                    let errorMessage = 'Request failed';
-                    if (typeof result.detail === 'string') {
+                    let errorMessage = 'HTTP ' + response.status;
+                    if (result && typeof result.detail === 'string' && result.detail) {
                         errorMessage = result.detail;
-                    } else if (Array.isArray(result.detail)) {
+                    } else if (result && Array.isArray(result.detail)) {
                         // FastAPI validation error format
                         errorMessage = result.detail.map(e => e.msg || e.message || JSON.stringify(e)).join(', ');
-                    } else if (result.detail && typeof result.detail === 'object') {
+                    } else if (result && result.detail && typeof result.detail === 'object') {
                         errorMessage = result.detail.message || result.detail.msg || JSON.stringify(result.detail);
-                    } else if (result.message) {
+                    } else if (result && result.message) {
                         errorMessage = result.message;
                     }
-                    throw new Error(errorMessage);
+                    const httpError = new Error(errorMessage);
+                    httpError.status = response.status;
+                    httpError.isHttpError = true;
+                    throw httpError;
                 }
 
                 return result;
@@ -408,16 +457,27 @@ class ApiClient {
                 lastError = error;
 
                 // Check if it's a network error or timeout (retry-able)
-                const isNetworkError = error.name === 'TypeError' ||
-                    error.name === 'AbortError' ||
-                    error.message.includes('network') ||
-                    error.message.includes('Failed to fetch');
+                const isNetworkError = !error?.isHttpError && (
+                    error?.name === 'TypeError' ||
+                    error?.name === 'AbortError' ||
+                    String(error?.message || '').includes('network') ||
+                    String(error?.message || '').includes('Failed to fetch')
+                );
 
-                if (isNetworkError && attempt < maxRetries) {
-                    // Exponential backoff: 1s, 2s, 4s
-                    const delay = baseDelay * Math.pow(2, attempt - 1);
-                    apiDebug(`🔄 Network error, retrying in ${delay}ms (attempt ${attempt}/${maxRetries})...`);
-                    await new Promise(resolve => setTimeout(resolve, delay));
+                if (isNetworkError && attempt < effectiveMaxRetries) {
+                    const delayMs = Math.min(8000, baseDelay * Math.pow(2, attempt)) + Math.floor(Math.random() * 500);
+                    if (onRetry) {
+                        try {
+                            onRetry({
+                                attempt: attempt + 1,
+                                maxRetries: effectiveMaxRetries,
+                                status: null,
+                                delayMs
+                            });
+                        } catch (_) {}
+                    }
+                    apiDebug(`🔄 Network error, retrying in ${delayMs}ms (attempt ${attempt + 1}/${effectiveMaxRetries})...`);
+                    await new Promise(resolve => setTimeout(resolve, delayMs));
                     continue;
                 }
 
@@ -426,7 +486,11 @@ class ApiClient {
             }
         }
 
-        console.error('API Error after retries:', lastError);
+        if (lastError?.isHttpError && lastError.status >= 400 && lastError.status < 500) {
+            apiDebug('API Client Error (4xx) after retries:', lastError);
+        } else {
+            console.error('API Error after retries:', lastError);
+        }
         throw lastError;
     }
 
@@ -843,8 +907,13 @@ class ApiClient {
         });
     }
 
-    async submitExam(sessionId) {
-        return this.request('POST', '/exams/submit', { session_id: sessionId });
+    async submitExam(sessionId, options = {}) {
+        const opts = (options && typeof options === 'object') ? options : {};
+        return this.request('POST', '/exams/submit', { session_id: sessionId }, {
+            maxRetries: typeof opts.maxRetries === 'number' ? opts.maxRetries : 4,
+            retryStatuses: [502, 503, 504],
+            onRetry: typeof opts.onRetry === 'function' ? opts.onRetry : null,
+        });
     }
 
     async joinExam(token) {
