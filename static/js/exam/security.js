@@ -46,8 +46,20 @@ class ExamSystem {
         this.wsReconnectTimer = null;
         this.wsReconnectEnabled = true;
         this.wsAuthFailed = false;
+        this._wsOnlineListener = null;
+        this._lastTimerState = null;
         this.lastNativeTimerSyncAt = 0;
         this.lastNativeStateSyncAt = 0;
+        this.splitScreenStrikeCount = 0;
+        this.isSplitScreenActive = false;
+        this.isBlurShieldActive = false;
+        this.splitScreenPollInterval = null;
+        this.blurShieldTimer = null;
+        this.antiCheatShieldReason = null;
+        this.allowUnload = false;
+        this._beforeUnloadHandler = null;
+        this._lastTextInputInteractionAt = 0;
+        this._textInputTrackingAttached = false;
 
         this.init();
     }
@@ -82,7 +94,7 @@ class ExamSystem {
         // Setup clipboard protection
         this.setupClipboardProtection();
 
-        this.saveSessionToStorage();
+        this.saveSessionToStorage(true);
 
         // Notify Flutter app that session has started (for security features)
         this.notifyFlutterSessionStart();
@@ -125,6 +137,8 @@ class ExamSystem {
             screenshot_attempt: 'Screenshot',
             screen_recording: 'Rekam Layar',
             overlay_app: 'Overlay App',
+            split_screen: 'Layar Belah (Split-Screen)',
+            multi_window: 'Layar Belah (Split-Screen)',
             external_display: 'Display Eksternal',
             accessibility_risk: 'Aksesibilitas Berisiko',
             apk_tampering: 'APK Dimodifikasi',
@@ -308,23 +322,61 @@ class ExamSystem {
 
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
+                if (this.blurShieldTimer) {
+                    clearTimeout(this.blurShieldTimer);
+                    this.blurShieldTimer = null;
+                }
                 this.logBrowserViolation('tab_switch', {
                     action: 'visibility_hidden'
                 }, {
                     throttleKey: 'tab_switch',
                     cooldownMs: 2000
                 });
+            } else {
+                this.checkSplitScreenState();
             }
         });
 
         window.addEventListener('blur', () => {
             if (document.hidden) return;
+            if (this.isTextInputActiveOrRecent(2500)) return;
             this.logBrowserViolation('focus_lost', {
                 action: 'window_blur'
             }, {
                 throttleKey: 'focus_lost',
                 cooldownMs: 2000
             });
+
+            if (!this.sessionId || this.submitInProgress) return;
+            if (this.blurShieldTimer) {
+                clearTimeout(this.blurShieldTimer);
+            }
+            this.blurShieldTimer = setTimeout(() => {
+                this.blurShieldTimer = null;
+                if (!this.sessionId || this.submitInProgress || document.hidden) return;
+                if (this.isTextInputActiveOrRecent(2500)) return;
+                if (typeof document.hasFocus === 'function' && document.hasFocus()) return;
+                this.isBlurShieldActive = true;
+                if (!this.isSplitScreenActive) {
+                    this.showAntiCheatShield(
+                        'Fokus Layar Ujian Terdeteksi Keluar',
+                        'Fokus Layar Ujian Terdeteksi Keluar — Ketuk kembali layar ujian SIAB1 untuk melanjutkan.',
+                        'blur'
+                    );
+                }
+            }, 300);
+        });
+
+        window.addEventListener('focus', () => {
+            if (this.blurShieldTimer) {
+                clearTimeout(this.blurShieldTimer);
+                this.blurShieldTimer = null;
+            }
+            this.isBlurShieldActive = false;
+            if (!this.isSplitScreenActive) {
+                this.hideAntiCheatShield('blur');
+            }
+            this.checkSplitScreenState();
         });
 
         // Prevent copy
@@ -393,7 +445,305 @@ class ExamSystem {
             }
         });
 
+        this.setupSplitScreenProtection();
+
         console.log('🔒 Clipboard protection enabled');
+    }
+
+    // ============================================================================
+    // ANTI-CHEAT OPAQUE SHIELD & SPLIT-SCREEN / FLOATING WINDOW DETECTION
+    // ============================================================================
+
+    ensureAntiCheatShield() {
+        let shield = document.getElementById('siab1-anti-cheat-shield');
+        if (shield) {
+            return shield;
+        }
+
+        shield = document.createElement('div');
+        shield.id = 'siab1-anti-cheat-shield';
+        shield.setAttribute('role', 'alertdialog');
+        shield.setAttribute('aria-modal', 'true');
+        shield.setAttribute('aria-live', 'assertive');
+        shield.style.cssText = [
+            'position: fixed',
+            'inset: 0',
+            'z-index: 2147483647',
+            'background: #0B0B0B',
+            'color: #F5F5F5',
+            'display: none',
+            'flex-direction: column',
+            'align-items: center',
+            'justify-content: center',
+            'text-align: center',
+            'padding: 2rem',
+            "font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif)",
+            'user-select: none',
+            '-webkit-user-select: none',
+            'pointer-events: auto'
+        ].join('; ');
+
+        const card = document.createElement('div');
+        card.style.cssText = [
+            'max-width: 460px',
+            'width: 100%',
+            'background: #161616',
+            'border: 2px solid #FF5A4E',
+            'border-radius: 18px',
+            'padding: 2rem 1.5rem',
+            'box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75)'
+        ].join('; ');
+
+        const icon = document.createElement('div');
+        icon.style.cssText = 'font-size: 2.5rem; margin-bottom: 0.75rem; color: #FF5A4E;';
+        icon.textContent = '🛡️';
+
+        const titleEl = document.createElement('h2');
+        titleEl.id = 'siab1-anti-cheat-shield-title';
+        titleEl.style.cssText = 'font-size: 1.35rem; font-weight: 700; margin: 0 0 0.75rem 0; color: #F5F5F5;';
+        titleEl.textContent = 'Peringatan Keamanan Ujian';
+
+        const msgEl = document.createElement('p');
+        msgEl.id = 'siab1-anti-cheat-shield-message';
+        msgEl.style.cssText = 'font-size: 1rem; line-height: 1.55; margin: 0; color: #D4D4D0;';
+        msgEl.textContent = 'Kembalikan layar ujian ke mode penuh untuk melanjutkan.';
+
+        card.appendChild(icon);
+        card.appendChild(titleEl);
+        card.appendChild(msgEl);
+        shield.appendChild(card);
+        shield._titleEl = titleEl;
+        shield._msgEl = msgEl;
+
+        const host = document.body || document.documentElement;
+        if (host && typeof host.appendChild === 'function') {
+            host.appendChild(shield);
+        }
+        if (typeof shield.addEventListener === 'function') {
+            shield.addEventListener('click', () => {
+                if (this.antiCheatShieldReason === 'blur') {
+                    const hasFocus = typeof document.hasFocus !== 'function' || document.hasFocus();
+                    if (hasFocus || this.isTextInputActiveOrRecent(2500)) {
+                        this.isBlurShieldActive = false;
+                        this.hideAntiCheatShield('blur');
+                    }
+                }
+            });
+        }
+        return shield;
+    }
+
+    isEditableElement(el) {
+        if (!el) return false;
+        const tag = String(el.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+            return true;
+        }
+        if (el.isContentEditable === true) {
+            return true;
+        }
+        if (typeof el.closest === 'function') {
+            return Boolean(el.closest('input, textarea, select, [contenteditable="true"]'));
+        }
+        return false;
+    }
+
+    isTextInputActiveOrRecent(graceMs = 2500) {
+        if (this.isEditableElement(document.activeElement)) {
+            return true;
+        }
+        const lastAt = Number(this._lastTextInputInteractionAt || 0);
+        return lastAt > 0 && (Date.now() - lastAt) < graceMs;
+    }
+
+    showAntiCheatShield(title, message, reason = 'security') {
+        const shield = this.ensureAntiCheatShield();
+        const titleEl = shield._titleEl || document.getElementById('siab1-anti-cheat-shield-title');
+        const msgEl = shield._msgEl || document.getElementById('siab1-anti-cheat-shield-message');
+        if (titleEl) titleEl.textContent = title || 'Peringatan Keamanan Ujian';
+        if (msgEl) msgEl.textContent = message || 'Kembalikan layar ujian ke mode penuh untuk melanjutkan.';
+        shield.style.display = 'flex';
+        this.antiCheatShieldReason = reason;
+        return shield;
+    }
+
+    hideAntiCheatShield(reason = null) {
+        if (reason === 'blur' && this.isSplitScreenActive) {
+            return;
+        }
+        if (reason === 'split_screen' && this.isBlurShieldActive) {
+            this.showAntiCheatShield(
+                'Fokus Layar Ujian Terdeteksi Keluar',
+                'Fokus Layar Ujian Terdeteksi Keluar — Ketuk kembali layar ujian SIAB1 untuk melanjutkan.',
+                'blur'
+            );
+            return;
+        }
+        const shield = document.getElementById('siab1-anti-cheat-shield');
+        if (shield) {
+            shield.style.display = 'none';
+        }
+        if (!reason || this.antiCheatShieldReason === reason || (!this.isSplitScreenActive && !this.isBlurShieldActive)) {
+            this.antiCheatShieldReason = null;
+        }
+    }
+
+    evaluateSplitScreenState() {
+        const ua = String(navigator?.userAgent || '');
+        const isMobileOrWebView = (Number(navigator?.maxTouchPoints || 0) > 0)
+            || /Android|SXB-Client|Mobile/i.test(ua)
+            || Boolean(window.flutter_inappwebview);
+
+        const rawScreenW = Number(window.screen?.width || 0);
+        const rawScreenH = Number(window.screen?.height || 0);
+        const rawAvailW = Number(window.screen?.availWidth || 0);
+        const rawAvailH = Number(window.screen?.availHeight || 0);
+        const screenW = Math.max(rawScreenW, rawAvailW);
+        const screenH = Math.max(rawScreenH, rawAvailH);
+
+        const innerW = Number(window.innerWidth || 0);
+        const innerH = Number(window.innerHeight || 0);
+        const outerW = Number(window.outerWidth || 0);
+        const outerH = Number(window.outerHeight || 0);
+
+        const orientationType = String(window.screen?.orientation?.type || '').toLowerCase();
+        let isLandscape;
+        if (orientationType.includes('landscape')) {
+            isLandscape = true;
+        } else if (orientationType.includes('portrait')) {
+            isLandscape = false;
+        } else if (typeof window.orientation === 'number') {
+            isLandscape = Math.abs(window.orientation) === 90;
+        } else if (typeof window.matchMedia === 'function' && rawScreenW >= rawScreenH) {
+            isLandscape = Boolean(window.matchMedia('(orientation: landscape)')?.matches);
+        } else {
+            isLandscape = rawScreenW > rawScreenH;
+        }
+
+        const expectedH = isLandscape ? Math.min(screenW, screenH) : Math.max(screenW, screenH);
+        const expectedW = isLandscape ? Math.max(screenW, screenH) : Math.min(screenW, screenH);
+
+        const isTextInputFocused = this.isTextInputActiveOrRecent(2500);
+
+        const isWidthShrunk = expectedW >= 320 && innerW > 0 && (innerW / expectedW) < 0.80;
+        const isHeightShrunkWithoutInput = !isTextInputFocused
+            && expectedH >= 480
+            && innerH > 0
+            && (innerH / expectedH) < 0.58
+            && (outerH <= 0 || (outerH / expectedH) < 0.68);
+
+        const isSplit = Boolean(
+            isMobileOrWebView && (isWidthShrunk || isHeightShrunkWithoutInput)
+        );
+
+        return {
+            isSplit,
+            isMobileOrWebView,
+            isTextInputFocused,
+            innerW,
+            innerH,
+            outerW,
+            outerH,
+            expectedW,
+            expectedH
+        };
+    }
+
+    checkSplitScreenState() {
+        if (!this.sessionId || this.submitInProgress || this.serverSubmitHandled || this.serverKickHandled) {
+            if ((this.submitInProgress || this.serverSubmitHandled || this.serverKickHandled) && this.splitScreenPollInterval) {
+                clearInterval(this.splitScreenPollInterval);
+                this.splitScreenPollInterval = null;
+            }
+            return false;
+        }
+
+        const state = this.evaluateSplitScreenState();
+        if (state.isSplit) {
+            this.showAntiCheatShield(
+                'Layar Belah (Split-Screen) Terdeteksi',
+                'Layar Belah (Split-Screen) Terdeteksi — Kembalikan aplikasi SIAB1 ke layar penuh untuk melanjutkan ujian. Pelanggaran dicatat ke pengawas.',
+                'split_screen'
+            );
+
+            this.logBrowserViolation('split_screen', {
+                action: 'split_screen_detected',
+                inner_w: state.innerW,
+                inner_h: state.innerH,
+                outer_w: state.outerW,
+                outer_h: state.outerH,
+                screen_w: state.expectedW,
+                screen_h: state.expectedH
+            }, {
+                throttleKey: 'split_screen',
+                cooldownMs: 3000
+            });
+
+            if (!this.isSplitScreenActive) {
+                this.isSplitScreenActive = true;
+                this.splitScreenStrikeCount = (this.splitScreenStrikeCount || 0) + 1;
+            }
+            return true;
+        }
+
+        if (this.isSplitScreenActive || this.antiCheatShieldReason === 'split_screen') {
+            this.isSplitScreenActive = false;
+            this.hideAntiCheatShield('split_screen');
+        }
+        return false;
+    }
+
+    setupSplitScreenProtection() {
+        this.ensureAntiCheatShield();
+
+        if (!this._textInputTrackingAttached && typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+            this._textInputTrackingAttached = true;
+            const markTextInteraction = (e) => {
+                if (this.isEditableElement(e?.target)) {
+                    this._lastTextInputInteractionAt = Date.now();
+                }
+            };
+            document.addEventListener('focusin', (e) => {
+                if (this.isEditableElement(e?.target)) {
+                    this._lastTextInputInteractionAt = Date.now();
+                    if (this.blurShieldTimer) {
+                        clearTimeout(this.blurShieldTimer);
+                        this.blurShieldTimer = null;
+                    }
+                    if (this.isBlurShieldActive) {
+                        this.isBlurShieldActive = false;
+                        this.hideAntiCheatShield('blur');
+                    }
+                    this.checkSplitScreenState();
+                }
+            });
+            document.addEventListener('focusout', markTextInteraction);
+            document.addEventListener('pointerdown', markTextInteraction);
+        }
+
+        this.checkSplitScreenState();
+
+        if (!this._splitScreenListenersAttached) {
+            this._splitScreenListenersAttached = true;
+            window.addEventListener('resize', () => {
+                this.checkSplitScreenState();
+            });
+            if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
+                window.visualViewport.addEventListener('resize', () => {
+                    this.checkSplitScreenState();
+                });
+            }
+        }
+
+        if (this.splitScreenPollInterval) {
+            clearInterval(this.splitScreenPollInterval);
+        }
+        this.splitScreenPollInterval = setInterval(() => {
+            this.checkSplitScreenState();
+        }, 1500);
+        if (this.splitScreenPollInterval && typeof this.splitScreenPollInterval.unref === 'function') {
+            this.splitScreenPollInterval.unref();
+        }
     }
 
     async logClipboardViolation(action) {
@@ -454,7 +804,7 @@ class ExamSystem {
         }
     }
 
-    saveSessionToStorage() {
+    saveSessionToStorage(forceNativeSync = false) {
         try {
             // Skip if times are not initialized yet
             if (!this.startTime || !this.endTime) {
@@ -470,7 +820,7 @@ class ExamSystem {
                 timestamp: Date.now()
             };
             localStorage.setItem('active_exam_session', JSON.stringify(sessionData));
-            this.pushRuntimeStateToNative(true);
+            this.pushRuntimeStateToNative(Boolean(forceNativeSync));
         } catch (error) {
             console.warn('Failed to save session to localStorage:', error);
         }
@@ -484,7 +834,7 @@ class ExamSystem {
 
     pushRuntimeStateToNative(force = false) {
         const now = Date.now();
-        if (!force && (now - this.lastNativeStateSyncAt) < 1500) {
+        if (!force && (now - this.lastNativeStateSyncAt) < 10000) {
             return;
         }
         this.lastNativeStateSyncAt = now;
@@ -500,7 +850,7 @@ class ExamSystem {
 
     pushTimerStateToNative(force = false) {
         const now = Date.now();
-        if (!force && (now - this.lastNativeTimerSyncAt) < 5000) {
+        if (!force && (now - this.lastNativeTimerSyncAt) < 30000) {
             return;
         }
         this.lastNativeTimerSyncAt = now;
@@ -643,51 +993,43 @@ class ExamSystem {
             <div style="
                 position: fixed;
                 top: 0; left: 0; right: 0; bottom: 0;
-                background: rgba(0, 0, 0, 0.95);
+                background: rgba(11, 11, 11, 0.72);
                 display: flex;
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
                 z-index: 999999;
-                color: white;
-                font-family: 'Inter', sans-serif;
+                color: var(--text-primary, #F5F5F2);
+                font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+                padding: 1.5rem;
                 pointer-events: auto;
             ">
                 <div style="
-                    background: linear-gradient(135deg, rgba(30,30,50,0.95), rgba(20,20,40,0.98));
-                    border: 1px solid rgba(255, 200, 50, 0.3);
-                    border-radius: 20px;
-                    padding: 3rem;
+                    background: var(--bg-surface, #1A1A1A);
+                    color: var(--text-primary, #F5F5F2);
+                    border: 2px solid var(--status-amber, #F7941D);
+                    border-radius: var(--radius-xl, 20px);
+                    padding: 2.5rem;
                     text-align: center;
                     max-width: 500px;
-                    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-                    animation: pulseGlow 2s infinite;
+                    width: 100%;
+                    box-shadow: var(--shadow-md, 0 6px 18px rgba(0, 0, 0, 0.35));
                 ">
-                    <style>
-                        @keyframes pulseGlow {
-                            0%, 100% { box-shadow: 0 0 30px rgba(255, 200, 50, 0.3); }
-                            50% { box-shadow: 0 0 50px rgba(255, 200, 50, 0.5); }
-                        }
-                        @keyframes pulse {
-                            0%, 100% { transform: scale(1); }
-                            50% { transform: scale(1.1); }
-                        }
-                    </style>
-                    <div style="font-size: 4rem; margin-bottom: 1rem; animation: pulse 2s infinite;">⏸️</div>
-                    <h2 style="font-size: 2rem; margin-bottom: 1rem; color: #ffc832;">UJIAN DI-PAUSE</h2>
-                    <p style="font-size: 1.2rem; margin-bottom: 1.5rem; color: #ccc;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">⏸️</div>
+                    <h2 style="font-size: 2rem; margin-bottom: 1rem; color: var(--status-amber, #F7941D);">UJIAN DI-PAUSE</h2>
+                    <p style="font-size: 1.15rem; margin-bottom: 1.5rem; color: var(--text-secondary, #9A9A96);">
                         ${message || 'Ujian sedang di-pause oleh pengawas'}
                     </p>
-                    ${pausedBy ? `<p style="font-size: 0.9rem; color: #888;">Oleh: ${pausedBy}</p>` : ''}
-                    <div style="margin-top: 2rem; padding: 1rem; background: rgba(255,200,50,0.1); border-radius: 10px;">
+                    ${pausedBy ? `<p style="font-size: 0.9rem; color: var(--text-muted, #9A9A96);">Oleh: ${pausedBy}</p>` : ''}
+                    <div style="margin-top: 2rem; padding: 1rem; background: var(--status-amber-soft, rgba(247, 148, 29, 0.14)); color: var(--status-amber-text, #F7941D); border: 1px solid var(--status-amber, #F7941D); border-radius: var(--radius-md, 12px);">
                         <i class="fas fa-info-circle" style="margin-right: 0.5rem;"></i>
                         Timer dihentikan. Tunggu sampai pengawas melanjutkan ujian.
                     </div>
-                    <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(255,100,100,0.15); border-radius: 10px; border: 1px solid rgba(255,100,100,0.3);">
-                        <i class="fas fa-ban" style="margin-right: 0.5rem; color: #ff6b6b;"></i>
-                        <span style="color: #ff9999;">Semua aksi dinonaktifkan selama pause</span>
+                    <div style="margin-top: 1rem; padding: 0.75rem; background: var(--status-red-soft, rgba(255, 90, 78, 0.14)); border-radius: var(--radius-md, 12px); border: 1px solid var(--status-red, #FF5A4E);">
+                        <i class="fas fa-ban" style="margin-right: 0.5rem; color: var(--status-red, #FF5A4E);"></i>
+                        <span style="color: var(--status-red-text, #FF5A4E);">Semua aksi dinonaktifkan selama pause</span>
                     </div>
-                    <div style="margin-top: 1.5rem; font-size: 0.85rem; color: #666;">
+                    <div style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-muted, #9A9A96);">
                         <span id="pause-elapsed-timer">00:00</span> sejak di-pause
                     </div>
                 </div>

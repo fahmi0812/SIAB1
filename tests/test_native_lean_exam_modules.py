@@ -47,7 +47,7 @@ def test_leftover_exam_system_modules_tree_is_gone() -> None:
     assert not leftover.exists()
 
 
-def test_js_journal_worker_owns_flush_with_ten_second_jitter() -> None:
+def test_js_journal_worker_owns_flush_with_jitter() -> None:
     autosave = (EXAM_DIR / "autosave.js").read_text(encoding="utf-8")
     navigation = (EXAM_DIR / "navigation.js").read_text(encoding="utf-8")
     timer = (EXAM_DIR / "timer.js").read_text(encoding="utf-8")
@@ -57,7 +57,7 @@ def test_js_journal_worker_owns_flush_with_ten_second_jitter() -> None:
     bundle = BUNDLE.read_text(encoding="utf-8")
 
     assert "class AnswerJournalWorker" in autosave
-    assert "this.baseIntervalMs = 10000" in autosave
+    assert "this.baseIntervalMs = 45000" in autosave
     assert "/api/exams/answer-journal/sync" in autosave
     assert "Math.random() * this.baseIntervalMs" in autosave
     assert "journalWorker.enqueue" in navigation

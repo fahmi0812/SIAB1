@@ -15,13 +15,11 @@
     }
 
     setupAutoSave() {
-        const jitter = Math.random() * 5000;
-        const intervalMs = this.runtimePolicy.auto_save_interval_ms || 30000;
-        setTimeout(() => {
-            this.autoSaveInterval = setInterval(() => {
-                this.autoSave();
-            }, intervalMs);
-        }, jitter);
+        // Periodic sync is handled by syncWorker and journalWorker; keep as clean no-op for compatibility.
+        if (this.autoSaveInterval) {
+            clearInterval(this.autoSaveInterval);
+            this.autoSaveInterval = null;
+        }
     }
 
     setupTimer() {
@@ -47,24 +45,31 @@
         const timerElement = document.getElementById('timer-value');
         const timerContainer = document.getElementById('timer-container');
         if (timerElement) {
-            if (hours > 0) {
-                timerElement.textContent = `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-            } else {
-                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            const nextText = hours > 0
+                ? `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+                : `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            if (timerElement.textContent !== nextText) {
+                timerElement.textContent = nextText;
             }
 
-            // Apply state classes to both timer value and container
-            timerElement.classList.remove('timer-warning', 'timer-danger');
-            if (timerContainer) {
-                timerContainer.classList.remove('warning', 'danger');
-            }
+            const nextState = remaining <= 60000
+                ? 'danger'
+                : (remaining <= 300000 ? 'warning' : 'normal');
 
-            if (remaining <= 60000) {
-                timerElement.classList.add('timer-danger');
-                if (timerContainer) timerContainer.classList.add('danger');
-            } else if (remaining <= 300000) {
-                timerElement.classList.add('timer-warning');
-                if (timerContainer) timerContainer.classList.add('warning');
+            if (this._lastTimerState !== nextState) {
+                this._lastTimerState = nextState;
+                timerElement.classList.remove('timer-warning', 'timer-danger');
+                if (timerContainer) {
+                    timerContainer.classList.remove('warning', 'danger');
+                }
+
+                if (nextState === 'danger') {
+                    timerElement.classList.add('timer-danger');
+                    if (timerContainer) timerContainer.classList.add('danger');
+                } else if (nextState === 'warning') {
+                    timerElement.classList.add('timer-warning');
+                    if (timerContainer) timerContainer.classList.add('warning');
+                }
             }
         }
 
@@ -83,11 +88,26 @@
         }
     }
 
+    disableBeforeUnload() {
+        this.allowUnload = true;
+        if (this._beforeUnloadHandler) {
+            window.removeEventListener('beforeunload', this._beforeUnloadHandler);
+            this._beforeUnloadHandler = null;
+        }
+    }
+
     setupBeforeUnload() {
-        window.addEventListener('beforeunload', (e) => {
+        if (this._beforeUnloadHandler) {
+            window.removeEventListener('beforeunload', this._beforeUnloadHandler);
+        }
+        this._beforeUnloadHandler = (e) => {
+            if (this.allowUnload || this.submitInProgress || this.serverSubmitHandled || this.serverKickHandled) {
+                return;
+            }
             this.autoSave();
             e.preventDefault();
             e.returnValue = 'Anda yakin ingin meninggalkan ujian?';
             return e.returnValue;
-        });
+        };
+        window.addEventListener('beforeunload', this._beforeUnloadHandler);
     }

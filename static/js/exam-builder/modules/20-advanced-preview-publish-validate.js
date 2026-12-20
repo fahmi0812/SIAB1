@@ -56,7 +56,7 @@ function updateManualGradingUI(questionIndex, isManual) {
     if (checkbox) checkbox.checked = isManual;
     if (feedbackText) {
         feedbackText.textContent = isManual
-            ? '✅ Soal ini akan diperiksa manual meskipun ada kunci jawaban'
+            ? 'Soal ini akan diperiksa manual meskipun ada kunci jawaban'
             : 'Sistem akan memeriksa otomatis berdasarkan kunci jawaban';
     }
     if (icon) {
@@ -357,7 +357,70 @@ function deleteMatchingPair(questionIndex, pairIndex) {
     deleteMatchingPairModern(questionIndex, pairIndex);
 }
 
-// Image upload for question
+// Image upload for question (shared by the image button and rich-text paste)
+const QUESTION_IMAGE_ALLOWED_TYPES = [
+    'image/jpeg', 'image/jpg', 'image/png', 'image/gif',
+    'image/webp', 'image/bmp', 'image/tiff', 'image/x-icon'
+];
+const QUESTION_IMAGE_MAX_SIZE = 10 * 1024 * 1024;
+
+// Client-side pre-check for pasted images only; the image button keeps relying on server validation.
+function validatePastedImageFile(file) {
+    if (!file) return false;
+    if (!QUESTION_IMAGE_ALLOWED_TYPES.includes(file.type)) {
+        showAlert('Format gambar tidak didukung (gunakan JPG, PNG, GIF, WEBP, BMP, TIFF, atau ICO)', 'danger');
+        return false;
+    }
+    if (file.size > QUESTION_IMAGE_MAX_SIZE) {
+        showAlert('Ukuran gambar maksimal 10 MB', 'danger');
+        return false;
+    }
+    return true;
+}
+
+async function uploadQuestionImageFile(questionIndex, file) {
+    if (!file) return false;
+    const question = examData.questions[questionIndex];
+    if (!question) return false;
+
+    try {
+        showAlert('Mengupload gambar...', 'info');
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const response = await fetch('/api/upload/image', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            },
+            body: formData
+        });
+
+        if (!response.ok) throw new Error('Upload failed');
+
+        const result = await response.json();
+        if (!examData.questions.includes(question)) {
+            showAlert('Soal sudah dihapus; gambar tidak dipasang.', 'warning');
+            return false;
+        }
+        question.image_url = result.url;
+        question.preferred_image_layout_mode = 'model1';
+        question.answer_layout_mode = 'model1';
+        question.model2_slots = [];
+        question.allow_placeholder_shuffle = false;
+        question.placeholder_shuffle_user_set = false;
+        refreshTableStatementShuffleState(question);
+        renderQuestions();
+        triggerAutoSave();
+        showAlert('Gambar berhasil diupload', 'success');
+        return true;
+    } catch (error) {
+        console.error('Upload error:', error);
+        showAlert('Gagal upload gambar', 'danger');
+        return false;
+    }
+}
+
 function triggerImageUpload(questionIndex) {
     const input = document.createElement('input');
     input.type = 'file';
@@ -365,38 +428,7 @@ function triggerImageUpload(questionIndex) {
     input.onchange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
-
-        try {
-            showAlert('Mengupload gambar...', 'info');
-            const formData = new FormData();
-            formData.append('file', file);
-
-            const response = await fetch('/api/upload/image', {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('access_token')}`
-                },
-                body: formData
-            });
-
-            if (!response.ok) throw new Error('Upload failed');
-
-            const result = await response.json();
-            const question = examData.questions[questionIndex];
-            question.image_url = result.url;
-            question.preferred_image_layout_mode = 'model1';
-            question.answer_layout_mode = 'model1';
-            question.model2_slots = [];
-            question.allow_placeholder_shuffle = false;
-            question.placeholder_shuffle_user_set = false;
-            refreshTableStatementShuffleState(question);
-            renderQuestions();
-            triggerAutoSave();
-            showAlert('Gambar berhasil diupload', 'success');
-        } catch (error) {
-            console.error('Upload error:', error);
-            showAlert('Gagal upload gambar', 'danger');
-        }
+        await uploadQuestionImageFile(questionIndex, file);
     };
     input.click();
 }
@@ -675,7 +707,7 @@ function triggerAutoSave() {
     if (status) {
         status.innerHTML = '<i class="fas fa-sync-alt fa-spin"></i> Menyimpan...';
         status.classList.add('saving');
-        status.style.color = '#f59e0b';
+        status.style.color = 'var(--status-amber)';
     }
 
     if (saveTimeout) clearTimeout(saveTimeout);
@@ -699,7 +731,7 @@ async function manualSave() {
     }
     if (status) {
         status.innerHTML = '<i class="fas fa-sync-alt fa-spin"></i> Menyimpan...';
-        status.style.color = '#f59e0b';
+        status.style.color = 'var(--status-amber)';
     }
 
     try {
@@ -713,7 +745,7 @@ async function manualSave() {
         }
         if (status) {
             status.innerHTML = '<i class="fas fa-check-circle"></i> Tersimpan';
-            status.style.color = '#22c55e';
+            status.style.color = 'var(--status-green)';
         }
 
         showAlert('Draft berhasil disimpan!', 'success');
@@ -736,7 +768,7 @@ async function manualSave() {
         }
         if (status) {
             status.innerHTML = '<i class="fas fa-exclamation-circle"></i> Gagal simpan';
-            status.style.color = '#ef4444';
+            status.style.color = 'var(--status-red)';
         }
 
         showAlert('Gagal menyimpan draft: ' + (error.message || 'Unknown error'), 'danger');
@@ -845,7 +877,7 @@ async function saveExam() {
         if (saveStatus) {
             saveStatus.innerHTML = '<i class="fas fa-check-circle"></i> Tersimpan';
             saveStatus.classList.remove('saving');
-            saveStatus.style.color = '#22c55e';
+            saveStatus.style.color = 'var(--status-green)';
         }
 
     } catch (e) {
@@ -853,7 +885,7 @@ async function saveExam() {
         if (saveStatus) {
             saveStatus.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Gagal';
             saveStatus.classList.remove('saving');
-            saveStatus.style.color = '#ef4444';
+            saveStatus.style.color = 'var(--status-red)';
         }
         throw e; // Re-throw to be caught by manualSave caller
     } finally {
@@ -931,7 +963,7 @@ async function togglePreview(mode = 'builder') {
         title.innerHTML = '<i class="fas fa-eye"></i> Preview Builder';
     }
 
-    let html = '<div style="padding: 1rem; background: var(--dark-lighter); border-radius: 0.5rem; margin-bottom: 1rem;">';
+    let html = '<div style="padding: 1rem; background: var(--bg-surface-alt); border-radius: 0.5rem; margin-bottom: 1rem;">';
     html += '<h2 style="margin-bottom: 0.5rem;">' + escapeHtml(examData.title) + '</h2>';
     html += '<p style="color: var(--text-secondary);">';
     html += '<i class="fas fa-clock"></i> ' + examData.duration_minutes + ' menit &nbsp;|&nbsp;';
@@ -940,12 +972,12 @@ async function togglePreview(mode = 'builder') {
     html += '</p></div>';
 
     examData.questions.forEach((q, i) => {
-        html += '<div class="preview-question" style="padding: 1rem; background: var(--dark-card); border-radius: 0.5rem; margin-bottom: 1rem; border-left: 3px solid var(--primary);">';
+        html += '<div class="preview-question" style="padding: 1rem; background: var(--bg-surface); border-radius: 0.5rem; margin-bottom: 1rem; border-left: 3px solid var(--primary);">';
         html += '<div class="preview-question-text" style="margin-bottom: 0.75rem;">';
         html += '<span style="color: var(--primary); font-weight: 600;">' + (i + 1) + '.</span> ';
         html += (renderBuilderRichText(q.text) || '<em style="color: var(--text-secondary);">Pertanyaan kosong</em>');
         html += '<span style="color: var(--text-secondary); font-size: 0.8rem; margin-left: 0.5rem;">(' + q.points + ' poin)</span>';
-        html += '<span style="background: var(--primary); color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">' + getQuestionTypeLabel(q.type) + '</span>';
+        html += '<span style="background: var(--primary); color: var(--on-accent); padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">' + getQuestionTypeLabel(q.type) + '</span>';
         html += '</div>';
 
         if (q.image_url) {
@@ -960,7 +992,7 @@ async function togglePreview(mode = 'builder') {
         if (q.type === 'multiple_choice' && q.options) {
             q.options.forEach((opt, j) => {
                 const isCorrect = q.correct_answer == j;
-                html += '<div class="preview-option" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; margin-bottom: 0.25rem; background: var(--dark); border-radius: 0.25rem;">';
+                html += '<div class="preview-option" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; margin-bottom: 0.25rem; background: var(--bg-main); border-radius: 0.25rem;">';
                 html += '<div style="width: 18px; height: 18px; border: 2px solid ' + (isCorrect ? 'var(--success)' : 'var(--border-color)') + '; border-radius: 50%;' + (isCorrect ? ' background: var(--success);' : '') + '"></div>';
                 html += '<span>' + (escapeHtml(opt) || '<em style="color: var(--text-secondary);">Opsi kosong</em>') + '</span>';
                 html += '</div>';
@@ -969,22 +1001,22 @@ async function togglePreview(mode = 'builder') {
 
         // Preview Essay
         if (q.type === 'essay') {
-            html += '<div style="padding: 1rem; background: var(--dark); border-radius: 0.5rem; color: var(--text-secondary); border: 1px dashed var(--border-color);"><i class="fas fa-keyboard"></i> Area jawaban essay (teks panjang)</div>';
+            html += '<div style="padding: 1rem; background: var(--bg-main); border-radius: 0.5rem; color: var(--text-secondary); border: 1px dashed var(--border-color);"><i class="fas fa-keyboard"></i> Area jawaban essay (teks panjang)</div>';
         }
 
         // Preview Benar/Salah
         if (q.type === 'true_false') {
             html += '<div style="display: flex; gap: 1rem;">';
-            html += '<div class="preview-option" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--dark); border-radius: 0.25rem; border: 2px solid ' + (q.correct_answer === 'true' ? 'var(--success)' : 'var(--border-color)') + ';">';
+            html += '<div class="preview-option" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--bg-main); border-radius: 0.25rem; border: 2px solid ' + (q.correct_answer === 'true' ? 'var(--success)' : 'var(--border-color)') + ';">';
             html += '<i class="fas fa-check" style="color: var(--success);"></i> Benar</div>';
-            html += '<div class="preview-option" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--dark); border-radius: 0.25rem; border: 2px solid ' + (q.correct_answer === 'false' ? 'var(--danger)' : 'var(--border-color)') + ';">';
+            html += '<div class="preview-option" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--bg-main); border-radius: 0.25rem; border: 2px solid ' + (q.correct_answer === 'false' ? 'var(--danger)' : 'var(--border-color)') + ';">';
             html += '<i class="fas fa-times" style="color: var(--danger);"></i> Salah</div>';
             html += '</div>';
         }
 
         // Preview Isian Singkat
         if (q.type === 'short_answer') {
-            html += '<div style="padding: 0.75rem; background: var(--dark); border-radius: 0.5rem; border: 1px dashed var(--border-color);">';
+            html += '<div style="padding: 0.75rem; background: var(--bg-main); border-radius: 0.5rem; border: 1px dashed var(--border-color);">';
             html += '<div style="color: var(--text-secondary); margin-bottom: 0.5rem;"><i class="fas fa-pen"></i> Jawaban singkat</div>';
             if (q.correct_answer) {
                 html += '<div style="color: var(--success);"><i class="fas fa-key"></i> Kunci: ' + escapeHtml(q.correct_answer) + '</div>';
@@ -994,14 +1026,14 @@ async function togglePreview(mode = 'builder') {
 
         // Preview PGK (Pilihan Ganda Kompleks)
         if (q.type === 'multiple_choice_complex') {
-            html += '<div style="padding: 1rem; background: var(--dark); border-radius: 0.5rem; border: 1px solid var(--border-color);">';
+            html += '<div style="padding: 1rem; background: var(--bg-main); border-radius: 0.5rem; border: 1px solid var(--border-color);">';
             html += '<div style="margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">';
-            html += '<span style="background: linear-gradient(135deg, #f093fb, #f5576c); padding: 0.15rem 0.5rem; border-radius: 0.25rem; font-size: 0.7rem; color: white; font-weight: bold;">HOTS</span>';
-            html += '<span style="color: #a78bfa; font-size: 0.85rem; font-weight: 600;">' + (q.pgk_type === 'table_validation' ? 'Tabel Validasi (Benar/Salah)' : 'Multiple Response (Pilihan Jamak)') + '</span>';
+            html += '<span style="background: var(--cta-primary, #C6F36B); padding: 0.15rem 0.5rem; border-radius: 0.25rem; font-size: 0.7rem; color: var(--on-accent, #111111); font-weight: bold;">HOTS</span>';
+            html += '<span style="color: var(--cta-primary, #C6F36B); font-size: 0.85rem; font-weight: 600;">' + (q.pgk_type === 'table_validation' ? 'Tabel Validasi (Benar/Salah)' : 'Multiple Response (Pilihan Jamak)') + '</span>';
             html += '</div>';
 
             if (q.use_stimulus === true && q.stimulus) {
-                html += '<div style="margin-bottom: 1rem; padding: 0.75rem; background: var(--dark-lighter); border-left: 3px solid #f59e0b; font-style: italic; color: var(--text-primary);">';
+                html += '<div style="margin-bottom: 1rem; padding: 0.75rem; background: var(--bg-surface-alt); border-left: 3px solid var(--status-amber); font-style: italic; color: var(--text-primary);">';
                 html += renderBuilderRichText(q.stimulus);
                 html += '</div>';
             }
@@ -1012,9 +1044,9 @@ async function togglePreview(mode = 'builder') {
                     q.options.forEach((opt, j) => {
                         const isCorrect = (q.correct_answers || []).includes(j);
                         const optText = typeof opt === 'object' ? opt.text : opt;
-                        html += '<div class="preview-option" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; margin-bottom: 0.25rem; background: var(--dark-lighter); border-radius: 0.25rem; border: 1px solid ' + (isCorrect ? 'var(--success)' : 'transparent') + ';">';
+                        html += '<div class="preview-option" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; margin-bottom: 0.25rem; background: var(--bg-surface-alt); border-radius: 0.25rem; border: 1px solid ' + (isCorrect ? 'var(--success)' : 'transparent') + ';">';
                         html += '<div style="width: 20px; height: 20px; border: 2px solid ' + (isCorrect ? 'var(--success)' : 'var(--text-secondary)') + '; border-radius: 4px;' + (isCorrect ? ' background: var(--success);' : '') + ' display: flex; align-items: center; justify-content: center;">';
-                        if (isCorrect) html += '<i class="fas fa-check" style="color: white; font-size: 12px;"></i>';
+                        if (isCorrect) html += '<i class="fas fa-check" style="color: var(--on-accent); font-size: 12px;"></i>';
                         html += '</div>';
                         html += '<span>' + (escapeHtml(optText) || '<em style="color: var(--text-secondary);">Opsi kosong</em>') + '</span>';
                         html += '</div>';
@@ -1023,7 +1055,7 @@ async function togglePreview(mode = 'builder') {
             } else if (q.pgk_type === 'table_validation') {
                 html += '<div style="margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-secondary);"><i class="fas fa-table"></i> Tentukan Benar/Salah untuk setiap pernyataan:</div>';
                 html += '<table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">';
-                html += '<tr style="background: rgba(99, 102, 241, 0.15); color: var(--text-primary);">';
+                html += '<tr style="background: var(--bg-surface-alt, #242424); color: var(--text-primary);">';
                 html += '<th style="padding: 0.5rem; text-align: left; border: 1px solid var(--border-color);">Pernyataan</th>';
                 html += '<th style="padding: 0.5rem; text-align: center; width: 80px; border: 1px solid var(--border-color);">Benar</th>';
                 html += '<th style="padding: 0.5rem; text-align: center; width: 80px; border: 1px solid var(--border-color);">Salah</th>';
@@ -1315,7 +1347,7 @@ function renderSimulationSummary(analysis, focusPosition = null) {
     );
 
     return `
-        <div style="padding:0.95rem; background: var(--dark-lighter); border-radius:0.6rem; margin-bottom:0.85rem; border:1px solid rgba(59,130,246,0.25);">
+        <div style="padding:0.95rem; background: var(--bg-surface-alt); border-radius:0.6rem; margin-bottom:0.85rem; border:1px solid var(--border-subtle, #2E2E2E);">
             <h2 style="margin:0 0 0.45rem 0;">${escapeHtml(examData.title)}</h2>
             <p style="margin:0; color: var(--text-secondary); font-size:0.84rem;">
                 <i class="fas fa-clock"></i> ${analysis.simulatedData?.duration_minutes || examData.duration_minutes} menit
@@ -1325,15 +1357,15 @@ function renderSimulationSummary(analysis, focusPosition = null) {
                 <i class="fas fa-arrows-rotate"></i> Perbandingan: mode normal vs mode siswa
             </p>
         </div>
-        <div style="margin-bottom:0.85rem; padding:0.85rem; border:1px solid rgba(148,163,184,0.28); border-radius:0.6rem; background:rgba(15,23,42,0.55);">
+        <div style="margin-bottom:0.85rem; padding:0.85rem; border:1px solid var(--border-subtle, #2E2E2E); border-radius:0.6rem; background:var(--bg-surface-alt, #242424);">
             <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:0.55rem;">
-                <span style="padding:0.2rem 0.55rem; border-radius:999px; border:1px solid ${analysis.shuffleQuestionsEnabled ? 'rgba(34,197,94,0.5)' : 'rgba(148,163,184,0.45)'}; color:${analysis.shuffleQuestionsEnabled ? '#86efac' : '#cbd5e1'}; font-size:0.76rem;">
+                <span style="padding:0.2rem 0.55rem; border-radius:999px; border:1px solid ${analysis.shuffleQuestionsEnabled ? 'var(--status-green, #C6F36B)' : 'var(--border-strong, #2E2E2E)'}; color:${analysis.shuffleQuestionsEnabled ? 'var(--status-green-text, #C6F36B)' : 'var(--text-secondary, #9A9A96)'}; font-size:0.76rem;">
                     Acak Soal: ${analysis.shuffleQuestionsEnabled ? 'ON' : 'OFF'}
                 </span>
-                <span style="padding:0.2rem 0.55rem; border-radius:999px; border:1px solid ${analysis.shuffleOptionsEnabled ? 'rgba(34,197,94,0.5)' : 'rgba(148,163,184,0.45)'}; color:${analysis.shuffleOptionsEnabled ? '#86efac' : '#cbd5e1'}; font-size:0.76rem;">
+                <span style="padding:0.2rem 0.55rem; border-radius:999px; border:1px solid ${analysis.shuffleOptionsEnabled ? 'var(--status-green, #C6F36B)' : 'var(--border-strong, #2E2E2E)'}; color:${analysis.shuffleOptionsEnabled ? 'var(--status-green-text, #C6F36B)' : 'var(--text-secondary, #9A9A96)'}; font-size:0.76rem;">
                     Acak Opsi: ${analysis.shuffleOptionsEnabled ? 'ON' : 'OFF'}
                 </span>
-                <span style="padding:0.2rem 0.55rem; border-radius:999px; border:1px solid rgba(56,189,248,0.45); color:#bae6fd; font-size:0.76rem;">
+                <span style="padding:0.2rem 0.55rem; border-radius:999px; border:1px solid var(--status-teal, #14B8A6); color:var(--status-teal-text, #5EEAD4); font-size:0.76rem;">
                     Sinkron Toggle-Default: ${toggleDefaultSync ? 'YA' : 'BELUM'}
                 </span>
             </div>
@@ -1367,27 +1399,27 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
     }
     let html = renderSimulationSummary(analysis, focusPosition);
     if (focusPosition) {
-        html += '<div style="margin-bottom:0.75rem; padding:0.6rem 0.7rem; border:1px solid rgba(59,130,246,0.35); border-radius:0.45rem; background:rgba(59,130,246,0.08); color:var(--text-secondary); font-size:0.82rem;"><i class="fas fa-map-marker-alt"></i> Soal ini ada di urutan <strong style="color:var(--text-primary);">' + focusPosition + '</strong> pada simulasi penuh.</div>';
+        html += '<div style="margin-bottom:0.75rem; padding:0.6rem 0.7rem; border:1px solid var(--status-teal, #14B8A6); border-radius:0.45rem; background:var(--status-teal-soft, rgba(20, 184, 166, 0.14)); color:var(--text-secondary); font-size:0.82rem;"><i class="fas fa-map-marker-alt"></i> Soal ini ada di urutan <strong style="color:var(--text-primary);">' + focusPosition + '</strong> pada simulasi penuh.</div>';
     }
 
     previewImpacts.forEach((impact, i) => {
         const q = impact.question;
         const type = q.question_type;
         const pgkType = q.pgk_type || (q.question_settings && q.question_settings.pgk_type) || 'checkbox';
-        const orderBadgeColor = impact.orderChanged ? '#f59e0b' : '#22c55e';
+        const orderBadgeColor = impact.orderChanged ? 'var(--status-amber)' : 'var(--status-green)';
         const optionsChangedFlag = impact.isTableValidation ? impact.statementsChanged : impact.optionsChanged;
         const optionsChangedLabel = (
             impact.isTableValidation && optionsChangedFlag && impact.statementsChangedVisible === false
         ) ? 'BERUBAH*' : (optionsChangedFlag ? 'BERUBAH' : 'TETAP');
-        const optionsBadgeColor = optionsChangedFlag ? '#f59e0b' : '#22c55e';
-        const gradingBadgeColor = impact.gradingInfo.mode === 'manual' ? '#f59e0b' : '#22c55e';
+        const optionsBadgeColor = optionsChangedFlag ? 'var(--status-amber)' : 'var(--status-green)';
+        const gradingBadgeColor = impact.gradingInfo.mode === 'manual' ? 'var(--status-amber)' : 'var(--status-green)';
 
-        html += '<div class="preview-question" style="padding: 1rem; background: var(--dark-card); border-radius: 0.5rem; margin-bottom: 1rem; border-left: 3px solid var(--primary);">';
+        html += '<div class="preview-question" style="padding: 1rem; background: var(--bg-surface); border-radius: 0.5rem; margin-bottom: 1rem; border-left: 3px solid var(--primary);">';
         html += '<div class="preview-question-text" style="margin-bottom: 0.75rem;">';
         html += '<span style="color: var(--primary); font-weight: 600;">' + (i + 1) + '.</span> ';
         html += (renderBuilderRichText(q.question_text) || '<em style="color: var(--text-secondary);">Pertanyaan kosong</em>');
         html += '<span style="color: var(--text-secondary); font-size: 0.8rem; margin-left: 0.5rem;">(' + (q.points || 1) + ' poin)</span>';
-        html += '<span style="background: var(--primary); color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">' + getQuestionTypeLabel(type) + '</span>';
+        html += '<span style="background: var(--primary); color: var(--on-accent); padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">' + getQuestionTypeLabel(type) + '</span>';
         html += '</div>';
         html += `
             <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.6rem;">
@@ -1403,7 +1435,7 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
             </div>
         `;
         html += `
-            <div style="margin-bottom:0.55rem; padding:0.55rem 0.65rem; background:rgba(15,23,42,0.5); border:1px solid rgba(148,163,184,0.25); border-radius:0.45rem; color:var(--text-secondary); font-size:0.8rem;">
+            <div style="margin-bottom:0.55rem; padding:0.55rem 0.65rem; background:var(--bg-surface-alt, #242424); border:1px solid var(--border-subtle, #2E2E2E); border-radius:0.45rem; color:var(--text-secondary); font-size:0.8rem;">
                 <div><i class="fas fa-location-crosshairs"></i> Posisi normal: <strong style="color:var(--text-primary);">${impact.normalPosition || '-'}</strong> | Posisi simulasi: <strong style="color:var(--text-primary);">${impact.simulatedPosition}</strong></div>
                 <div style="margin-top:0.3rem;"><i class="fas fa-circle-info"></i> ${escapeHtml(impact.optionReason)}</div>
                 <div style="margin-top:0.3rem;"><i class="fas fa-graduation-cap"></i> ${escapeHtml(impact.gradingInfo.detail)}</div>
@@ -1417,16 +1449,16 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
             html += '<div style="color: var(--text-secondary); margin-bottom: 0.5rem;"><i class="fab fa-youtube" style="color: #ff0000;"></i> Video YouTube terlampir</div>';
         }
         if (q.use_stimulus === true && q.stimulus) {
-            html += '<div style="margin-bottom: 1rem; padding: 0.75rem; background: var(--dark); border-left: 3px solid #f59e0b; font-style: italic;">' + renderBuilderRichText(q.stimulus) + '</div>';
+            html += '<div style="margin-bottom: 1rem; padding: 0.75rem; background: var(--bg-main); border-left: 3px solid var(--status-amber); font-style: italic;">' + renderBuilderRichText(q.stimulus) + '</div>';
         }
 
         if (type === 'multiple_choice' || type === 'true_false' || (type === 'multiple_choice_complex' && pgkType === 'checkbox')) {
             const beforeLabels = impact.optionBeforeLabels.join(' -> ') || '-';
             const afterLabels = impact.optionAfterLabels.join(' -> ') || '-';
             html += `
-                <div style="margin-bottom:0.55rem; padding:0.5rem 0.6rem; border:1px solid rgba(59,130,246,0.25); border-radius:0.45rem; background:rgba(59,130,246,0.08); color:var(--text-secondary); font-size:0.78rem;">
-                    <div><strong style="color:#bfdbfe;">Normal:</strong> ${escapeHtml(beforeLabels)}</div>
-                    <div style="margin-top:0.25rem;"><strong style="color:#bfdbfe;">Simulasi:</strong> ${escapeHtml(afterLabels)}</div>
+                <div style="margin-bottom:0.55rem; padding:0.5rem 0.6rem; border:1px solid var(--status-teal, #14B8A6); border-radius:0.45rem; background:var(--status-teal-soft, rgba(20, 184, 166, 0.14)); color:var(--text-secondary); font-size:0.78rem;">
+                    <div><strong style="color:var(--status-teal-text, #5EEAD4);">Normal:</strong> ${escapeHtml(beforeLabels)}</div>
+                    <div style="margin-top:0.25rem;"><strong style="color:var(--status-teal-text, #5EEAD4);">Simulasi:</strong> ${escapeHtml(afterLabels)}</div>
                 </div>
             `;
             (q.options || []).forEach((opt, j) => {
@@ -1434,7 +1466,7 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
                     ? opt
                     : (opt?.option_text || opt?.text || '');
                 const rowLabel = getOptionLabel(j);
-                html += '<div class="preview-option" style="display:flex; align-items:center; gap:0.6rem; padding:0.5rem; margin-bottom:0.25rem; background: var(--dark); border-radius:0.25rem;">';
+                html += '<div class="preview-option" style="display:flex; align-items:center; gap:0.6rem; padding:0.5rem; margin-bottom:0.25rem; background: var(--bg-main); border-radius:0.25rem;">';
                 html += '<span style="font-weight:600; color: var(--text-secondary); min-width:20px;">' + rowLabel + '.</span>';
                 html += '<span>' + (escapeHtml(text) || '<em style="color: var(--text-secondary);">Opsi kosong</em>') + '</span>';
                 html += '</div>';
@@ -1446,14 +1478,14 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
             const beforeOrder = (impact.statementBeforeOrder || []).join(' -> ') || '-';
             const afterOrder = (impact.statementAfterOrder || []).join(' -> ') || '-';
             html += `
-                <div style="margin-bottom:0.55rem; padding:0.5rem 0.6rem; border:1px solid rgba(59,130,246,0.25); border-radius:0.45rem; background:rgba(59,130,246,0.08); color:var(--text-secondary); font-size:0.78rem;">
-                    <div><strong style="color:#bfdbfe;">Normal:</strong> ${escapeHtml(beforeStmt)}</div>
-                    <div style="margin-top:0.25rem;"><strong style="color:#bfdbfe;">Simulasi:</strong> ${escapeHtml(afterStmt)}</div>
-                    <div style="margin-top:0.25rem;"><strong style="color:#bfdbfe;">Urutan indeks asli:</strong> Normal ${escapeHtml(beforeOrder)} | Simulasi ${escapeHtml(afterOrder)}</div>
+                <div style="margin-bottom:0.55rem; padding:0.5rem 0.6rem; border:1px solid var(--status-teal, #14B8A6); border-radius:0.45rem; background:var(--status-teal-soft, rgba(20, 184, 166, 0.14)); color:var(--text-secondary); font-size:0.78rem;">
+                    <div><strong style="color:var(--status-teal-text, #5EEAD4);">Normal:</strong> ${escapeHtml(beforeStmt)}</div>
+                    <div style="margin-top:0.25rem;"><strong style="color:var(--status-teal-text, #5EEAD4);">Simulasi:</strong> ${escapeHtml(afterStmt)}</div>
+                    <div style="margin-top:0.25rem;"><strong style="color:var(--status-teal-text, #5EEAD4);">Urutan indeks asli:</strong> Normal ${escapeHtml(beforeOrder)} | Simulasi ${escapeHtml(afterOrder)}</div>
                 </div>
             `;
             html += '<table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">';
-            html += '<tr style="background: rgba(99, 102, 241, 0.15); color: var(--text-primary);">';
+            html += '<tr style="background: var(--bg-surface-alt, #242424); color: var(--text-primary);">';
             html += '<th style="padding: 0.5rem; text-align: left; border: 1px solid var(--border-color);">Pernyataan</th>';
             html += '<th style="padding: 0.5rem; text-align: center; width: 80px; border: 1px solid var(--border-color);">Benar</th>';
             html += '<th style="padding: 0.5rem; text-align: center; width: 80px; border: 1px solid var(--border-color);">Salah</th>';
@@ -1465,7 +1497,7 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
                     : null;
                 html += '<tr>';
                 html += '<td style="padding: 0.5rem; border: 1px solid var(--border-color);">' +
-                    (sourceIndex ? `<span style="color:#93c5fd; font-weight:600; margin-right:0.35rem;">[#${sourceIndex}]</span>` : '') +
+                    (sourceIndex ? `<span style="color:var(--status-teal-text, #5EEAD4); font-weight:600; margin-right:0.35rem;">[#${sourceIndex}]</span>` : '') +
                     (escapeHtml(String(text || '-')) || '-') +
                     '</td>';
                 html += '<td style="padding: 0.5rem; text-align: center; border: 1px solid var(--border-color);"><input type="radio" disabled></td>';
@@ -1474,9 +1506,9 @@ function renderSimulatedPreview(normalData, simulatedData, focusQuestionId = nul
             });
             html += '</table>';
         } else if (type === 'essay') {
-            html += '<div style="padding: 1rem; background: var(--dark); border-radius: 0.5rem; color: var(--text-secondary); border: 1px dashed var(--border-color);"><i class="fas fa-keyboard"></i> Area jawaban essay (teks panjang)</div>';
+            html += '<div style="padding: 1rem; background: var(--bg-main); border-radius: 0.5rem; color: var(--text-secondary); border: 1px dashed var(--border-color);"><i class="fas fa-keyboard"></i> Area jawaban essay (teks panjang)</div>';
         } else if (type === 'short_answer') {
-            html += '<div style="padding: 0.75rem; background: var(--dark); border-radius: 0.5rem; border: 1px dashed var(--border-color); color: var(--text-secondary);"><i class="fas fa-pen"></i> Jawaban singkat</div>';
+            html += '<div style="padding: 0.75rem; background: var(--bg-main); border-radius: 0.5rem; border: 1px dashed var(--border-color); color: var(--text-secondary);"><i class="fas fa-pen"></i> Jawaban singkat</div>';
         }
 
         html += '</div>';

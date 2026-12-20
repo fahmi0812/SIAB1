@@ -4,7 +4,7 @@ import java.net.URI
 
 object AppConfig {
     val serverUrl: String = BuildConfig.SIAB1_SERVER_URL
-    const val buildToken: String = "BUILD-20260831122259-SMBA8Y"
+    const val buildToken: String = "BUILD-20261201094336-ZW7TM7"
     const val appName: String = "SIAB1"
     const val appSubtitle: String = "Sistem Informasi Asesmen Berintegritas"
     const val forceHttps: Boolean = true

@@ -651,7 +651,7 @@
                     messageEl.textContent = `Gagal memuat ops summary: ${message}`;
                 }
                 if (cardEl) {
-                    cardEl.style.borderColor = 'rgba(239, 68, 68, 0.35)';
+                    cardEl.style.borderColor = 'color-mix(in srgb, var(--status-red) 35%, transparent)';
                 }
             } finally {
                 opsSummaryInFlight = false;
@@ -1225,10 +1225,10 @@
                 container.innerHTML = `
                     <div style="text-align: center; padding: 3rem;">
                         <i class="fas fa-satellite-dish" style="font-size: 3rem; color: var(--text-secondary); margin-bottom: 1rem;"></i>
-                        <h3 style="margin-bottom: 0.5rem; color: white;">Tidak Ada Sesi Aktif</h3>
+                        <h3 style="margin-bottom: 0.5rem; color: var(--text-primary);">Tidak Ada Sesi Aktif</h3>
                         <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Belum ada peserta yang sedang mengerjakan ujian saat ini.</p>
                         <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
-                            <div style="background: rgba(34, 197, 94, 0.1); padding: 0.75rem 1.25rem; border-radius: 0.5rem; color: white;">
+                            <div style="background: var(--status-green-soft, rgba(198, 243, 107, 0.14)); padding: 0.75rem 1.25rem; border-radius: 0.5rem; color: var(--text-secondary);">
                                 <i class="fas fa-info-circle" style="color: var(--success);"></i>
                                 Halaman ini akan update otomatis setiap 10 detik
                             </div>
@@ -1252,7 +1252,7 @@
                                         <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
                                             <i class="fas fa-file-lines" style="font-size: 1.5rem; color: var(--primary);"></i>
                                             <div>
-                                                <strong style="font-size: 1.1rem; color: white;">${group.exam.title}</strong>
+                                                <strong style="font-size: 1.1rem; color: var(--text-primary);">${group.exam.title}</strong>
                                                 <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">
                                                     <i class="fas fa-clock"></i> ${formatWIB(group.exam.start_time)}
                                                 </div>
@@ -1263,7 +1263,7 @@
                                     <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
                                         <div style="text-align: center;">
                                             <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Total Sesi</div>
-                                            <strong style="font-size: 1.5rem; color: white;">${group.totalSessions}</strong>
+                                            <strong style="font-size: 1.5rem; color: var(--text-primary);">${group.totalSessions}</strong>
                                         </div>
                                         <div style="text-align: center;">
                                             <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Sedang Ujian</div>
@@ -1536,7 +1536,7 @@
 
             monitorSocket.onopen = () => {
                 console.log('✅ Monitor WebSocket Connected');
-                document.querySelector('.online-indicator').style.background = '#10b981'; // Green
+                document.querySelector('.online-indicator').style.background = 'var(--status-green)'; // Green
                 document.querySelector('.online-indicator').title = "Real-time Connected";
 
                 // Reset reconnect attempts on successful connection
@@ -1568,7 +1568,7 @@
 
             monitorSocket.onclose = (e) => {
                 console.warn('⚠️ Monitor WebSocket Disconnected', e.reason);
-                document.querySelector('.online-indicator').style.background = '#ef4444'; // Red
+                document.querySelector('.online-indicator').style.background = 'var(--status-red)'; // Red
                 document.querySelector('.online-indicator').title = "Disconnected (Reconnecting...)";
 
                 // Clear ping interval
@@ -2278,7 +2278,7 @@
             const confirmed = await showConfirm(
                 'Hapus semua sesi sementara untuk ujian ini?\n\nHanya sesi yang belum selesai (temporary sessions) yang akan dihapus.',
                 'Cleanup Sesi',
-                { type: 'warning', confirmText: 'Ya, Cleanup', cancelText: 'Batal' }
+                { type: 'danger', confirmText: 'Ya, Cleanup', cancelText: 'Batal' }
             );
 
             if (!confirmed) return;
@@ -2459,7 +2459,7 @@
                         <tr>
                             <td colspan="5" style="text-align: center; padding: 1.75rem; color: var(--text-secondary);">
                                 <i class="fas fa-heart-crack" style="font-size: 1.7rem; opacity: 0.6; margin-bottom: 0.55rem;"></i>
-                                <div style="font-weight: 600; color: #fca5a5;">Recovery Center gagal dimuat</div>
+                                <div style="font-weight: 600; color: var(--status-red-text);">Recovery Center gagal dimuat</div>
                                 <div style="margin-top: 0.35rem; font-size: 0.8rem;">${safeDetail}</div>
                                 <button class="btn btn-sm btn-primary" style="margin-top: 0.8rem;" onclick="loadRecoveryCenterData()">
                                     <i class="fas fa-rotate"></i> Coba Lagi
@@ -2586,7 +2586,7 @@
         async function overrideRecoverCandidateSession(sessionId, studentName) {
             const confirmed = await showConfirmDialog(
                 'Override Reopen (Pengawas)',
-                `<div style="margin-bottom:0.5rem; color:#fecaca;">Aksi ini akan mengabaikan policy blokir.</div>
+                `<div style="margin-bottom:0.5rem; color:var(--status-red-text);">Aksi ini akan mengabaikan policy blokir.</div>
                  Buka lagi sesi <strong>${studentName}</strong> dengan mode override pengawas?`,
                 'danger'
             );
@@ -2707,18 +2707,18 @@
                     });
 
                     if (response.ok) {
-                        UIComponents.showToast(`✅ Ujian ${studentName} telah dikumpulkan`, 'success');
+                        UIComponents.showToast(`Ujian ${studentName} telah dikumpulkan`, 'success');
                     } else {
                         const error = await response.json().catch(() => ({}));
                         const detail = (error && (error.detail || error.message)) || '';
                         if (String(detail).toLowerCase().includes('sudah')) {
-                            UIComponents.showToast(`✅ Ujian ${studentName} sudah terkumpul`, 'success');
+                            UIComponents.showToast(`Ujian ${studentName} sudah terkumpul`, 'success');
                         } else {
                             UIComponents.showToast('Perintah submit dikirim: ' + (detail || 'via WebSocket'), 'info');
                         }
                     }
                 } else {
-                    UIComponents.showToast(`✅ Perintah submit dikirim ke ${studentName}`, 'success');
+                    UIComponents.showToast(`Perintah submit dikirim ke ${studentName}`, 'success');
                 }
 
                 closeStudentDetailModal();
@@ -2751,9 +2751,9 @@
 
             const confirmed = await showConfirmDialog(
                 'Keluarkan Siswa dari Ujian',
-                `<div style="color: #ef4444; font-weight: 600; margin-bottom: 0.5rem;">⚠️ PERINGATAN</div>
+                `<div style="color: var(--status-red-text); font-weight: 600; margin-bottom: 0.5rem;">⚠️ PERINGATAN</div>
                  Apakah Anda yakin ingin mengeluarkan <strong>${studentName}</strong> dari ujian?<br><br>
-                 <ul style="margin: 0.5rem 0; padding-left: 1.5rem; color: #94a3b8;">
+                 <ul style="margin: 0.5rem 0; padding-left: 1.5rem; color: var(--text-secondary, #57534E);">
                     <li>Siswa akan langsung logout dari ujian</li>
                     <li>APK akan logout otomatis</li>
                     <li>Session akan ditandai sebagai 'terminated (admin kick)'</li>
@@ -2815,14 +2815,19 @@
         }
 
         // Show confirm dialog helper
-        async function showConfirmDialog(title, message, type = 'warning') {
+        async function showConfirmDialog(title, message, type = 'warning', options = {}) {
+            const resolvedType = type === 'btn-danger'
+                ? 'danger'
+                : (type === 'btn-warning' ? 'warning' : type);
+            const confirmText = options?.confirmText || 'Ya, Lanjutkan';
+            const cancelText = options?.cancelText || 'Batal';
             return new Promise((resolve) => {
                 if (typeof showConfirm === 'function') {
                     // Fix: showConfirm expects (message, title, options)
                     showConfirm(message, title, {
-                        confirmText: 'Ya, Lanjutkan',
-                        cancelText: 'Batal',
-                        type: type
+                        confirmText: confirmText,
+                        cancelText: cancelText,
+                        type: resolvedType
                     }).then(result => resolve(result));
                 } else if (typeof UIComponents !== 'undefined' && UIComponents.showConfirm) {
                     UIComponents.showConfirm(title, message,
@@ -2958,7 +2963,7 @@
 
             if (recoveryCategoryEl) {
                 recoveryCategoryEl.textContent = String(recoveryCategory).replace(/_/g, ' ').toUpperCase();
-                recoveryCategoryEl.style.color = allowContinue ? '#22c55e' : '#f87171';
+                recoveryCategoryEl.style.color = allowContinue ? 'var(--status-green-text)' : 'var(--status-red-text)';
             }
             if (recoveryMessageEl) {
                 recoveryMessageEl.textContent = recoveryMessage;
@@ -3329,8 +3334,8 @@
             if (students.length === 0) {
                 grid.innerHTML = `
                     <div style="text-align: center; padding: 3rem; grid-column: 1 / -1;">
-                        <i class="fas fa-user-slash" style="font-size: 3rem; color: #64748b; margin-bottom: 1rem;"></i>
-                        <p style="color: #94a3b8;">Belum ada siswa yang mengikuti ujian</p>
+                        <i class="fas fa-user-slash" style="font-size: 3rem; color: var(--text-muted, #9A9A96); margin-bottom: 1rem;"></i>
+                        <p style="color: var(--text-secondary, #9A9A96);">Belum ada siswa yang mengikuti ujian</p>
                     </div>
                 `;
                 return;
@@ -3450,8 +3455,8 @@
             const confirmed = await showConfirmDialog(
                 'Force Submit Ujian',
                 'Apakah Anda yakin ingin mengumpulkan ujian siswa ini?',
-                'Ya, Submit',
-                'btn-warning'
+                'warning',
+                { confirmText: 'Ya, Submit' }
             );
 
             if (!confirmed) return;
@@ -3522,9 +3527,9 @@
 
             const confirmed = await showConfirmDialog(
                 'Force Kick Siswa',
-                `Apakah Anda yakin ingin mengeluarkan <strong>${studentName}</strong> dari ujian?<br><br><span style="color: #ef4444;">⚠️ Tindakan ini tidak dapat dibatalkan!</span>`,
-                'Ya, Keluarkan',
-                'btn-danger'
+                `Apakah Anda yakin ingin mengeluarkan <strong>${studentName}</strong> dari ujian?<br><br><span style="color: var(--status-red-text);">⚠️ Tindakan ini tidak dapat dibatalkan!</span>`,
+                'danger',
+                { confirmText: 'Ya, Keluarkan' }
             );
 
             if (!confirmed) return;
@@ -3586,7 +3591,7 @@
 
             if (fmViolationsHistory.length === 0) {
                 container.innerHTML = `
-                    <div style="text-align: center; padding: 2rem; color: #64748b;">
+                    <div style="text-align: center; padding: 2rem; color: var(--text-muted, #9A9A96);">
                         <i class="fas fa-shield-check" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
                         <p>Belum ada pelanggaran</p>
                     </div>
@@ -3596,10 +3601,10 @@
 
             // Severity color mapping
             const severityColors = {
-                'critical': { bg: 'rgba(220, 38, 38, 0.2)', border: '#dc2626', text: '#fca5a5', badge: '#dc2626' },
-                'high': { bg: 'rgba(245, 158, 11, 0.2)', border: '#f59e0b', text: '#fcd34d', badge: '#f59e0b' },
-                'medium': { bg: 'rgba(59, 130, 246, 0.2)', border: '#3b82f6', text: '#93c5fd', badge: '#3b82f6' },
-                'low': { bg: 'rgba(34, 197, 94, 0.2)', border: '#22c55e', text: '#86efac', badge: '#22c55e' }
+                'critical': { bg: 'var(--status-red-soft, rgba(255, 90, 78, 0.14))', border: 'var(--status-red, #FF5A4E)', text: 'var(--status-red-text, #FF5A4E)', badge: 'var(--status-red, #FF5A4E)' },
+                'high': { bg: 'var(--status-amber-soft, rgba(247, 148, 29, 0.14))', border: 'var(--status-amber, #F7941D)', text: 'var(--status-amber-text, #F7941D)', badge: 'var(--status-amber, #F7941D)' },
+                'medium': { bg: 'var(--status-teal-soft, rgba(20, 184, 166, 0.14))', border: 'var(--status-teal, #14B8A6)', text: 'var(--status-teal-text, #5EEAD4)', badge: 'var(--status-teal, #14B8A6)' },
+                'low': { bg: 'var(--status-green-soft, rgba(198, 243, 107, 0.14))', border: 'var(--status-green, #C6F36B)', text: 'var(--status-green-text, #C6F36B)', badge: 'var(--status-green, #C6F36B)' }
             };
 
             container.innerHTML = fmViolationsHistory.map(v => {
@@ -3610,19 +3615,19 @@
                 return `
                     <div class="fm-violation-item" style="background: ${colors.bg}; border-left: 3px solid ${colors.border}; padding: 0.75rem; margin-bottom: 0.5rem; border-radius: 6px;">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.25rem;">
-                            <div class="fm-violation-name" style="font-weight: 600; color: #fff;">${v.username}</div>
-                            <span style="background: ${colors.badge}; color: #fff; font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;">
+                            <div class="fm-violation-name" style="font-weight: 600; color: var(--text-primary, #F5F5F2);">${v.username}</div>
+                            <span style="background: ${colors.badge}; color: var(--on-accent, #111111); font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;">
                                 ${vInfo.severity}
                             </span>
                         </div>
                         <div class="fm-violation-type" style="display: flex; align-items: center; gap: 0.5rem; color: ${colors.text}; font-weight: 500;">
                             <i class="fas ${formatViolationType(vInfo.type).icon}"></i>
                             ${vInfo.label}
-                            <span style="background: rgba(255,255,255,0.2); padding: 1px 6px; border-radius: 10px; font-size: 0.75rem;">×${v.count}</span>
+                            <span style="background: var(--bg-surface, #1A1A1A); color: var(--text-primary, #F5F5F2); padding: 1px 6px; border-radius: 10px; font-size: 0.75rem;">×${v.count}</span>
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.35rem;">
-                            <div style="font-size: 0.7rem; color: #94a3b8;">${vInfo.description}</div>
-                            <div class="fm-violation-time" style="font-size: 0.7rem; color: #64748b;">${time}</div>
+                            <div style="font-size: 0.7rem; color: var(--text-secondary, #9A9A96);">${vInfo.description}</div>
+                            <div class="fm-violation-time" style="font-size: 0.7rem; color: var(--text-muted, #9A9A96);">${time}</div>
                         </div>
                     </div>
                 `;
@@ -3888,7 +3893,7 @@
                 container.innerHTML = `
                     <div style="text-align: center; padding: 3rem;">
                         <i class="fas fa-satellite-dish" style="font-size: 3rem; color: var(--text-secondary); margin-bottom: 1rem;"></i>
-                        <h3 style="margin-bottom: 0.5rem; color: white;">Tidak Ada Sesi Aktif</h3>
+                        <h3 style="margin-bottom: 0.5rem; color: var(--text-primary);">Tidak Ada Sesi Aktif</h3>
                         <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Belum ada peserta yang sedang mengerjakan ujian saat ini.</p>
                     </div>
                 `;
@@ -3903,21 +3908,25 @@
 
                 return `
                             <div class="card session-card ${violationClass}" style="padding: 1.5rem; cursor: pointer;">
-                                <div class="exam-checkbox-wrapper">
+                                <label class="exam-checkbox-wrapper"
+                                       for="checkbox-exam-${group.exam.id}"
+                                       onclick="event.stopPropagation()"
+                                       title="Pilih untuk Live Monitor">
                                     <input type="checkbox"
                                            class="exam-checkbox"
                                            id="checkbox-exam-${group.exam.id}"
                                            ${isChecked ? 'checked' : ''}
                                            onclick="toggleExamSelection(${group.exam.id}, event)"
+                                           aria-label="Pilih untuk Live Monitor"
                                            title="Pilih untuk Live Monitor">
-                                </div>
+                                </label>
                                 <div onclick="openSessionStatusModal(${group.exam.id})"
                                      style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; padding-left: 2.5rem;">
                                     <div style="flex: 1; min-width: 200px;">
                                         <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
                                             <i class="fas fa-file-lines" style="font-size: 1.5rem; color: var(--primary);"></i>
                                             <div>
-                                                <strong style="font-size: 1.1rem; color: white;">${group.exam.title}</strong>
+                                                <strong style="font-size: 1.1rem; color: var(--text-primary);">${group.exam.title}</strong>
                                                 <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">
                                                     <i class="fas fa-clock"></i> ${formatWIB(group.exam.start_time)}
                                                 </div>
@@ -3928,7 +3937,7 @@
                                     <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
                                         <div style="text-align: center;">
                                             <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Total Sesi</div>
-                                            <strong style="font-size: 1.5rem; color: white;">${group.totalSessions}</strong>
+                                            <strong style="font-size: 1.5rem; color: var(--text-primary);">${group.totalSessions}</strong>
                                         </div>
                                         <div style="text-align: center;">
                                             <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Sedang Ujian</div>

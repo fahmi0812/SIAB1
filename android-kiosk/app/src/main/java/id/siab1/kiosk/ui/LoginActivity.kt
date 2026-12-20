@@ -1,15 +1,24 @@
 package id.siab1.kiosk.ui
 
+import android.app.AlertDialog
 import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.text.InputType
 import android.view.View
+import android.widget.Button
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import id.siab1.kiosk.R
 import id.siab1.kiosk.databinding.ActivityLoginBinding
+import id.siab1.kiosk.kiosk.DevicePrepGuide
+import id.siab1.kiosk.kiosk.MultiWindowDetector
 import id.siab1.kiosk.net.ApiClient
+import id.siab1.kiosk.util.Prefs
 import java.util.concurrent.Executors
 
 class LoginActivity : AppCompatActivity() {
@@ -19,6 +28,7 @@ class LoginActivity : AppCompatActivity() {
     private var loading = false
     private var passwordVisible = false
     private var captchaId: String? = null
+    private var devicePrepDialog: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,6 +37,11 @@ class LoginActivity : AppCompatActivity() {
         binding.togglePassword.setOnClickListener { togglePassword() }
         binding.loginButton.setOnClickListener { submit() }
         binding.securityRetry.setOnClickListener { prepareSecurity() }
+        binding.devicePrepButtonText.text = getString(
+            R.string.device_prep_button,
+            DevicePrepGuide.current().brandLabel,
+        )
+        binding.devicePrepButton.setOnClickListener { showDevicePrepDialog() }
         binding.password.setOnEditorActionListener { _, _, _ ->
             if (binding.captchaRow.visibility != View.VISIBLE) {
                 submit()
@@ -39,7 +54,30 @@ class LoginActivity : AppCompatActivity() {
             submit()
             true
         }
+        updateMultiWindowBanner()
+        binding.root.post { updateMultiWindowBanner() }
+        if (DevicePrepGuide.shouldShowToday(Prefs.devicePrepAckDate) && !isMultiWindowOrFloating()) {
+            showDevicePrepDialog()
+        }
         prepareSecurity()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateMultiWindowBanner()
+        binding.root.post { updateMultiWindowBanner() }
+    }
+
+    override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: Configuration) {
+        super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
+        updateMultiWindowBanner()
+        binding.root.post { updateMultiWindowBanner() }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        updateMultiWindowBanner()
+        binding.root.post { updateMultiWindowBanner() }
     }
 
     private fun prepareSecurity() {
@@ -71,11 +109,16 @@ class LoginActivity : AppCompatActivity() {
 
     private fun submit() {
         if (loading) return
+        if (isMultiWindowOrFloating()) {
+            showError(getString(R.string.multi_window_blocked))
+            updateMultiWindowBanner()
+            return
+        }
         if (!securityReady) {
             prepareSecurity()
             return
         }
-        val username = binding.username.text?.toString()?.trim().orEmpty()
+        val username = binding.username.text?.toString()?.replace(Regex("\\s+"), "").orEmpty()
         val password = binding.password.text?.toString().orEmpty()
         if (username.isEmpty()) {
             Toast.makeText(this, R.string.username_required, Toast.LENGTH_SHORT).show()
@@ -164,7 +207,73 @@ class LoginActivity : AppCompatActivity() {
         )
     }
 
+    private fun isMultiWindowOrFloating(): Boolean {
+        return isInMultiWindowMode || MultiWindowDetector.inspect(this).compromised
+    }
+
+    private fun updateMultiWindowBanner() {
+        val compromised = isMultiWindowOrFloating()
+        binding.multiWindowBanner.visibility = if (compromised) View.VISIBLE else View.GONE
+        binding.loginMultiWindowShield.visibility = if (compromised) View.VISIBLE else View.GONE
+        if (compromised) {
+            devicePrepDialog?.dismiss()
+        }
+    }
+
+    private fun showDevicePrepDialog() {
+        if (isFinishing || isDestroyed || devicePrepDialog?.isShowing == true) return
+        val guide = DevicePrepGuide.current()
+        val view = layoutInflater.inflate(R.layout.dialog_device_prep, null)
+        view.findViewById<TextView>(R.id.devicePrepBrandBadge).text = guide.brandLabel
+        view.findViewById<TextView>(R.id.devicePrepStep1).text = getString(
+            R.string.device_prep_step_item,
+            1,
+            guide.steps.getOrElse(0) { "" },
+        )
+        view.findViewById<TextView>(R.id.devicePrepStep2).text = getString(
+            R.string.device_prep_step_item,
+            2,
+            guide.steps.getOrElse(1) { "" },
+        )
+        view.findViewById<TextView>(R.id.devicePrepStep3).text = getString(
+            R.string.device_prep_step_item,
+            3,
+            guide.steps.getOrElse(2) { "" },
+        )
+
+        val dialog = AlertDialog.Builder(this)
+            .setView(view)
+            .setCancelable(true)
+            .create()
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        view.findViewById<Button>(R.id.btnOpenSettings).setOnClickListener {
+            if (!DevicePrepGuide.openSafeSettings(this)) {
+                Toast.makeText(this, R.string.device_prep_settings_unavailable, Toast.LENGTH_SHORT).show()
+            }
+        }
+        view.findViewById<Button>(R.id.btnReady).setOnClickListener {
+            Prefs.devicePrepAckDate = DevicePrepGuide.todayKey()
+            Prefs.devicePrepChoice = "ready"
+            dialog.dismiss()
+        }
+        view.findViewById<Button>(R.id.btnSkip).setOnClickListener {
+            Prefs.devicePrepAckDate = DevicePrepGuide.todayKey()
+            Prefs.devicePrepChoice = "skipped"
+            dialog.dismiss()
+        }
+        dialog.setOnDismissListener {
+            if (devicePrepDialog === dialog) {
+                devicePrepDialog = null
+            }
+        }
+        devicePrepDialog = dialog
+        dialog.show()
+    }
+
     override fun onDestroy() {
+        devicePrepDialog?.dismiss()
+        devicePrepDialog = null
         io.shutdownNow()
         super.onDestroy()
     }

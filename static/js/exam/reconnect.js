@@ -5,7 +5,13 @@
     // ============================================================================
 
     initWebSocket() {
-        if (!this.wsReconnectEnabled) {
+        if (!this.wsReconnectEnabled || this.wsAuthFailed) {
+            return;
+        }
+
+        this.ensureWsOnlineListener();
+        if (navigator.onLine === false) {
+            this.scheduleWebSocketReconnect('offline');
             return;
         }
 
@@ -44,12 +50,16 @@
                 console.log('✅ Exam WebSocket Connected');
                 this.wsReconnectAttempts = 0;
                 this.wsAuthFailed = false;
-                // Start heartbeat every 30 seconds
+                this.clearWsHeartbeat();
+                // Start heartbeat every 45 seconds
                 this.wsHeartbeatInterval = setInterval(() => {
+                    if (!navigator.onLine || document.hidden) {
+                        return;
+                    }
                     if (this.examSocket && this.examSocket.readyState === WebSocket.OPEN) {
                         this.examSocket.send(JSON.stringify({ type: 'heartbeat', timestamp: new Date().toISOString() }));
                     }
-                }, 30000);
+                }, 45000);
             };
 
             this.examSocket.onmessage = (event) => {
@@ -90,8 +100,36 @@
         }
     }
 
+    ensureWsOnlineListener() {
+        if (this._wsOnlineListener) {
+            return;
+        }
+        this._wsOnlineListener = () => {
+            if (!this.wsReconnectEnabled || this.wsAuthFailed) {
+                return;
+            }
+            if (
+                this.examSocket &&
+                (this.examSocket.readyState === WebSocket.OPEN || this.examSocket.readyState === WebSocket.CONNECTING)
+            ) {
+                return;
+            }
+            if (this.wsReconnectTimer) {
+                clearTimeout(this.wsReconnectTimer);
+                this.wsReconnectTimer = null;
+            }
+            this.wsReconnectAttempts = 0;
+            this.scheduleWebSocketReconnect('network_online', 500 + Math.round(Math.random() * 2500));
+        };
+        window.addEventListener('online', this._wsOnlineListener);
+    }
+
     scheduleWebSocketReconnect(reason = 'unknown', forcedDelayMs = null) {
         if (!this.wsReconnectEnabled || this.wsAuthFailed) {
+            return;
+        }
+        this.ensureWsOnlineListener();
+        if (navigator.onLine === false) {
             return;
         }
         if (this.wsReconnectTimer) {
@@ -104,7 +142,9 @@
             return;
         }
 
-        const delayMs = forcedDelayMs ?? Math.min(30000, 1000 * (2 ** (this.wsReconnectAttempts - 1)));
+        const baseDelay = Math.min(60000, 2000 * (2 ** (this.wsReconnectAttempts - 1)));
+        const jitteredDelay = Math.round(baseDelay * (0.7 + Math.random() * 0.6));
+        const delayMs = forcedDelayMs ?? jitteredDelay;
         console.log(`🔄 WebSocket reconnect attempt ${this.wsReconnectAttempts} in ${delayMs}ms (reason=${reason})`);
 
         this.wsReconnectTimer = setTimeout(() => {
@@ -207,7 +247,9 @@
         }
 
         // Redirect to dashboard after 5 seconds
+        this.disableBeforeUnload();
         setTimeout(() => {
+            this.disableBeforeUnload();
             ExamSystem.clearSessionStorage();
             window.location.href = '/student/dashboard.html?kicked=1';
         }, 5000);
@@ -228,43 +270,46 @@
                 left: 0;
                 right: 0;
                 bottom: 0;
-                background: rgba(0, 0, 0, 0.95);
+                background: rgba(11, 11, 11, 0.72);
                 z-index: 99999;
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 flex-direction: column;
                 padding: 2rem;
-                animation: fadeIn 0.3s ease;
+                font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+                animation: fadeIn 0.25s ease;
             ">
                 <div style="
                     text-align: center;
                     max-width: 500px;
-                    background: linear-gradient(135deg, #1e293b, #0f172a);
-                    border: 2px solid #ef4444;
-                    border-radius: 1.5rem;
-                    padding: 3rem;
-                    box-shadow: 0 0 60px rgba(239, 68, 68, 0.3);
+                    width: 100%;
+                    background: var(--bg-surface, #1A1A1A);
+                    color: var(--text-primary, #F5F5F2);
+                    border: 2px solid var(--status-red, #FF5A4E);
+                    border-radius: var(--radius-xl, 20px);
+                    padding: 2.5rem;
+                    box-shadow: var(--shadow-md, 0 6px 18px rgba(0, 0, 0, 0.35));
                 ">
                     <div style="font-size: 5rem; margin-bottom: 1rem;">🚫</div>
                     <h1 style="
-                        color: #ef4444;
+                        color: var(--status-red, #FF5A4E);
                         font-size: 2rem;
                         margin-bottom: 1rem;
                         font-weight: 700;
                     ">Anda Dikeluarkan dari Ujian</h1>
                     <p style="
-                        color: #94a3b8;
+                        color: var(--text-secondary, #9A9A96);
                         font-size: 1.1rem;
                         margin-bottom: 1.5rem;
                         line-height: 1.6;
                     ">${reason}</p>
                     <div style="
-                        background: rgba(239, 68, 68, 0.1);
-                        border: 1px solid rgba(239, 68, 68, 0.3);
-                        border-radius: 0.75rem;
+                        background: var(--status-red-soft, rgba(255, 90, 78, 0.14));
+                        border: 1px solid var(--status-red, #FF5A4E);
+                        border-radius: var(--radius-md, 12px);
                         padding: 1rem;
-                        color: #f87171;
+                        color: var(--status-red-text, #FF5A4E);
                         font-size: 0.9rem;
                     ">
                         <i class="fas fa-info-circle"></i>
@@ -292,6 +337,7 @@
 
         // Stop all timers and intervals
         this.cleanup();
+        this.disableBeforeUnload();
 
         // Remove any existing cancelled modal
         const existingModal = document.getElementById('cancelled-modal');
@@ -306,48 +352,51 @@
                 left: 0;
                 right: 0;
                 bottom: 0;
-                background: rgba(0, 0, 0, 0.95);
+                background: rgba(11, 11, 11, 0.72);
                 z-index: 999999;
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 flex-direction: column;
                 padding: 2rem;
-                animation: fadeIn 0.3s ease;
+                font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+                animation: fadeIn 0.25s ease;
             ">
                 <div style="
                     text-align: center;
                     max-width: 500px;
-                    background: linear-gradient(135deg, #1e293b, #0f172a);
-                    border: 2px solid #f59e0b;
-                    border-radius: 1.5rem;
-                    padding: 3rem;
-                    box-shadow: 0 0 60px rgba(245, 158, 11, 0.3);
+                    width: 100%;
+                    background: var(--bg-surface, #1A1A1A);
+                    color: var(--text-primary, #F5F5F2);
+                    border: 2px solid var(--status-amber, #F7941D);
+                    border-radius: var(--radius-xl, 20px);
+                    padding: 2.5rem;
+                    box-shadow: var(--shadow-md, 0 6px 18px rgba(0, 0, 0, 0.35));
                 ">
                     <div style="font-size: 5rem; margin-bottom: 1rem;">⏸️</div>
                     <h1 style="
-                        color: #f59e0b;
+                        color: var(--status-amber, #F7941D);
                         font-size: 1.8rem;
                         margin-bottom: 1rem;
                         font-weight: 700;
                     ">Ujian Ditunda / Dibatalkan</h1>
                     <p style="
-                        color: #94a3b8;
+                        color: var(--text-secondary, #9A9A96);
                         font-size: 1.1rem;
                         margin-bottom: 1rem;
                         line-height: 1.6;
                     ">${reason || 'Ujian telah dibatalkan atau ditunda oleh pengawas.'}</p>
                     ${cancelledBy ? `<p style="
-                        color: #64748b;
+                        color: var(--text-muted, #9A9A96);
                         font-size: 0.9rem;
                         margin-bottom: 1.5rem;
                     ">Oleh: <strong>${cancelledBy}</strong></p>` : ''}
                     <div style="
-                        background: rgba(245, 158, 11, 0.1);
-                        border: 1px solid rgba(245, 158, 11, 0.3);
-                        border-radius: 0.75rem;
+                        background: var(--status-amber-soft, rgba(247, 148, 29, 0.14));
+                        border: 1px solid var(--status-amber, #F7941D);
+                        border-radius: var(--radius-md, 12px);
                         padding: 1rem;
-                        color: #fbbf24;
+                        color: var(--status-amber-text, #F7941D);
                         font-size: 0.9rem;
                         margin-bottom: 1.5rem;
                     ">
@@ -355,16 +404,16 @@
                         Silakan hubungi pengawas untuk informasi lebih lanjut.
                     </div>
                     <button id="cancelled-ok-btn" style="
-                        background: linear-gradient(135deg, #f59e0b, #d97706);
-                        color: white;
+                        background: var(--cta-primary, #C6F36B);
+                        color: var(--on-accent, #111111);
                         border: none;
-                        padding: 1rem 3rem;
-                        font-size: 1.1rem;
-                        font-weight: 600;
-                        border-radius: 0.75rem;
+                        padding: 0.875rem 2.5rem;
+                        font-size: 1rem;
+                        font-weight: 700;
+                        border-radius: var(--radius-md, 12px);
                         cursor: pointer;
-                        transition: all 0.3s ease;
-                        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+                        transition: background-color 0.15s ease, transform 0.15s ease;
+                        box-shadow: var(--shadow-primary, 0 2px 0 0 #4D7C0F);
                     ">OK, SAYA MENGERTI</button>
                 </div>
             </div>
@@ -374,8 +423,8 @@
                     to { opacity: 1; }
                 }
                 #cancelled-ok-btn:hover {
-                    transform: translateY(-2px);
-                    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+                    background: var(--cta-primary-hover, #B4E356);
+                    transform: translateY(-1px);
                 }
             </style>
         `;
@@ -394,6 +443,7 @@
             }
 
             // Clear session and redirect to login
+            this.disableBeforeUnload();
             ExamSystem.clearSessionStorage();
             window.location.href = '/login.html?cancelled=1';
         });
@@ -417,6 +467,8 @@
         if (this.pauseElapsedInterval) clearInterval(this.pauseElapsedInterval);
         if (this.pendingSyncTimeout) clearTimeout(this.pendingSyncTimeout);
         if (this.textAnswerTimeout) clearTimeout(this.textAnswerTimeout);
+        if (syncWorker) syncWorker.stop();
+        if (journalWorker) journalWorker.stop();
         this.clearWsHeartbeat();
         this.wsReconnectEnabled = false;
         this.wsAuthFailed = false;
@@ -424,6 +476,10 @@
         if (this.wsReconnectTimer) {
             clearTimeout(this.wsReconnectTimer);
             this.wsReconnectTimer = null;
+        }
+        if (this._wsOnlineListener) {
+            window.removeEventListener('online', this._wsOnlineListener);
+            this._wsOnlineListener = null;
         }
         if (this.examSocket) {
             this.examSocket.close();

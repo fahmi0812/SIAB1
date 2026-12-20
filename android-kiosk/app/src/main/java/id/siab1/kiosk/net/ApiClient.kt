@@ -3,6 +3,7 @@ package id.siab1.kiosk.net
 import android.content.Context
 import android.content.pm.PackageManager
 import id.siab1.kiosk.AppConfig
+import id.siab1.kiosk.kiosk.DevicePrepGuide
 import id.siab1.kiosk.util.Prefs
 import id.siab1.kiosk.util.SignatureUtil
 import okhttp3.MediaType.Companion.toMediaType
@@ -126,7 +127,9 @@ class ApiClient private constructor(private val context: Context) {
                     .put("violation_count", count)
                     .put("details", details ?: "")
                     .put("source", "android_kiosk")
-                    .put("raw_type", type),
+                    .put("raw_type", type)
+                    .put("device_brand", DevicePrepGuide.deviceSummary())
+                    .put("device_prep_choice", Prefs.devicePrepChoice ?: "unknown"),
             )
             .put("timestamp", java.time.Instant.now().toString())
             .put("user_agent", "SIAB1 Android Kiosk")

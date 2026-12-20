@@ -26,8 +26,8 @@ if str(TOOLS_DIR) not in sys.path:
 
 DEFAULT_APP_NAME = "SIAB1"
 DEFAULT_APP_SUBTITLE = "Sistem Informasi Asesmen Berintegritas"
-DEFAULT_NATIVE_VERSION_NAME = "2.0.3"
-DEFAULT_NATIVE_VERSION_CODE = "5"
+DEFAULT_NATIVE_VERSION_NAME = "2.0.7"
+DEFAULT_NATIVE_VERSION_CODE = "8"
 
 
 def normalize_apk_display_name(app_name: str | None) -> str:
@@ -61,6 +61,7 @@ from apk_builder_core.environment import (
     recommend_gradle_memory,
     resolve_apksigner,
     resolve_keytool,
+    sync_android_local_properties,
 )
 from apk_builder_core.validators import (
     find_main_activity_file,
@@ -267,7 +268,7 @@ class APKBuilderGUI:
 
         # Find JDK, Android SDK, and Flutter paths
         self.jdk_path = find_jdk(self.project_root)
-        self.android_sdk = find_android_sdk()
+        self.android_sdk = find_android_sdk(self.kiosk_project)
         self.flutter_bin = find_flutter(self.flutter_project, self.project_root)
 
         # App Configuration Variables
@@ -321,7 +322,39 @@ class APKBuilderGUI:
 
     def _find_android_sdk(self):
         """Compatibility wrapper kept for internal call sites."""
-        return find_android_sdk()
+        return find_android_sdk(self.kiosk_project)
+
+    def _refresh_environment_status(self):
+        """Re-scan JDK, Android SDK, native kiosk, and release signing status."""
+        self.jdk_path = self._find_jdk()
+        self.android_sdk = self._find_android_sdk()
+        kiosk_ready = self._uses_native_kiosk()
+        signing = load_release_signing_env()
+
+        jdk_status = "✅" if self.jdk_path else "❌"
+        sdk_status = "✅" if self.android_sdk else "❌"
+        kiosk_status = "✅" if kiosk_ready else "❌"
+
+        if hasattr(self, "jdk_status_label"):
+            self.jdk_status_label.config(
+                text=f"JDK: {jdk_status} {self.jdk_path or 'Not found'}",
+                foreground="green" if self.jdk_path else "red",
+            )
+        if hasattr(self, "sdk_status_label"):
+            self.sdk_status_label.config(
+                text=f"Android SDK: {sdk_status} {self.android_sdk or 'Not found'}",
+                foreground="green" if self.android_sdk else "red",
+            )
+        if hasattr(self, "kiosk_status_label"):
+            self.kiosk_status_label.config(
+                text=f"Native Kiosk: {kiosk_status} {self.kiosk_project if kiosk_ready else 'android-kiosk not found'}",
+                foreground="green" if kiosk_ready else "red",
+            )
+        if hasattr(self, "signing_status_label"):
+            self.signing_status_label.config(
+                text=signing_status_text(signing),
+                foreground="green" if signing_env_ready(signing) else "red",
+            )
 
     def _get_total_ram_mb(self):
         return get_total_ram_mb()
@@ -437,7 +470,7 @@ class APKBuilderGUI:
         ttk.Label(
             note_frame,
             text=(
-                "APK otomatis membuka /student/ dengan URL bersih. "
+                "APK otomatis membuka /student/dashboard.html dengan URL bersih. "
                 "Token login disuntik ke WebView secara lokal dan build baru "
                 "punya retry otomatis untuk gangguan seperti ERR_CONNECTION_RESET."
             ),
@@ -610,30 +643,21 @@ class APKBuilderGUI:
         env_frame = ttk.Frame(options_frame)
         env_frame.pack(fill=tk.X, pady=(10, 0))
 
-        jdk_status = "✅" if self.jdk_path else "❌"
-        sdk_status = "✅" if self.android_sdk else "❌"
         kiosk_ready = self._uses_native_kiosk()
-        kiosk_status = "✅" if kiosk_ready else "❌"
         flutter_status = "✅" if self.flutter_bin else "❌"
 
-        ttk.Label(env_frame, text=f"JDK: {jdk_status} {self.jdk_path or 'Not found'}",
-                 foreground="green" if self.jdk_path else "red").pack(anchor=tk.W)
-        ttk.Label(env_frame, text=f"Android SDK: {sdk_status} {self.android_sdk or 'Not found'}",
-                 foreground="green" if self.android_sdk else "red").pack(anchor=tk.W)
-        ttk.Label(
-            env_frame,
-            text=f"Native Kiosk: {kiosk_status} {self.kiosk_project if kiosk_ready else 'android-kiosk not found'}",
-            foreground="green" if kiosk_ready else "red",
-        ).pack(anchor=tk.W)
-        signing = load_release_signing_env()
-        ttk.Label(
-            env_frame,
-            text=signing_status_text(signing),
-            foreground="green" if signing_env_ready(signing) else "red",
-        ).pack(anchor=tk.W)
+        self.jdk_status_label = ttk.Label(env_frame, text="")
+        self.jdk_status_label.pack(anchor=tk.W)
+        self.sdk_status_label = ttk.Label(env_frame, text="")
+        self.sdk_status_label.pack(anchor=tk.W)
+        self.kiosk_status_label = ttk.Label(env_frame, text="")
+        self.kiosk_status_label.pack(anchor=tk.W)
+        self.signing_status_label = ttk.Label(env_frame, text="")
+        self.signing_status_label.pack(anchor=tk.W)
         if not kiosk_ready:
             ttk.Label(env_frame, text=f"Flutter: {flutter_status} {self.flutter_bin or 'Not found'}",
                      foreground="green" if self.flutter_bin else "red").pack(anchor=tk.W)
+        self._refresh_environment_status()
 
         # ========== ACTION BUTTONS ==========
         button_frame = ttk.Frame(main_frame)
@@ -811,6 +835,7 @@ class APKBuilderGUI:
     def load_current_config(self):
         """Load current configuration from kiosk gradle or Flutter config."""
         try:
+            self._refresh_environment_status()
             if self._uses_native_kiosk():
                 self._load_native_kiosk_config()
                 return
@@ -1026,6 +1051,10 @@ class APKBuilderGUI:
         elif is_placeholder_server_url(self.server_url_var.get()):
             self.server_url_var.set(DEFAULT_PRODUCTION_URL)
         self.use_https_var.set(True)
+        if signing_env_ready(load_release_signing_env()):
+            self._update_native_kiosk_signature()
+        else:
+            self.app_signature_var.set("Hash belum tersedia - build release + signing dulu")
         self.log("Configuration loaded from android-kiosk")
 
     def _save_native_kiosk_config(self, show_success: bool = True) -> bool:
@@ -1674,24 +1703,41 @@ class APKBuilderGUI:
             signing = load_release_signing_env()
             if not signing_env_ready(signing):
                 raise Exception("Signing rilis belum siap")
-            env = build_tool_env(self.jdk_path, self.android_sdk, None)
-            env.update(signing)
-            env["SIAB1_SERVER_URL"] = self._normalize_server_url(self.server_url_var.get())
+            if self.android_sdk:
+                sync_android_local_properties(self.kiosk_project, self.android_sdk)
+            base_env = build_tool_env(self.jdk_path, self.android_sdk, None)
             ensure_gradle_memory_config(
                 gradle_properties=self.kiosk_project / "gradle.properties",
-                env=env,
+                env=base_env,
                 log=self.log,
             )
             if self.preflight_test_var.get():
                 self.update_status("Pre-build: tes kontrak kiosk...")
                 self.log("Pre-build: pytest tests/test_native_kiosk_contract.py")
-                pytest_bin = self.project_root / ".venv" / "bin" / "pytest"
+                pytest_candidates = [
+                    os.environ.get("SIAB1_PYTEST_BIN"),
+                    self.project_root / ".venv" / "bin" / "pytest",
+                    self.project_root / ".tmp" / "ui-final" / "venv" / "bin" / "pytest",
+                    shutil.which("pytest"),
+                ]
+                pytest_bin = None
+                for candidate in pytest_candidates:
+                    if not candidate:
+                        continue
+                    candidate_path = Path(candidate)
+                    if candidate_path.is_file():
+                        pytest_bin = str(candidate_path)
+                        break
+                    resolved = shutil.which(str(candidate))
+                    if resolved:
+                        pytest_bin = resolved
+                        break
                 cmd = (
-                    [str(pytest_bin), "tests/test_native_kiosk_contract.py", "-q"]
-                    if pytest_bin.is_file()
+                    [pytest_bin, "tests/test_native_kiosk_contract.py", "-q"]
+                    if pytest_bin
                     else [sys.executable, "-m", "pytest", "tests/test_native_kiosk_contract.py", "-q"]
                 )
-                result = self.run_command(cmd, cwd=self.project_root, env=env)
+                result = self.run_command(cmd, cwd=self.project_root, env=base_env)
                 if not result or result.returncode != 0:
                     raise Exception("Pre-build gagal: tes kontrak kiosk")
             if self.clean_build_var.get():
@@ -1702,11 +1748,14 @@ class APKBuilderGUI:
                     if gradlew.is_file()
                     else ["gradle", "clean"]
                 )
-                clean_result = self.run_command(clean_cmd, cwd=self.kiosk_project, env=env)
+                clean_result = self.run_command(clean_cmd, cwd=self.kiosk_project, env=base_env)
                 if not clean_result or clean_result.returncode != 0:
                     raise Exception("gradle clean failed")
+            gradle_env = dict(base_env)
+            gradle_env.update(signing)
+            gradle_env["SIAB1_SERVER_URL"] = self._normalize_server_url(self.server_url_var.get())
             self.update_status("Building native kiosk release APK...")
-            self.log(f"   Server URL: {env['SIAB1_SERVER_URL']}")
+            self.log(f"   Server URL: {gradle_env['SIAB1_SERVER_URL']}")
             self.log(f"   Package: {NATIVE_KIOSK_PACKAGE}")
             gradlew = self.kiosk_project / "gradlew"
             build_cmd = (
@@ -1714,16 +1763,16 @@ class APKBuilderGUI:
                 if gradlew.is_file()
                 else ["gradle", ":app:assembleRelease", "--no-daemon"]
             )
-            result = self.run_command(build_cmd, cwd=self.kiosk_project, env=env)
+            result = self.run_command(build_cmd, cwd=self.kiosk_project, env=gradle_env)
             if result and result.returncode != 0 and self._command_output_contains("java heap space"):
                 self.log("Java heap space. Retry with higher Gradle heap...")
                 ensure_gradle_memory_config(
                     gradle_properties=self.kiosk_project / "gradle.properties",
-                    env=env,
+                    env=gradle_env,
                     log=self.log,
                     force_high=True,
                 )
-                result = self.run_command(build_cmd, cwd=self.kiosk_project, env=env)
+                result = self.run_command(build_cmd, cwd=self.kiosk_project, env=gradle_env)
             if not result or result.returncode != 0:
                 raise Exception("assembleRelease failed")
             artifact = kiosk_release_apk_path(self.kiosk_project)

@@ -463,6 +463,36 @@ async def public_validate_apk_token(request: PublicTokenRequest):
 
 
 
+def _render_not_found(
+    request: Request,
+    detail: str = "Halaman tidak ditemukan",
+    headers: dict | None = None,
+):
+    """Return JSON 404 for API/non-HTML clients, and branded 404.html for HTML browsers."""
+    path = request.url.path or ""
+    if path.startswith("/api/"):
+        return JSONResponse(status_code=404, content={"detail": detail}, headers=headers)
+
+    accept = (request.headers.get("accept") or "").lower()
+    if "text/html" in accept:
+        is_admin = path.startswith("/admin")
+        back_url = "/admin/dashboard.html" if is_admin else "/student/dashboard.html"
+        login_url = "/admin/" if is_admin else "/student/"
+        return jinja_templates.TemplateResponse(
+            request,
+            "404.html",
+            {
+                "request": request,
+                "detail": detail,
+                "back_url": back_url,
+                "login_url": login_url,
+            },
+            status_code=404,
+        )
+
+    return JSONResponse(status_code=404, content={"detail": detail}, headers=headers)
+
+
 # ============== ADMIN PAGES ==============
 
 @app.get("/admin/")
@@ -471,12 +501,12 @@ async def admin_pages(request: Request, page: str = "index.html"):
     """Serve admin dashboard pages."""
     normalized_page = (page or "index.html").strip() or "index.html"
     if "/" in normalized_page or "\\" in normalized_page or ".." in normalized_page:
-        return JSONResponse(status_code=404, content={"detail": "Halaman tidak ditemukan"})
+        return _render_not_found(request)
     if normalized_page.endswith(".html"):
         template_page = normalized_page
     elif "." in normalized_page:
         # Prevent scanner-like probes such as /admin/config.php from raising 500 traces.
-        return JSONResponse(status_code=404, content={"detail": "Halaman tidak ditemukan"})
+        return _render_not_found(request)
     else:
         template_page = f"{normalized_page}.html"
 
@@ -484,7 +514,7 @@ async def admin_pages(request: Request, page: str = "index.html"):
     try:
         jinja_templates.get_template(template_name)
     except TemplateNotFound:
-        return JSONResponse(status_code=404, content={"detail": "Halaman tidak ditemukan"})
+        return _render_not_found(request)
     response = jinja_templates.TemplateResponse(
         request,
         template_name,
@@ -512,11 +542,11 @@ async def student_pages(request: Request, page: str = "index.html"):
     """Serve student interface pages."""
     normalized_page = (page or "index.html").strip() or "index.html"
     if "/" in normalized_page or "\\" in normalized_page or ".." in normalized_page:
-        return JSONResponse(status_code=404, content={"detail": "Halaman tidak ditemukan"})
+        return _render_not_found(request)
     if normalized_page.endswith(".html"):
         template_page = normalized_page
     elif "." in normalized_page:
-        return JSONResponse(status_code=404, content={"detail": "Halaman tidak ditemukan"})
+        return _render_not_found(request)
     else:
         template_page = f"{normalized_page}.html"
 
@@ -524,7 +554,7 @@ async def student_pages(request: Request, page: str = "index.html"):
     try:
         jinja_templates.get_template(template_name)
     except TemplateNotFound:
-        return JSONResponse(status_code=404, content={"detail": "Halaman tidak ditemukan"})
+        return _render_not_found(request)
 
     response = jinja_templates.TemplateResponse(request, template_name)
     # Student exam pages must stay fresh to avoid stale UI/security state in WebView/CDN cache.
@@ -566,10 +596,7 @@ async def not_found_handler(request: Request, exc):
             content={"detail": detail},
             headers=getattr(exc, "headers", None),
         )
-    return JSONResponse(
-        status_code=404,
-        content={"detail": "Halaman tidak ditemukan"}
-    )
+    return _render_not_found(request, detail="Halaman tidak ditemukan")
 
 
 @app.exception_handler(500)

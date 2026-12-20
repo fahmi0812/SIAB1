@@ -353,8 +353,13 @@
         });
     }
 
-    async submitExam(sessionId) {
-        return this.request('POST', '/exams/submit', { session_id: sessionId });
+    async submitExam(sessionId, options = {}) {
+        const opts = (options && typeof options === 'object') ? options : {};
+        return this.request('POST', '/exams/submit', { session_id: sessionId }, {
+            maxRetries: typeof opts.maxRetries === 'number' ? opts.maxRetries : 4,
+            retryStatuses: [502, 503, 504],
+            onRetry: typeof opts.onRetry === 'function' ? opts.onRetry : null,
+        });
     }
 
     async joinExam(token) {

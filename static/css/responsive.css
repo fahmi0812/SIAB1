@@ -3,6 +3,7 @@
  * Mobile-first approach with adaptive breakpoints
  */
 
+@layer components {
 /* ============================================================================
    BREAKPOINTS SYSTEM
    ============================================================================ */
@@ -30,28 +31,8 @@
 }
 
 /* ============================================================================
-   BASE MOBILE STYLES (320px+)
+   BASE & CONTAINER
    ============================================================================ */
-
-/* Reset and normalize */
-* {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-}
-
-html {
-    font-size: 16px;
-    -webkit-text-size-adjust: 100%;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-}
-
-body {
-    margin: 0;
-    padding: 0;
-    min-height: 100vh;
-    overflow-x: hidden;
-}
 
 /* Container */
 .container {
@@ -62,69 +43,6 @@ body {
     margin-right: auto;
 }
 
-/* ============================================================================
-   MOBILE-SPECIFIC STYLES
-   ============================================================================ */
-
-/* Touch-friendly buttons */
-.btn,
-button,
-a.btn {
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0.75rem 1.5rem;
-    font-size: 1rem;
-    touch-action: manipulation;
-}
-
-/* Mobile navigation */
-.sidebar {
-    position: fixed;
-    top: 0;
-    left: -280px;
-    width: 280px;
-    height: 100vh;
-    transition: left 0.3s ease;
-    z-index: 1000;
-}
-
-.sidebar.mobile-open {
-    left: 0;
-    box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
-}
-
-/* Mobile overlay */
-.mobile-overlay {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.5);
-    z-index: 999;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-}
-
-.mobile-overlay.active {
-    display: block;
-    opacity: 1;
-}
-
-/* Mobile header and hamburger removed - using sidebar toggle only */
-
-/* Main content padding for mobile */
-.main-content {
-    padding: 1rem;
-}
-
-/* Cards responsive */
-.card {
-    margin-bottom: 1rem;
-    padding: 1rem;
-}
-
 /* Stats grid - single column on mobile */
 .stats-grid {
     display: grid;
@@ -132,23 +50,98 @@ a.btn {
     gap: 1rem;
 }
 
-/* Tables scroll horizontally on mobile */
-.table-container {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-}
+/* ============================================================================
+   MOBILE-SPECIFIC STYLES (<= 768px)
+   ============================================================================ */
 
-table {
-    min-width: 600px;
-}
+@media (max-width: 768px) {
+    /* Touch-friendly buttons */
+    :where(.btn:not(.btn-sm, .btn-lg, .btn-icon, .btn-exit), button:not(.btn-sm, .btn-lg, .btn-icon, .btn-exit, .icon-btn, .zoom-close-btn, .nav-link, .sidebar-theme-toggle, .password-toggle, .toggle-password, .btn-theme-toggle, .dialog-close-btn, .nav-dialog-close, .modal-close, .alert-close, .monitor-action-btn, .fm-action-btn, .session-filter-btn), a.btn:not(.btn-sm, .btn-lg, .btn-icon, .btn-exit)) {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+        touch-action: manipulation;
+    }
 
-/* Form inputs touch-friendly */
-input,
-textarea,
-select {
-    font-size: 16px;
-    /* Prevents zoom on iOS */
-    padding: 0.75rem;
+    /* Mobile navigation */
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        transform: translateX(-100%);
+        width: 280px;
+        height: 100vh;
+        transition: transform 0.3s ease;
+        z-index: 1000;
+    }
+
+    .sidebar.mobile-open {
+        transform: translateX(0);
+        border-right: 1px solid var(--border);
+    }
+
+    /* Mobile overlay */
+    .mobile-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--overlay-bg);
+        z-index: 999;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .mobile-overlay.active {
+        display: block;
+        opacity: 1;
+    }
+
+    html,
+    body {
+        max-inline-size: 100%;
+        overflow-x: clip;
+    }
+
+    .main-content {
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: clip;
+    }
+
+    /* Cards responsive */
+    .card {
+        margin-bottom: 1rem;
+        padding: 1rem;
+        border-radius: var(--radius-card, 20px);
+    }
+
+    /* Tables scroll horizontally on mobile */
+    .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        min-width: 600px;
+    }
+
+    /* Form inputs touch-friendly */
+    input,
+    textarea,
+    select {
+        font-size: 16px;
+        /* Prevents zoom on iOS */
+        padding: 0.75rem;
+    }
+
+    input:not([type="checkbox"], [type="radio"]),
+    select {
+        min-height: 44px;
+    }
 }
 
 /* ============================================================================
@@ -181,12 +174,22 @@ select {
         max-width: var(--container-md);
     }
 
-    /* Hamburger removed - see sidebar toggle */
+    /* Stats grid - 3 columns */
+    .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
 
-    /* Sidebar visible but collapsible */
+    /* Tables can show more */
+    table {
+        min-width: auto;
+    }
+}
+
+@media (min-width: 769px) {
+    /* Sidebar visible and aligned with --sidebar-width */
     .sidebar {
         left: 0;
-        width: 240px;
+        width: var(--sidebar-width);
     }
 
     .sidebar.collapsed {
@@ -200,29 +203,13 @@ select {
 
     .main-content {
         flex: 1;
-        margin-left: 240px;
+        min-width: 0;
+        margin-left: var(--sidebar-width);
         padding: 2rem;
     }
 
     .sidebar.collapsed+.main-content {
         margin-left: 70px;
-    }
-
-    /* Stats grid - 3 columns */
-    .stats-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
-
-    /* Tables can show more */
-    table {
-        min-width: auto;
-    }
-
-    /* Buttons normal size */
-    .btn {
-        min-height: auto;
-        padding: 0.5rem 1rem;
-        font-size: 0.875rem;
     }
 }
 
@@ -235,13 +222,7 @@ select {
         max-width: var(--container-lg);
     }
 
-    /* Sidebar always visible */
-    .sidebar {
-        width: 260px;
-    }
-
     .main-content {
-        margin-left: 260px;
         padding: 2.5rem;
     }
 
@@ -260,7 +241,8 @@ select {
     .btn:hover,
     .card:hover,
     table tr:hover {
-        transition: all 0.2s ease;
+        transition: background-color var(--dur-press, 120ms) var(--ease-press, ease),
+                    border-color var(--dur-press, 120ms) var(--ease-press, ease);
     }
 }
 
@@ -275,15 +257,6 @@ select {
 
     .main-content {
         padding: 3rem;
-    }
-
-    /* Larger sidebar */
-    .sidebar {
-        width: 280px;
-    }
-
-    .main-content {
-        margin-left: 280px;
     }
 }
 
@@ -356,8 +329,8 @@ select {
     }
 
     body {
-        background: white !important;
-        color: black !important;
+        background: #FFFFFF !important;
+        color: #0D2A1C !important;
     }
 }
 
@@ -365,31 +338,25 @@ select {
    ACCESSIBILITY
    ============================================================================ */
 
-/* Focus visible for keyboard navigation */
-*:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-    }
-}
-
 /* High contrast mode */
 @media (prefers-contrast: high) {
     :root {
-        --border-color: #000;
+        --border-subtle: #0D2A1C;
+        --border: #0D2A1C;
+        --border-color: #0D2A1C;
+    }
+
+    :root[data-theme="dark"],
+    :root.dark,
+    html.dark,
+    body.dark {
+        --border-subtle: #FFFFFF;
+        --border: #FFFFFF;
+        --border-color: #FFFFFF;
     }
 
     .btn {
         border: 2px solid currentColor;
     }
+}
 }

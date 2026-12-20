@@ -17,10 +17,10 @@ function showAlert(message, type = 'info') {
     }
 
     const borderColors = {
-        success: '#22c55e',
-        danger: '#ef4444',
-        warning: '#f59e0b',
-        info: '#6366f1'
+        success: 'var(--status-green, #C6F36B)',
+        danger: 'var(--status-red, #FF5A4E)',
+        warning: 'var(--status-amber, #F7941D)',
+        info: 'var(--status-teal, #14B8A6)'
     };
 
     const iconMap = {
@@ -32,16 +32,16 @@ function showAlert(message, type = 'info') {
 
     const alert = document.createElement('div');
     alert.className = `alert alert-${type}`;
-    // Dark Theme Solid Style (Matches Admin Dashboard)
+    // Charcoal Lime Surface Style
     alert.style.cssText = `
         padding: 1rem 1.25rem;
         margin-bottom: 1rem;
         border-radius: 0.75rem;
-        background-color: #1e293b; /* Solid Dark Blue-Grey (Slate 800) */
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background-color: var(--bg-surface, #1A1A1A);
+        border: 1px solid var(--border-subtle, #2E2E2E);
         border-left: 4px solid ${borderColors[type] || borderColors.info};
-        color: #f8fafc; /* Light Text */
-        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+        color: var(--text-primary, #F5F5F2);
+        box-shadow: var(--shadow-md, 0 6px 18px rgba(0, 0, 0, 0.35));
         display: flex;
         align-items: flex-start;
         gap: 0.75rem;
@@ -62,9 +62,9 @@ function showAlert(message, type = 'info') {
         <i class="fas ${iconMap[type] || iconMap.info}" style="color: ${iconColor}; font-size: 1.25rem; margin-top: 0.15rem;"></i>
         <div style="flex: 1;">${message}</div>
         <button type="button" class="close-alert-btn" style="
-            background: rgba(255,255,255,0.1);
-            border: none;
-            color: #94a3b8;
+            background: var(--bg-surface-alt, #242424);
+            border: 1px solid var(--border-subtle, #2E2E2E);
+            color: var(--text-secondary, #9A9A96);
             cursor: pointer;
             width: 24px;
             height: 24px;
@@ -84,12 +84,12 @@ function showAlert(message, type = 'info') {
     if (closeBtn) {
         // Add hover effect via JS since inline styles make hover tricky
         closeBtn.onmouseenter = () => {
-            closeBtn.style.background = 'rgba(255,255,255,0.2)';
-            closeBtn.style.color = '#fff';
+            closeBtn.style.background = 'var(--bg-surface-hover, #2E2E2E)';
+            closeBtn.style.color = 'var(--text-primary, #F5F5F2)';
         };
         closeBtn.onmouseleave = () => {
-            closeBtn.style.background = 'rgba(255,255,255,0.1)';
-            closeBtn.style.color = '#94a3b8';
+            closeBtn.style.background = 'var(--bg-surface-alt, #242424)';
+            closeBtn.style.color = 'var(--text-secondary, #9A9A96)';
         };
 
         closeBtn.onclick = function (e) {

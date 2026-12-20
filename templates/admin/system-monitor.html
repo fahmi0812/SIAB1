@@ -1,21 +1,15 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>System Monitor - SIAB1</title>
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/admin.css?v=3.2">
-    <link rel="stylesheet" href="/static/css/responsive.css?v=3.2">
+{% block title %}System Monitor{% endblock %}
 
+{% block head_extra %}
     <!-- Chart.js for real-time graphs -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
 
+{% block styles %}
     <style>
-        /* System Monitor - Dark Theme Overrides */
+        /* System Monitor - MAN 1 Rokan Hulu */
         .monitor-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -24,36 +18,17 @@
         }
 
         .metric-card {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.8));
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 1rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
             padding: 1.25rem;
-            backdrop-filter: blur(10px);
-            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: border-color var(--dur-press) var(--ease-press);
             position: relative;
             overflow: hidden;
         }
 
-        .metric-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
         .metric-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(99, 102, 241, 0.4);
-            box-shadow: 0 12px 32px rgba(99, 102, 241, 0.15);
-        }
-
-        .metric-card:hover::before {
-            opacity: 1;
+            border-color: var(--action-primary);
         }
 
         .metric-header {
@@ -74,7 +49,7 @@
         .metric-icon {
             width: 40px;
             height: 40px;
-            border-radius: 0.75rem;
+            border-radius: var(--radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -82,43 +57,44 @@
         }
 
         .metric-icon.cpu {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.1));
-            color: #3b82f6;
+            background: var(--cta-primary-soft);
+            color: var(--cta-primary);
         }
 
         .metric-icon.memory {
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(139, 92, 246, 0.1));
-            color: #8b5cf6;
+            background: var(--status-teal-soft);
+            color: var(--status-teal);
         }
 
         .metric-icon.disk {
-            background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(34, 211, 238, 0.1));
-            color: #22d3ee;
+            background: var(--status-amber-soft);
+            color: var(--status-amber);
         }
 
         .metric-icon.health {
-            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0.1));
-            color: #22c55e;
+            background: var(--status-green-soft);
+            color: var(--status-green);
         }
 
         .metric-icon.db {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1));
-            color: #f59e0b;
+            background: var(--status-amber-soft);
+            color: var(--status-amber);
         }
 
         .metric-icon.redis {
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.1));
-            color: #ef4444;
+            background: var(--status-red-soft);
+            color: var(--status-red);
         }
 
         .metric-icon.session {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(99, 102, 241, 0.1));
-            color: #6366f1;
+            background: var(--cta-primary-soft);
+            color: var(--cta-primary);
         }
 
         .metric-value {
-            font-size: 2.25rem;
-            font-weight: 800;
+            font-size: 2.125rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
             color: var(--text-primary);
             line-height: 1;
             margin-bottom: 0.5rem;
@@ -143,7 +119,7 @@
             align-items: center;
             gap: 0.5rem;
             padding: 0.5rem 1rem;
-            border-radius: 2rem;
+            border-radius: var(--radius-pill);
             font-size: 0.75rem;
             font-weight: 700;
             text-transform: uppercase;
@@ -151,42 +127,29 @@
         }
 
         .status-healthy {
-            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0.1));
-            color: #22c55e;
-            border: 1px solid rgba(34, 197, 94, 0.3);
+            background: var(--status-green-soft);
+            color: var(--status-green-text);
+            border: 1px solid var(--status-green);
         }
 
         .status-degraded {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1));
-            color: #f59e0b;
-            border: 1px solid rgba(245, 158, 11, 0.3);
+            background: var(--status-amber-soft);
+            color: var(--status-amber-text);
+            border: 1px solid var(--status-amber);
         }
 
         .status-critical {
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.1));
-            color: #ef4444;
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            animation: pulse-critical 2s ease-in-out infinite;
-        }
-
-        @keyframes pulse-critical {
-
-            0%,
-            100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.7;
-            }
+            background: var(--status-red-soft);
+            color: var(--status-red-text);
+            border: 1px solid var(--status-red);
         }
 
         /* Progress Bars */
         .progress-bar {
             width: 100%;
             height: 6px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 999px;
+            background: var(--bg-surface-alt);
+            border-radius: var(--radius-pill);
             overflow: hidden;
             margin-top: 0.75rem;
         }
@@ -194,31 +157,27 @@
         .progress-fill {
             height: 100%;
             transition: width 0.5s ease, background-color 0.3s;
-            border-radius: 999px;
+            border-radius: var(--radius-pill);
         }
 
         .progress-low {
-            background: linear-gradient(90deg, #22c55e, #16a34a);
-            box-shadow: 0 0 10px rgba(34, 197, 94, 0.4);
+            background: var(--status-green);
         }
 
         .progress-medium {
-            background: linear-gradient(90deg, #f59e0b, #d97706);
-            box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+            background: var(--status-amber);
         }
 
         .progress-high {
-            background: linear-gradient(90deg, #ef4444, #dc2626);
-            box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+            background: var(--status-red);
         }
 
         /* Chart Container */
         .chart-container {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.8));
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 1rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
             padding: 1.25rem;
-            backdrop-filter: blur(10px);
             margin-bottom: 1.5rem;
         }
 
@@ -246,18 +205,16 @@
             position: fixed;
             top: 80px;
             right: 20px;
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+            background: var(--bg-surface);
             padding: 0.75rem 1.25rem;
-            border-radius: 2rem;
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-pill);
+            border: 1.5px solid var(--border-control);
             display: none;
             align-items: center;
             gap: 0.75rem;
             font-size: 0.85rem;
-            color: var(--text-secondary);
+            color: var(--text-primary);
             z-index: 1000;
-            backdrop-filter: blur(10px);
         }
 
         .refresh-indicator.active {
@@ -267,31 +224,23 @@
         .refresh-spinner {
             width: 16px;
             height: 16px;
-            border: 2px solid rgba(99, 102, 241, 0.2);
-            border-top-color: var(--primary);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
+            border-width: 2px;
+            margin: 0;
         }
 
         /* Alert Box */
         .alert-box {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.05));
-            border: 1px solid rgba(245, 158, 11, 0.3);
-            border-left: 4px solid #f59e0b;
+            background: var(--status-telat-bg);
+            border: 1.5px solid var(--status-telat-border);
             padding: 1rem 1.25rem;
-            border-radius: 0.75rem;
+            border-radius: var(--radius-md);
             margin-bottom: 1.5rem;
+            color: var(--status-telat-ink);
         }
 
         .alert-title {
             font-weight: 600;
-            color: #f59e0b;
+            color: var(--status-amber-text);
             margin-bottom: 0.5rem;
             display: flex;
             align-items: center;
@@ -315,8 +264,6 @@
             font-size: 0.75rem;
             font-weight: 600;
             color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 1px;
             margin-bottom: 1rem;
             padding-left: 0.25rem;
         }
@@ -338,21 +285,9 @@
             }
         }
     </style>
-</head>
+{% endblock %}
 
-<body class="preload">
-    <script>
-        window.addEventListener('load', () => {
-            document.body.classList.remove('preload');
-        });
-    </script>
-
-    <div class="app-container">
-        <!-- Sidebar -->
-        <div id="sidebar-container"></div>
-
-        <!-- Main Content -->
-        <main class="main-content">
+{% block content %}
             <div class="page-header">
                 <h1 class="page-title">
                     <i class="fas fa-chart-line" style="margin-right: 0.5rem; color: var(--primary);"></i>
@@ -368,7 +303,7 @@
 
             <!-- Refresh Indicator -->
             <div class="refresh-indicator" id="refreshIndicator">
-                <div class="refresh-spinner"></div>
+                <div class="spinner refresh-spinner"></div>
                 <span>Updating...</span>
             </div>
 
@@ -521,15 +456,9 @@
                     <canvas id="cpuMemoryChart"></canvas>
                 </div>
             </div>
-        </main>
-    </div>
+{% endblock %}
 
-    <!-- Scripts -->
-    <script src="/static/js/mobile-nav.js"></script>
-    <script src="/static/js/api.js?v=20260423-devmenu1"></script>
-    <script src="/static/js/auth.js"></script>
-    <script src="/static/js/sidebar-loader.js"></script>
-
+{% block scripts %}
     <script>
         // Check auth - Admin only for system monitor
         (async function () {
@@ -542,10 +471,73 @@
         })();
 
         function initSystemMonitor() {
+            function resolveThemeColor(varName, darkHex, lightHex) {
+                const isDark = document.documentElement.dataset.theme === 'dark';
+                const fallback = isDark ? darkHex : lightHex;
+                const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+                if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw) || /^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/i.test(raw)) {
+                    return raw;
+                }
+                if (document.body) {
+                    const probe = document.createElement('span');
+                    probe.style.position = 'absolute';
+                    probe.style.visibility = 'hidden';
+                    probe.style.pointerEvents = 'none';
+                    probe.style.color = `var(${varName})`;
+                    document.body.appendChild(probe);
+                    const resolved = getComputedStyle(probe).color;
+                    probe.remove();
+                    if (/^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/i.test(resolved)) {
+                        return resolved;
+                    }
+                }
+                return fallback;
+            }
 
-            // Initialize charts with dark theme
+            function withAlpha(color, alpha) {
+                const str = String(color || '').trim();
+                const rgbMatch = str.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+                if (rgbMatch) {
+                    return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${alpha})`;
+                }
+                let clean = str.replace('#', '');
+                if (clean.length === 3) {
+                    clean = clean.split('').map(c => c + c).join('');
+                }
+                if (clean.length === 6) {
+                    const r = parseInt(clean.slice(0, 2), 16);
+                    const g = parseInt(clean.slice(2, 4), 16);
+                    const b = parseInt(clean.slice(4, 6), 16);
+                    if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+                        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+                    }
+                }
+                return str;
+            }
+
+            function getChartPalette() {
+                return {
+                    series1Color: resolveThemeColor('--action-primary', '#6DC484', '#17592F'),
+                    series2Color: resolveThemeColor('--status-teal', '#93C5FD', '#1E4970'),
+                    chartTextColor: resolveThemeColor('--text-muted', '#C4D2C5', '#36463E'),
+                    chartGridColor: resolveThemeColor('--border-subtle', 'rgba(255, 255, 255, 0.18)', 'rgba(13, 42, 28, 0.16)'),
+                    tooltipBg: resolveThemeColor('--bg-surface', '#162A17', '#FFFFFF'),
+                    tooltipTitle: resolveThemeColor('--text-primary', '#FFFFFF', '#0D2A1C')
+                };
+            }
+
+            // Initialize charts with MAN 1 Rokan Hulu CSS tokens
             const ctx = document.getElementById('cpuMemoryChart').getContext('2d');
             const maxDataPoints = 12; // 60 seconds / 5 second intervals
+            const pal = getChartPalette();
+            const series1Color = pal.series1Color;
+            const series2Color = pal.series2Color;
+            const chartTextColor = pal.chartTextColor;
+            const chartGridColor = pal.chartGridColor;
+            const tooltipBg = pal.tooltipBg;
+            const tooltipTitle = pal.tooltipTitle;
+            const tooltipBody = chartTextColor;
+            const tooltipBorder = chartGridColor;
 
             const cpuMemoryChart = new Chart(ctx, {
                 type: 'line',
@@ -555,26 +547,26 @@
                         {
                             label: 'CPU Usage (%)',
                             data: [],
-                            borderColor: '#3b82f6',
-                            backgroundColor: 'rgba(59, 130, 246, 0.15)',
+                            borderColor: series1Color,
+                            backgroundColor: withAlpha(series1Color, 0.16),
                             borderWidth: 2,
                             tension: 0.4,
                             fill: true,
                             pointRadius: 0,
                             pointHoverRadius: 6,
-                            pointHoverBackgroundColor: '#3b82f6'
+                            pointHoverBackgroundColor: series1Color
                         },
                         {
                             label: 'Memory Usage (%)',
                             data: [],
-                            borderColor: '#8b5cf6',
-                            backgroundColor: 'rgba(139, 92, 246, 0.15)',
+                            borderColor: series2Color,
+                            backgroundColor: withAlpha(series2Color, 0.16),
                             borderWidth: 2,
                             tension: 0.4,
                             fill: true,
                             pointRadius: 0,
                             pointHoverRadius: 6,
-                            pointHoverBackgroundColor: '#8b5cf6'
+                            pointHoverBackgroundColor: series2Color
                         }
                     ]
                 },
@@ -590,22 +582,22 @@
                             beginAtZero: true,
                             max: 100,
                             grid: {
-                                color: 'rgba(255, 255, 255, 0.05)',
+                                color: chartGridColor,
                                 drawBorder: false
                             },
                             ticks: {
-                                color: '#64748b',
+                                color: chartTextColor,
                                 callback: value => value + '%',
                                 font: { size: 11 }
                             }
                         },
                         x: {
                             grid: {
-                                color: 'rgba(255, 255, 255, 0.05)',
+                                color: chartGridColor,
                                 drawBorder: false
                             },
                             ticks: {
-                                color: '#64748b',
+                                color: chartTextColor,
                                 font: { size: 11 },
                                 maxRotation: 0
                             }
@@ -617,7 +609,7 @@
                             position: 'top',
                             align: 'end',
                             labels: {
-                                color: '#94a3b8',
+                                color: chartTextColor,
                                 usePointStyle: true,
                                 pointStyle: 'circle',
                                 padding: 20,
@@ -625,10 +617,10 @@
                             }
                         },
                         tooltip: {
-                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
-                            titleColor: '#f8fafc',
-                            bodyColor: '#94a3b8',
-                            borderColor: 'rgba(99, 102, 241, 0.3)',
+                            backgroundColor: tooltipBg,
+                            titleColor: tooltipTitle,
+                            bodyColor: tooltipBody,
+                            borderColor: tooltipBorder,
                             borderWidth: 1,
                             cornerRadius: 8,
                             padding: 12
@@ -822,7 +814,7 @@
             window.refreshAll = function() {
                 const btn = document.getElementById('refreshBtn');
                 btn.disabled = true;
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memuat ulang...';
 
                 updateMetrics().finally(() => {
                     btn.disabled = false;
@@ -867,8 +859,30 @@
             document.addEventListener('DOMContentLoaded', () => {
                 updateMetrics();
             });
+
+            function syncSystemMonitorChartTheme() {
+                const nextPal = getChartPalette();
+                cpuMemoryChart.data.datasets[0].borderColor = nextPal.series1Color;
+                cpuMemoryChart.data.datasets[0].backgroundColor = withAlpha(nextPal.series1Color, 0.16);
+                cpuMemoryChart.data.datasets[0].pointHoverBackgroundColor = nextPal.series1Color;
+                cpuMemoryChart.data.datasets[1].borderColor = nextPal.series2Color;
+                cpuMemoryChart.data.datasets[1].backgroundColor = withAlpha(nextPal.series2Color, 0.16);
+                cpuMemoryChart.data.datasets[1].pointHoverBackgroundColor = nextPal.series2Color;
+                cpuMemoryChart.options.scales.y.grid.color = nextPal.chartGridColor;
+                cpuMemoryChart.options.scales.y.ticks.color = nextPal.chartTextColor;
+                cpuMemoryChart.options.scales.x.grid.color = nextPal.chartGridColor;
+                cpuMemoryChart.options.scales.x.ticks.color = nextPal.chartTextColor;
+                cpuMemoryChart.options.plugins.legend.labels.color = nextPal.chartTextColor;
+                cpuMemoryChart.options.plugins.tooltip.backgroundColor = nextPal.tooltipBg;
+                cpuMemoryChart.options.plugins.tooltip.titleColor = nextPal.tooltipTitle;
+                cpuMemoryChart.options.plugins.tooltip.bodyColor = nextPal.chartTextColor;
+                cpuMemoryChart.options.plugins.tooltip.borderColor = nextPal.chartGridColor;
+                cpuMemoryChart.update('none');
+            }
+
+            window.addEventListener('siab:theme-change', syncSystemMonitorChartTheme);
+            new MutationObserver(syncSystemMonitorChartTheme)
+                .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
         }
     </script>
-</body>
-
-</html>
+{% endblock %}

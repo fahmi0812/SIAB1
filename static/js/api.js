@@ -275,7 +275,8 @@ class ApiClient {
     /**
      * MAIN REQUEST METHOD WITH TOKEN REFRESH INTERCEPTOR
      */
-    async request(method, endpoint, data = null) {
+    async request(method, endpoint, data = null, requestOptions = null) {
+        const opts = (requestOptions && typeof requestOptions === 'object') ? requestOptions : {};
         const config = {
             method,
             headers: this.getHeaders()
@@ -294,25 +295,33 @@ class ApiClient {
         apiDebug('   Full URL:', fullUrl);
         apiDebug('   Config:', config);
 
-        // ===== RETRY CONFIGURATION (using class constants) =====
-        const maxRetries = ApiClient.MAX_RETRIES;
+        // ===== RETRY CONFIGURATION (using class constants + requestOptions) =====
+        const effectiveMaxRetries = (typeof opts.maxRetries === 'number' && Number.isFinite(opts.maxRetries) && opts.maxRetries >= 0)
+            ? Math.floor(opts.maxRetries)
+            : ApiClient.MAX_RETRIES;
+        const retryStatuses = Array.isArray(opts.retryStatuses) ? opts.retryStatuses : [];
+        const onRetry = typeof opts.onRetry === 'function' ? opts.onRetry : null;
         const baseDelay = ApiClient.BASE_DELAY_MS;
-        const timeout = ApiClient.getTimeoutForEndpoint(endpoint);
+        const timeout = (typeof opts.timeoutMs === 'number' && Number.isFinite(opts.timeoutMs) && opts.timeoutMs > 0)
+            ? opts.timeoutMs
+            : ApiClient.getTimeoutForEndpoint(endpoint);
 
         let lastError = null;
 
-        for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        for (let attempt = 0; attempt <= effectiveMaxRetries; attempt++) {
             try {
                 // Create abort controller for timeout
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), timeout);
-
-                const response = await fetch(fullUrl, {
-                    ...config,
-                    signal: controller.signal
-                });
-
-                clearTimeout(timeoutId);
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timeoutId = controller ? setTimeout(() => controller.abort(), timeout) : null;
+                let response;
+                try {
+                    response = await fetch(fullUrl, controller ? {
+                        ...config,
+                        signal: controller.signal
+                    } : config);
+                } finally {
+                    if (timeoutId) clearTimeout(timeoutId);
+                }
 
                 // ===== SILENT TOKEN REFRESH INTERCEPTOR =====
                 if (response.status === 401) {
@@ -344,10 +353,18 @@ class ApiClient {
                             return { success: true };
                         }
 
-                        const retryResult = await retryResponse.json();
+                        let retryResult = null;
+                        try {
+                            retryResult = await retryResponse.json();
+                        } catch (_) {
+                            retryResult = null;
+                        }
 
                         if (!retryResponse.ok) {
-                            throw new Error(retryResult.detail || 'Request failed');
+                            const retryErr = new Error(retryResult?.detail || retryResult?.message || ('HTTP ' + retryResponse.status));
+                            retryErr.isHttpError = true;
+                            retryErr.status = retryResponse.status;
+                            throw retryErr;
                         }
 
                         return retryResult;
@@ -366,7 +383,9 @@ class ApiClient {
                             window.location.href = '/admin/';
                         }
 
-                        throw new Error('Sesi Anda telah berakhir. Silakan login kembali.');
+                        const authErr = new Error('Sesi Anda telah berakhir. Silakan login kembali.');
+                        authErr.isHttpError = true;
+                        throw authErr;
                     }
                 }
                 // ===== END TOKEN REFRESH INTERCEPTOR =====
@@ -376,30 +395,60 @@ class ApiClient {
                     return { success: true };
                 }
 
-                const result = await response.json();
+                let result = null;
+                try {
+                    result = await response.json();
+                } catch (_) {
+                    result = null;
+                }
 
                 if (!response.ok) {
-                    // Enhanced error logging for debugging
-                    console.error('API Error Response:', {
+                    if (retryStatuses.includes(response.status) && attempt < effectiveMaxRetries) {
+                        const delayMs = Math.min(8000, baseDelay * Math.pow(2, attempt)) + Math.floor(Math.random() * 500);
+                        if (onRetry) {
+                            try {
+                                onRetry({
+                                    attempt: attempt + 1,
+                                    maxRetries: effectiveMaxRetries,
+                                    status: response.status,
+                                    delayMs
+                                });
+                            } catch (_) {}
+                        }
+                        apiDebug(`🔄 HTTP ${response.status}, retrying in ${delayMs}ms (attempt ${attempt + 1}/${effectiveMaxRetries})...`);
+                        await new Promise(resolve => setTimeout(resolve, delayMs));
+                        continue;
+                    }
+
+                    // Enhanced error logging: keep 4xx client responses on apiDebug, console.error for 5xx+
+                    const errorLogPayload = {
                         status: response.status,
                         endpoint,
                         method,
                         payload: data,
                         error: result
-                    });
+                    };
+                    if (response.status >= 400 && response.status < 500) {
+                        apiDebug('API Client Error (4xx):', errorLogPayload);
+                    } else {
+                        console.error('API Error Response:', errorLogPayload);
+                    }
                     // Extract error message - handle various formats
-                    let errorMessage = 'Request failed';
-                    if (typeof result.detail === 'string') {
+                    let errorMessage = 'HTTP ' + response.status;
+                    if (result && typeof result.detail === 'string' && result.detail) {
                         errorMessage = result.detail;
-                    } else if (Array.isArray(result.detail)) {
+                    } else if (result && Array.isArray(result.detail)) {
                         // FastAPI validation error format
                         errorMessage = result.detail.map(e => e.msg || e.message || JSON.stringify(e)).join(', ');
-                    } else if (result.detail && typeof result.detail === 'object') {
+                    } else if (result && result.detail && typeof result.detail === 'object') {
                         errorMessage = result.detail.message || result.detail.msg || JSON.stringify(result.detail);
-                    } else if (result.message) {
+                    } else if (result && result.message) {
                         errorMessage = result.message;
                     }
-                    throw new Error(errorMessage);
+                    const httpError = new Error(errorMessage);
+                    httpError.status = response.status;
+                    httpError.isHttpError = true;
+                    throw httpError;
                 }
 
                 return result;
@@ -408,16 +457,27 @@ class ApiClient {
                 lastError = error;
 
                 // Check if it's a network error or timeout (retry-able)
-                const isNetworkError = error.name === 'TypeError' ||
-                    error.name === 'AbortError' ||
-                    error.message.includes('network') ||
-                    error.message.includes('Failed to fetch');
+                const isNetworkError = !error?.isHttpError && (
+                    error?.name === 'TypeError' ||
+                    error?.name === 'AbortError' ||
+                    String(error?.message || '').includes('network') ||
+                    String(error?.message || '').includes('Failed to fetch')
+                );
 
-                if (isNetworkError && attempt < maxRetries) {
-                    // Exponential backoff: 1s, 2s, 4s
-                    const delay = baseDelay * Math.pow(2, attempt - 1);
-                    apiDebug(`🔄 Network error, retrying in ${delay}ms (attempt ${attempt}/${maxRetries})...`);
-                    await new Promise(resolve => setTimeout(resolve, delay));
+                if (isNetworkError && attempt < effectiveMaxRetries) {
+                    const delayMs = Math.min(8000, baseDelay * Math.pow(2, attempt)) + Math.floor(Math.random() * 500);
+                    if (onRetry) {
+                        try {
+                            onRetry({
+                                attempt: attempt + 1,
+                                maxRetries: effectiveMaxRetries,
+                                status: null,
+                                delayMs
+                            });
+                        } catch (_) {}
+                    }
+                    apiDebug(`🔄 Network error, retrying in ${delayMs}ms (attempt ${attempt + 1}/${effectiveMaxRetries})...`);
+                    await new Promise(resolve => setTimeout(resolve, delayMs));
                     continue;
                 }
 
@@ -426,7 +486,11 @@ class ApiClient {
             }
         }
 
-        console.error('API Error after retries:', lastError);
+        if (lastError?.isHttpError && lastError.status >= 400 && lastError.status < 500) {
+            apiDebug('API Client Error (4xx) after retries:', lastError);
+        } else {
+            console.error('API Error after retries:', lastError);
+        }
         throw lastError;
     }
 
@@ -843,8 +907,13 @@ class ApiClient {
         });
     }
 
-    async submitExam(sessionId) {
-        return this.request('POST', '/exams/submit', { session_id: sessionId });
+    async submitExam(sessionId, options = {}) {
+        const opts = (options && typeof options === 'object') ? options : {};
+        return this.request('POST', '/exams/submit', { session_id: sessionId }, {
+            maxRetries: typeof opts.maxRetries === 'number' ? opts.maxRetries : 4,
+            retryStatuses: [502, 503, 504],
+            onRetry: typeof opts.onRetry === 'function' ? opts.onRetry : null,
+        });
     }
 
     async joinExam(token) {
@@ -1202,105 +1271,130 @@ const api = window.api; // Maintain local reference for file internal usage if a
  * UI Components - Common UI utilities
  */
 const UIComponents = {
-    showToast(message, type = 'info', duration = 4000) {
-        const existingToast = document.querySelector('.ui-toast');
-        if (existingToast) existingToast.remove();
+    showToast(message, type = 'info', duration = 4000, title = '') {
+        if (typeof document === 'undefined' || !document.body) {
+            return null;
+        }
 
         const iconMap = {
             success: 'fa-check-circle',
             error: 'fa-times-circle',
+            danger: 'fa-times-circle',
             warning: 'fa-exclamation-triangle',
             info: 'fa-info-circle'
         };
 
-        const toast = document.createElement('div');
-        toast.className = `ui-toast ui-toast-${type}`;
-        toast.innerHTML = `
-            <div class="toast-icon">
-                <i class="fas ${iconMap[type] || iconMap.info}"></i>
-            </div>
-            <div class="toast-body">
-                <span class="toast-message">${message}</span>
-            </div>
-            <button class="toast-close" onclick="this.parentElement.remove()">
-                <i class="fas fa-times"></i>
-            </button>
-            <div class="toast-progress"></div>
-        `;
+        const rawType = typeof type === 'string' ? type.trim().toLowerCase() : 'info';
+        const safeType = Object.prototype.hasOwnProperty.call(iconMap, rawType) ? rawType : 'info';
+        const safeDuration = (duration === undefined || duration === null || duration === '')
+            ? 4000
+            : (Number.isFinite(Number(duration)) && Number(duration) >= 0 ? Number(duration) : 4000);
 
         if (!document.getElementById('ui-toast-styles')) {
             const style = document.createElement('style');
             style.id = 'ui-toast-styles';
             style.textContent = `
-                .ui-toast {
+                .ui-toast-container {
                     position: fixed;
-                    top: 24px;
-                    right: 24px;
-                    min-width: 320px;
-                    max-width: 420px;
+                    top: 20px;
+                    right: 20px;
+                    z-index: 950;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                    pointer-events: none;
+                    max-width: min(420px, calc(100vw - 32px));
+                }
+                .ui-toast {
+                    position: relative;
+                    min-width: min(320px, 100%);
+                    max-width: 100%;
                     padding: 0;
                     border-radius: 12px;
-                    color: white;
-                    z-index: 10000;
+                    color: var(--on-accent, #111111);
+                    pointer-events: auto;
                     animation: toastSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
                     box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.2);
                     display: flex;
                     align-items: stretch;
                     overflow: hidden;
-                    backdrop-filter: blur(10px);
-                    border: 1px solid rgba(255,255,255,0.1);
+                    border: 1px solid transparent;
                 }
-                .toast-icon {
+                .ui-toast .toast-icon {
                     display: flex;
                     align-items: center;
                     justify-content: center;
                     padding: 1rem;
                     font-size: 1.25rem;
+                    flex-shrink: 0;
                 }
-                .toast-body {
+                .ui-toast .toast-body {
                     flex: 1;
                     display: flex;
-                    align-items: center;
-                    padding: 1rem 0.5rem;
+                    flex-direction: column;
+                    justify-content: center;
+                    gap: 2px;
+                    padding: 0.9rem 0.5rem;
+                    min-width: 0;
                 }
-                .toast-message {
+                .ui-toast .toast-title {
+                    color: inherit;
                     font-size: 0.95rem;
+                    font-weight: 700;
+                    line-height: 1.3;
+                    margin: 0;
+                    word-break: break-word;
+                }
+                .ui-toast .toast-message {
+                    color: inherit;
+                    font-size: 0.9rem;
                     font-weight: 500;
                     line-height: 1.4;
+                    word-break: break-word;
                 }
-                .toast-close {
+                .ui-toast .toast-close {
                     background: transparent;
                     border: none;
-                    color: rgba(255,255,255,0.7);
+                    color: currentColor;
+                    opacity: 0.75;
                     padding: 1rem;
                     cursor: pointer;
                     transition: all 0.2s ease;
                     display: flex;
                     align-items: center;
+                    flex-shrink: 0;
                 }
-                .toast-close:hover {
-                    color: white;
-                    background: rgba(255,255,255,0.1);
+                .ui-toast .toast-close:hover {
+                    opacity: 1;
                 }
-                .toast-progress {
+                .ui-toast .toast-close:focus-visible {
+                    outline: 2px solid currentColor;
+                    outline-offset: -4px;
+                    opacity: 1;
+                }
+                .ui-toast .toast-progress {
                     position: absolute;
                     bottom: 0;
                     left: 0;
                     height: 3px;
-                    background: rgba(255,255,255,0.4);
-                    animation: toastProgress ${duration}ms linear forwards;
+                    background: currentColor;
+                    opacity: 0.4;
+                    animation-name: toastProgress;
+                    animation-timing-function: linear;
+                    animation-fill-mode: forwards;
                 }
                 .ui-toast-success {
-                    background: linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(5, 150, 105, 0.95));
+                    background: var(--status-green, #C6F36B);
                 }
-                .ui-toast-error {
-                    background: linear-gradient(135deg, rgba(239, 68, 68, 0.95), rgba(220, 38, 38, 0.95));
+                .ui-toast-error,
+                .ui-toast-danger {
+                    background: var(--status-red, #FF5A4E);
                 }
                 .ui-toast-warning {
-                    background: linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(217, 119, 6, 0.95));
+                    background: var(--status-amber, #F7941D);
                 }
                 .ui-toast-info {
-                    background: linear-gradient(135deg, rgba(59, 130, 246, 0.95), rgba(37, 99, 235, 0.95));
+                    background: var(--status-teal, #1A1A1A);
                 }
                 @keyframes toastSlideIn {
                     from { transform: translateX(100%) scale(0.9); opacity: 0; }
@@ -1318,12 +1412,68 @@ const UIComponents = {
             document.head.appendChild(style);
         }
 
-        document.body.appendChild(toast);
+        let container = document.querySelector('.ui-toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.className = 'ui-toast-container';
+            document.body.appendChild(container);
+        }
 
-        setTimeout(() => {
+        const toast = document.createElement('div');
+        toast.className = `ui-toast ui-toast-${safeType}`;
+        toast.setAttribute('role', safeType === 'error' || safeType === 'danger' ? 'alert' : 'status');
+        toast.innerHTML = `
+            <div class="toast-icon">
+                <i class="fas ${iconMap[safeType]}"></i>
+            </div>
+            <div class="toast-body">
+                <span class="toast-message" style="color: inherit;"></span>
+            </div>
+            <button class="toast-close" type="button" aria-label="Tutup notifikasi">
+                <i class="fas fa-times"></i>
+            </button>
+            ${safeDuration > 0 ? '<div class="toast-progress"></div>' : ''}
+        `;
+
+        const bodyEl = toast.querySelector('.toast-body');
+        const messageEl = toast.querySelector('.toast-message');
+        const safeTitle = title == null ? '' : String(title);
+        if (bodyEl && safeTitle.trim().length > 0) {
+            const titleEl = document.createElement('div');
+            titleEl.className = 'toast-title';
+            titleEl.style.color = 'inherit';
+            titleEl.textContent = safeTitle;
+            bodyEl.insertBefore(titleEl, messageEl);
+        }
+        if (messageEl) {
+            messageEl.textContent = message == null ? '' : String(message);
+        }
+
+        const dismiss = () => {
+            if (toast.dataset && toast.dataset.dismissed === '1') return;
+            if (toast.dataset) toast.dataset.dismissed = '1';
             toast.style.animation = 'toastSlideOut 0.3s ease forwards';
-            setTimeout(() => toast.remove(), 300);
-        }, duration);
+            setTimeout(() => {
+                if (toast.parentNode) toast.remove();
+            }, 300);
+        };
+
+        const closeBtn = toast.querySelector('.toast-close');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', dismiss);
+        }
+
+        container.appendChild(toast);
+
+        if (safeDuration > 0) {
+            const progressEl = toast.querySelector('.toast-progress');
+            if (progressEl) {
+                progressEl.style.animationDuration = `${safeDuration}ms`;
+            }
+            setTimeout(dismiss, safeDuration);
+        }
+
+        return toast;
     },
 
     // ============== SUBJECTS (BIDANG STUDI) ==============
@@ -1331,6 +1481,104 @@ const UIComponents = {
 
     async confirmDialog(message, title = 'Konfirmasi') {
         return showConfirm(message);
+    }
+};
+
+window.UIComponents = UIComponents;
+
+/**
+ * Global compatibility adapters for toast & shared utilities
+ */
+window.showToast = function (a, b, c) {
+    if (
+        typeof b === 'string' &&
+        b.length > 0 &&
+        !['success', 'error', 'danger', 'warning', 'info'].includes(b.toLowerCase())
+    ) {
+        return UIComponents.showToast(b, typeof c === 'string' ? c : 'success', 4000, a);
+    }
+    return UIComponents.showToast(
+        a,
+        typeof b === 'string' ? b : 'info',
+        typeof c === 'number' ? c : 4000
+    );
+};
+
+window.Toast = {
+    show(options = {}, type = 'info', duration = 5000, title = '') {
+        if (options && typeof options === 'object' && !Array.isArray(options)) {
+            const {
+                type: optType = 'info',
+                title: optTitle = '',
+                message: optMessage = '',
+                duration: optDuration = 5000
+            } = options;
+            return UIComponents.showToast(optMessage, optType, optDuration, optTitle);
+        }
+        return UIComponents.showToast(options, type, duration, title);
+    },
+    dismiss(toast) {
+        if (toast && typeof toast.remove === 'function') {
+            toast.remove();
+        }
+    },
+    success(message, title = 'Berhasil', duration = 4000) {
+        return UIComponents.showToast(message, 'success', duration, title);
+    },
+    error(message, title = 'Error', duration = 6000) {
+        return UIComponents.showToast(message, 'error', duration, title);
+    },
+    warning(message, title = 'Perhatian', duration = 5000) {
+        return UIComponents.showToast(message, 'warning', duration, title);
+    },
+    info(message, title = 'Info', duration = 4000) {
+        return UIComponents.showToast(message, 'info', duration, title);
+    }
+};
+
+if (typeof ApiClient !== 'undefined' && ApiClient.prototype) {
+    ApiClient.prototype.showToast = (m, t, d, title) => UIComponents.showToast(m, t, d, title);
+}
+if (typeof api !== 'undefined' && api) {
+    api.showToast = (m, t, d, title) => UIComponents.showToast(m, t, d, title);
+} else if (typeof window !== 'undefined' && window.api) {
+    window.api.showToast = (m, t, d, title) => UIComponents.showToast(m, t, d, title);
+}
+
+window.escapeHtml = function (value) {
+    if (value === null || value === undefined) return '';
+    return String(value).replace(/[&<>"'`]/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+        '`': '&#96;'
+    }[char] || char));
+};
+
+window.formatDate = function (dateStr, options) {
+    if (dateStr === null || dateStr === undefined || (typeof dateStr === 'string' && dateStr.trim() === '')) {
+        return '-';
+    }
+    const date = dateStr instanceof Date ? dateStr : new Date(dateStr);
+    if (Number.isNaN(date.getTime())) {
+        return '-';
+    }
+    const defaultOptions = {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    };
+    const mergedOptions = options && typeof options === 'object'
+        ? { ...defaultOptions, ...options }
+        : defaultOptions;
+    try {
+        return date.toLocaleDateString('id-ID', mergedOptions);
+    } catch (_) {
+        return '-';
     }
 };
 
@@ -1365,20 +1613,6 @@ async function checkAuthAndRedirect(allowedRoles = ['developer', 'admin', 'teach
             window.location.href = '/admin/';
         }
         return null;
-    }
-}
-
-/**
- * Initialize sidebar
- */
-function initSidebar() {
-    const sidebar = document.getElementById('sidebar');
-    const sidebarToggle = document.getElementById('sidebar-toggle');
-
-    if (sidebarToggle && sidebar) {
-        sidebarToggle.addEventListener('click', () => {
-            sidebar.classList.toggle('collapsed');
-        });
     }
 }
 
@@ -1429,7 +1663,6 @@ window.apiRequestRaw = apiRequestRaw;
  * Global Keyboard Shortcuts
  * Available on all admin pages
  *
- * Ctrl+Shift+Alt+L = Navigate to Settings page
  * Ctrl+Shift+Alt+K = Toggle APK Token section (only on settings page)
  * Ctrl+Shift+Alt+F = Toggle Freeze section (only on settings page)
  */
@@ -1526,56 +1759,6 @@ window.apiRequestRaw = apiRequestRaw;
         }
     };
 
-    // ACTION: Show Settings / Navigate
-    window.toggleSettingsNav = function () {
-        apiDebug('%c[API.JS] toggleSettingsNav called', 'color: #ff9900; font-weight: bold');
-
-        if (!checkAdmin()) {
-            apiDebug('[API.JS] toggleSettingsNav: User is not admin');
-            if (typeof showToast === 'function') showToast('Akses ditolak: Hanya admin', 'error');
-            return;
-        }
-
-        // Target the hidden General Settings Item instead of the whole menu
-        const generalItem = document.getElementById('settings-general-item');
-        const settingsMenu = document.getElementById('settings-menu-container');
-
-        // ENHANCED DEBUGGING
-        apiDebug('[API.JS] Element Check:');
-        apiDebug('  - generalItem:', generalItem);
-        apiDebug('  - settingsMenu:', settingsMenu);
-
-        if (generalItem) {
-            // Check if hidden (using computed style for robustness)
-            const style = window.getComputedStyle(generalItem);
-            apiDebug('  - Current display:', style.display);
-            apiDebug('  - Inline style display:', generalItem.style.display);
-
-            if (style.display === 'none' || generalItem.style.display === 'none') {
-                apiDebug('%c[API.JS] ✅ Action: SHOW General Settings Item', 'color: #00ff00; font-weight: bold');
-                generalItem.style.display = 'list-item'; // Changed from 'block' to 'list-item' for proper <li> display
-                generalItem.style.animation = 'fadeIn 0.3s ease-out';
-
-                // Ensure parent menu is open so user sees it
-                if (settingsMenu) {
-                    settingsMenu.classList.add('open');
-                    apiDebug('  - Parent menu opened');
-                }
-
-                if (typeof showToast === 'function') showToast('Menu Umum ditampilkan', 'success');
-            } else {
-                apiDebug('%c[API.JS] ⚠️ Action: HIDE General Settings Item', 'color: #ff9900; font-weight: bold');
-                generalItem.style.display = 'none';
-                if (typeof showToast === 'function') showToast('Menu Umum disembunyikan', 'info');
-            }
-        } else {
-            console.error('%c[API.JS] ❌ General Settings Item NOT FOUND!', 'color: #ff0000; font-weight: bold');
-            apiDebug('  - All elements with ID:', document.querySelectorAll('[id]'));
-            apiDebug('  - Sidebar container:', document.getElementById('sidebar-container'));
-            if (typeof showToast === 'function') showToast('Item menu tidak ditemukan (refresh halaman)', 'error');
-        }
-    };
-
     // KEYBOARD HANDLER - Using CAPTURE phase (true) to intercept before other handlers
     // IMPORTANT: Wait for DOM ready to ensure sidebar elements exist
     function initKeyboardShortcuts() {
@@ -1613,16 +1796,6 @@ window.apiRequestRaw = apiRequestRaw;
                     window.toggleFreezeSection();
                     return false;
                 }
-
-                // Handle L (Physical Key) - Navigate to Settings
-                if (e.code === 'KeyL') {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    e.stopImmediatePropagation();
-                    apiDebug('%c[API.JS] 🔑 Shortcut: Ctrl+Shift+Alt+L triggered', 'color: #00ffff; font-weight: bold');
-                    window.toggleSettingsNav();
-                    return false;
-                }
             }
         }, true); // CAPTURE PHASE - intercept events before they reach other handlers
 
@@ -1643,7 +1816,6 @@ window.apiRequestRaw = apiRequestRaw;
         initKeyboardShortcuts();
     }
 
-    // SECRET MOUSE TRIGGER REMOVED - Restricted to Keyboard Shortcut (Ctrl+Shift+Alt+L)
     apiDebug('%c[API.JS] ✅ Shortcuts v3 initialization complete', 'color: #00ff00; font-weight: bold');
 })();
 

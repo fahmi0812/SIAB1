@@ -1,23 +1,16 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <title>SEB Legacy PC Builder - Admin Panel | SIAB1</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/admin.css">
-    <!-- Responsive -->
-    <link rel="stylesheet" href="/static/css/responsive.css">
+{% block title %}SEB Legacy PC Builder - Admin Panel{% endblock %}
+
+{% block styles %}
     <style>
         /* Platform Switcher */
         .platform-switcher {
             display: flex;
             gap: 1rem;
             margin-bottom: 2rem;
-            background: rgba(255, 255, 255, 0.03);
+            background: var(--bg-surface-alt);
+            border: 1px solid var(--border-subtle);
             padding: 0.5rem;
             border-radius: 1rem;
         }
@@ -25,12 +18,12 @@
         .platform-btn {
             flex: 1;
             padding: 1.25rem 2rem;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
             border-radius: 0.75rem;
             color: var(--text-secondary);
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.2s;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -44,15 +37,13 @@
         }
 
         .platform-btn:hover {
-            background: rgba(255, 255, 255, 0.08);
-            transform: translateY(-2px);
+            background: var(--bg-surface-hover);
         }
 
         .platform-btn.active {
-            background: linear-gradient(135deg, #3b82f6, #2563eb);
-            border-color: #3b82f6;
-            color: white;
-            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4);
+            background: var(--action-primary);
+            border-color: var(--action-primary);
+            color: var(--on-action-primary);
         }
 
         /* Builder Sections */
@@ -77,10 +68,10 @@
             }
         }
 
-        /* Config Card - Matches Manajemen Ujian Style */
+        /* Config Card */
         .config-card {
-            background: var(--card-bg, rgba(30, 41, 59, 0.95));
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
             border-radius: 1rem;
             overflow: hidden;
             margin-bottom: 1rem;
@@ -92,11 +83,11 @@
             gap: 0.75rem;
             padding: 1rem 1.5rem;
             margin: 0;
-            background: rgba(255, 255, 255, 0.03);
-            color: #3b82f6;
+            background: var(--bg-surface-alt);
+            color: var(--cta-primary);
             cursor: pointer;
             user-select: none;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .config-card h3 i:first-child {
@@ -105,7 +96,8 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(59, 130, 246, 0.2);
+            background: var(--cta-primary-soft);
+            color: var(--cta-primary);
             border-radius: 0.5rem;
         }
 
@@ -145,8 +137,8 @@
         .form-group select,
         .form-group textarea {
             padding: 0.75rem 1rem;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
             border-radius: 0.5rem;
             color: var(--text-primary);
             font-family: inherit;
@@ -155,9 +147,10 @@
         .form-group input:focus,
         .form-group select:focus,
         .form-group textarea:focus {
-            outline: none;
-            border-color: #3b82f6;
-            background: rgba(255, 255, 255, 0.08);
+            outline: 3px solid var(--action-primary);
+            outline-offset: 2px;
+            border-color: var(--action-primary);
+            background: var(--bg-surface);
         }
 
         /* Preset Buttons */
@@ -170,30 +163,29 @@
 
         .preset-btn {
             padding: 1rem;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
             border-radius: 0.75rem;
             color: var(--text-secondary);
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.2s;
             text-align: center;
         }
 
         .preset-btn:hover {
-            background: rgba(255, 255, 255, 0.08);
-            transform: translateY(-2px);
+            background: var(--bg-surface-hover);
         }
 
         .preset-btn.strict {
-            border-color: rgba(239, 68, 68, 0.3);
+            border-color: var(--status-red);
         }
 
         .preset-btn.standard {
-            border-color: rgba(59, 130, 246, 0.3);
+            border-color: var(--cta-primary);
         }
 
         .preset-btn.permissive {
-            border-color: rgba(16, 185, 129, 0.3);
+            border-color: var(--status-green);
         }
 
         .preset-btn .icon {
@@ -203,12 +195,13 @@
 
         .preset-btn .label {
             font-weight: 600;
+            color: var(--text-primary);
             margin-bottom: 0.25rem;
         }
 
         .preset-btn .desc {
             font-size: 0.75rem;
-            opacity: 0.7;
+            color: var(--text-secondary);
         }
 
         /* Action Buttons */
@@ -225,27 +218,26 @@
             border-radius: 0.75rem;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.2s;
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #3b82f6, #2563eb);
-            color: white;
+            background: var(--action-primary);
+            color: var(--on-action-primary);
         }
 
         .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.4);
+            background: var(--action-primary-hover);
         }
 
         .btn-secondary {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--bg-surface-alt);
+            border: 1px solid var(--border-subtle);
             color: var(--text-primary);
         }
 
         .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.08);
+            background: var(--bg-surface-hover);
         }
 
         /* Preview Panel */
@@ -255,15 +247,16 @@
         }
 
         .preview-card {
-            background: linear-gradient(135deg, rgba(168, 85, 247, 0.1), rgba(59, 130, 246, 0.1));
-            border: 1px solid rgba(168, 85, 247, 0.2);
+            background: var(--cta-primary-soft);
+            border: 1px solid var(--cta-primary-border);
             border-radius: 1rem;
             padding: 1.5rem;
             text-align: center;
         }
 
         .qr-wrapper {
-            background: white;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
             padding: 1.5rem;
             border-radius: 0.75rem;
             display: inline-block;
@@ -281,8 +274,8 @@
         }
 
         .build-item {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--bg-surface-alt);
+            border: 1px solid var(--border-subtle);
             border-radius: 0.75rem;
             padding: 1rem;
             margin-bottom: 0.75rem;
@@ -312,26 +305,26 @@
 
         .build-item button {
             padding: 0.5rem 1rem;
-            background: rgba(59, 130, 246, 0.2);
-            border: 1px solid rgba(59, 130, 246, 0.3);
+            background: var(--cta-primary-soft);
+            border: 1px solid var(--cta-primary-border);
             border-radius: 0.5rem;
-            color: #3b82f6;
+            color: var(--text-primary);
             cursor: pointer;
             transition: all 0.2s;
         }
 
         .build-item button:hover {
-            background: rgba(59, 130, 246, 0.3);
+            background: var(--bg-surface-hover);
         }
 
         .build-item button.delete {
-            background: rgba(239, 68, 68, 0.2);
-            border-color: rgba(239, 68, 68, 0.3);
-            color: #ef4444;
+            background: var(--status-red-soft);
+            border-color: var(--status-red);
+            color: var(--status-red-text);
         }
 
         .build-item button.delete:hover {
-            background: rgba(239, 68, 68, 0.3);
+            background: var(--status-red-soft);
         }
 
         .status-badge {
@@ -342,33 +335,32 @@
         }
 
         .status-badge.success {
-            background: rgba(16, 185, 129, 0.2);
-            color: #10b981;
+            background: var(--status-green-soft);
+            color: var(--status-green-text);
         }
 
         .status-badge.failed {
-            background: rgba(239, 68, 68, 0.2);
-            color: #ef4444;
+            background: var(--status-red-soft);
+            color: var(--status-red-text);
         }
 
         .status-badge.pending {
-            background: rgba(251, 191, 36, 0.2);
-            color: #fbbf24;
+            background: var(--status-amber-soft);
+            color: var(--status-amber-text);
         }
 
         .legacy-notice {
             margin: 1rem 0 1.5rem;
             padding: 1rem 1.25rem;
-            border: 1px solid rgba(245, 158, 11, 0.35);
-            border-left: 4px solid #f59e0b;
-            background: rgba(245, 158, 11, 0.1);
-            border-radius: 0.75rem;
-            color: var(--text-secondary);
+            border: 1.5px solid var(--status-telat-border);
+            background: var(--status-telat-bg);
+            border-radius: var(--radius-md);
+            color: var(--status-telat-ink);
             line-height: 1.55;
         }
 
         .legacy-notice strong {
-            color: #fbbf24;
+            color: var(--status-telat-ink);
         }
 
         .runtime-badge {
@@ -378,23 +370,20 @@
             margin-left: 0.5rem;
             padding: 0.25rem 0.55rem;
             border-radius: 999px;
-            background: rgba(245, 158, 11, 0.16);
-            color: #fbbf24;
+            background: var(--status-amber-soft);
+            color: var(--status-amber-text);
             font-size: 0.75rem;
             font-weight: 700;
             vertical-align: middle;
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
-    <div class="app-container">
-        <div id="sidebar-container"></div>
-        <main class="main-content">
+{% block content %}
             <div class="page-header">
                 <div>
                     <h1 class="page-title">
-                        <i class="fas fa-shield-halved" style="color: #10b981;"></i>
+                        <i class="fas fa-shield-halved" style="color: var(--status-green);"></i>
                         SEB PC Builder
                         <span class="runtime-badge"><i class="fas fa-clock-rotate-left"></i> Legacy Opsional</span>
                     </h1>
@@ -420,17 +409,17 @@
                     </h3>
                     <div class="preset-buttons">
                         <button class="preset-btn strict" onclick="loadPreset('strict')">
-                            <div class="icon">🔒</div>
+                            <div class="icon"><i class="fas fa-lock" aria-hidden="true"></i></div>
                             <div class="label">Strict Security</div>
                             <div class="desc">Maximum security for high-stakes exams</div>
                         </button>
                         <button class="preset-btn standard" onclick="loadPreset('standard')">
-                            <div class="icon">⚖️</div>
+                            <div class="icon"><i class="fas fa-sliders" aria-hidden="true"></i></div>
                             <div class="label">Standard Balanced</div>
                             <div class="desc">Balanced security and usability</div>
                         </button>
                         <button class="preset-btn permissive" onclick="loadPreset('permissive')">
-                            <div class="icon">🔓</div>
+                            <div class="icon"><i class="fas fa-lock-open" aria-hidden="true"></i></div>
                             <div class="label">Permissive Dev</div>
                             <div class="desc">Minimal restrictions for testing</div>
                         </button>
@@ -449,12 +438,12 @@
                             </h3>
                             <div class="config-content">
                                 <div class="form-group">
-                                    <label for="build-name">Build Name *</label>
+                                    <label class="form-label" for="build-name">Build Name *</label>
                                     <input type="text" id="build-name" placeholder="e.g., Math Exam December 2025"
                                         required autocomplete="off">
                                 </div>
                                 <div class="form-group">
-                                    <label for="start-url">Start URL *</label>
+                                    <label class="form-label" for="start-url">Start URL *</label>
                                     <input type="url" id="start-url" placeholder="https://exam.school.edu/exam/123"
                                         required autocomplete="url">
                                 </div>
@@ -468,12 +457,12 @@
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <label for="admin-password">Admin Password</label>
+                                    <label class="form-label" for="admin-password">Admin Password</label>
                                     <input type="password" id="admin-password"
                                         placeholder="Password to access SEB settings" autocomplete="new-password">
                                 </div>
                                 <div class="form-group">
-                                    <label for="quit-password">Quit Password</label>
+                                    <label class="form-label" for="quit-password">Quit Password</label>
                                     <input type="password" id="quit-password" placeholder="Password to exit SEB"
                                         autocomplete="new-password">
                                 </div>
@@ -570,7 +559,7 @@
                         <!-- Action Buttons -->
                         <div class="action-buttons">
                             <button class="btn-secondary" onclick="saveAsTemplate()">
-                                <i class="fas fa-save"></i> Save as Template
+                                <i class="fas fa-save"></i> Simpan sebagai Template
                             </button>
                             <button class="btn-primary" onclick="generateSebFile()">
                                 <i class="fas fa-cog"></i> Generate Legacy .seb File
@@ -625,8 +614,8 @@
                 </div>
             </div>
             {% else %}
-            <div class="card" id="seb-legacy-disabled-card" style="padding: 1.5rem; border: 1px solid rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.08);">
-                <h3 style="margin-top: 0; color: #fbbf24;">
+            <div class="card" id="seb-legacy-disabled-card" style="padding: 1.5rem; border: 1px solid var(--status-amber); background: var(--status-amber-soft);">
+                <h3 style="margin-top: 0; color: var(--status-amber-text);">
                     <i class="fas fa-lock"></i> SEB PC/Desktop legacy sedang dinonaktifkan
                 </h3>
                 <p style="color: var(--text-secondary); margin-bottom: 1rem;">
@@ -638,19 +627,13 @@
                 </a>
             </div>
             {% endif %}
+{% endblock %}
 
-        </main>
-    </div>
-
-    <script src="/static/js/api.js?v=20260423-devmenu1"></script>
-    <script src="/static/js/auth.js"></script>
-    <script src="/static/js/sidebar-loader.js"></script>
+{% block scripts %}
     {% if feature_flags.seb_desktop_legacy_enabled %}
-    <script src="/static/js/seb-builder.js?v=20260306-phase7"></script>
+    <script src="/static/js/seb-builder.js?v=20261127-ui6"></script>
     {% endif %}
     <script>
         auth.requireAuth(['admin', 'developer']);
     </script>
-</body>
-
-</html>
+{% endblock %}

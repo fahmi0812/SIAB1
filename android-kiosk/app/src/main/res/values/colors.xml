@@ -1,21 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="splash_bg">#0F172A</color>
-    <color name="accent">#3B82F6</color>
-    <color name="login_start">#0B2F6F</color>
-    <color name="login_mid">#0F4FB3</color>
-    <color name="login_end">#0B2F6F</color>
+    <!-- Charcoal Lime (Dark-Default) -->
+    <color name="splash_bg">#0B0B0B</color>
+    <color name="login_start">#0B0B0B</color>
+    <color name="login_mid">#0B0B0B</color>
+    <color name="login_end">#0B0B0B</color>
+    <color name="launcher_bg">#0B0B0B</color>
+
+    <color name="surface">#1A1A1A</color>
+    <color name="surface_alt">#242424</color>
+    <color name="dialog_bg">#1A1A1A</color>
+    <color name="border">#2E2E2E</color>
+    <color name="input_border">#2E2E2E</color>
+
+    <color name="primary">#C6F36B</color>
+    <color name="primary_dark">#B5E655</color>
+    <color name="accent">#C6F36B</color>
+    <color name="on_accent">#111111</color>
+    <color name="accent_orange">#F7941D</color>
+
+    <color name="text_primary">#F5F5F2</color>
+    <color name="text_secondary">#9A9A96</color>
+    <color name="text_dark">#F5F5F2</color>
+    <color name="text_muted">#9A9A96</color>
+    <color name="hint">#9A9A96</color>
     <color name="white">#FFFFFF</color>
-    <color name="hint">#94A3B8</color>
-    <color name="text_dark">#0F172A</color>
-    <color name="button">#2563EB</color>
-    <color name="button_disabled">#732563EB</color>
-    <color name="input_border">#E2E8F0</color>
-    <color name="status_blue">#2563EB</color>
-    <color name="status_green">#16A34A</color>
-    <color name="status_red">#EF4444</color>
-    <color name="status_amber">#F59E0B</color>
-    <color name="icon_blue">#60A5FA</color>
-    <color name="dialog_bg">#1E293B</color>
-    <color name="launcher_bg">#FFFFFF</color>
+
+    <color name="button">#C6F36B</color>
+    <color name="button_disabled">#73C6F36B</color>
+    <color name="accent_soft">#1A1A1A</color>
+    <color name="accent_border">#2E2E2E</color>
+
+    <color name="status_error">#FF5A4E</color>
+    <color name="status_red">#FF5A4E</color>
+    <color name="status_success">#C6F36B</color>
+    <color name="status_green">#C6F36B</color>
+    <color name="status_warning">#F7941D</color>
+    <color name="status_amber">#F7941D</color>
+    <color name="status_blue">#C6F36B</color>
+    <color name="icon_blue">#C6F36B</color>
 </resources>

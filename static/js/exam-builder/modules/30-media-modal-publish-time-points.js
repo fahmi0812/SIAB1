@@ -138,7 +138,7 @@ function validateForPublish() {
                 <ul style="margin: 5px 0 0 20px; padding: 0; list-style-type: disc; max-height: 200px; overflow-y: auto;">
                     ${errors.map(e => `<li style="margin-bottom: 4px;">${e}</li>`).join('')}
                 </ul>
-                <div style="margin-top: 8px; font-size: 0.9em; color: #cbd5e1;">Silakan lengkapi soal-soal tersebut terlebih dahulu.</div>
+                <div style="margin-top: 8px; font-size: 0.9em; color: var(--text-secondary, #9A9A96);">Silakan lengkapi soal-soal tersebut terlebih dahulu.</div>
             </div>
         `;
 
@@ -501,7 +501,7 @@ function renderTutorialStep() {
     const statusClass = step.done ? 'done' : 'todo';
     const statusText = step.done ? 'Sudah siap' : 'Perlu dicek';
     const statusIcon = step.done ? 'fa-check-circle' : 'fa-triangle-exclamation';
-    const statusColor = step.done ? '#22c55e' : '#f59e0b';
+    const statusColor = step.done ? 'var(--status-green)' : 'var(--status-amber)';
 
     counter.textContent = `Langkah ${tutorialStepIndex + 1} dari ${steps.length}`;
     progressBar.style.width = `${progress}%`;
@@ -1483,9 +1483,9 @@ function updatePointsSummary() {
 
     if (examData.questions.length > 0) {
         summaryHtml += `
-            <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgba(34, 197, 94, 0.3); display: flex; justify-content: space-between; align-items: center;">
+            <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid color-mix(in srgb, var(--status-green) 30%, transparent); display: flex; justify-content: space-between; align-items: center;">
                 <strong>Total Nilai Maksimal:</strong>
-                <strong style="font-size: 1.25rem; color: #22c55e;">${totalPoints.toFixed(1)} poin</strong>
+                <strong style="font-size: 1.25rem; color: var(--status-green);">${totalPoints.toFixed(1)} poin</strong>
             </div>
             <small style="color: var(--text-secondary); margin-top: 0.5rem; display: block;">
                 <i class="fas fa-info-circle"></i> ${examData.questions.length} soal akan diperbarui

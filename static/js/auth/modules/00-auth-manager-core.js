@@ -113,7 +113,7 @@ class AuthManager {
 
         // 1. Try Custom Confirm (custom-confirm.js) - Best visual
         if (typeof window.showCustomConfirm === 'function') {
-            confirmed = await window.showCustomConfirm('Apakah Anda yakin ingin logout?', '🚪 Konfirmasi Logout');
+            confirmed = await window.showCustomConfirm('Apakah Anda yakin ingin logout?', 'Konfirmasi Logout');
         }
         // 2. Try Modern Modal Confirm (modern-modals.js) - Good visual
         else if (typeof window.showConfirm === 'function') {
@@ -126,7 +126,9 @@ class AuthManager {
         }
         // 3. Fallback to native browser confirm
         else {
-            confirmed = confirm('Apakah Anda yakin ingin logout?');
+            confirmed = typeof window.confirm === 'function'
+                ? window.confirm('Apakah Anda yakin ingin logout?')
+                : (typeof confirm === 'function' ? confirm('Apakah Anda yakin ingin logout?') : false);
         }
 
         if (confirmed) {

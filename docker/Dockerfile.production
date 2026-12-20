@@ -26,6 +26,16 @@ RUN python -m pip install --no-cache-dir --upgrade "pip>=26.0.1" \
         -r requirements.runtime.lock
 
 
+FROM rust:1.86-slim-bookworm AS rust-irt-builder
+
+WORKDIR /build/siab1-irt-rs
+
+COPY rust/siab1-irt-rs/Cargo.toml rust/siab1-irt-rs/Cargo.lock ./
+COPY rust/siab1-irt-rs/src ./src
+
+RUN CARGO_BUILD_JOBS=2 cargo build --release --locked
+
+
 FROM python:3.11-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -33,7 +43,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONPATH=/app \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    PIP_DEFAULT_TIMEOUT=300
+    PIP_DEFAULT_TIMEOUT=300 \
+    SIAB1_IRT_WORKER_BIN=/usr/local/bin/irt_worker
 
 WORKDIR /app
 
@@ -52,6 +63,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY requirements.runtime.lock .
 COPY --from=builder /wheels /wheels
+COPY --from=rust-irt-builder /build/siab1-irt-rs/target/release/irt_worker /usr/local/bin/irt_worker
 
 RUN python -m pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.runtime.lock \
     && rm -rf /wheels
@@ -68,7 +80,7 @@ RUN mkdir -p \
         /app/static/apk/uploads \
         /app/static/seb/builds \
         /app/uploads \
-    && chmod +x /docker-entrypoint.sh \
+    && chmod +x /docker-entrypoint.sh /usr/local/bin/irt_worker \
     && adduser --disabled-password --gecos '' appuser \
     && chown -R appuser:appuser /app
 

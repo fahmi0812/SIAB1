@@ -78,6 +78,12 @@ VIOLATION_TYPE_METADATA: Dict[str, Dict[str, str]] = {
         "category": "mobile",
         "description": "Aplikasi overlay/floating terdeteksi.",
     },
+    "split_screen": {
+        "label": "Layar Belah (Split-Screen)",
+        "severity": "critical",
+        "category": "mobile",
+        "description": "Layar belah (split-screen) atau jendela mengambang (floating window) terdeteksi saat ujian.",
+    },
     "screen_recording": {
         "label": "Rekam Layar",
         "severity": "critical",
@@ -222,6 +228,16 @@ VIOLATION_EXPLANATIONS: Dict[str, Dict[str, Any]] = {
             "Jika berulang, peserta perlu ditindak lebih cepat daripada pelanggaran ringan.",
         ],
     },
+    "split_screen": {
+        "simple": "Perangkat terdeteksi menjalankan layar belah (split-screen) atau jendela mengambang (floating window) saat ujian berlangsung.",
+        "why": "Mode layar belah atau jendela mengambang memungkinkan peserta membuka aplikasi lain seperti browser, catatan, atau chat secara bersamaan di samping layar ujian.",
+        "analogy": "Seperti peserta membagi meja ujian menjadi dua: separuh untuk lembar soal dan separuh lagi untuk membuka buku catatan secara terang-terangan.",
+        "guide": [
+            "Ini termasuk pelanggaran berat karena layar ujian tidak lagi berada dalam mode layar penuh.",
+            "Cek detail log untuk melihat ukuran layar/jendela dan apakah terjadi berulang kali.",
+            "Jika bertahan lama atau berulang, segera periksa perangkat peserta atau hentikan sesi ujian.",
+        ],
+    },
     "screen_recording": {
         "simple": "Perangkat terdeteksi sedang merekam layar saat ujian berjalan.",
         "why": "Rekaman layar bisa dipakai untuk menyimpan seluruh soal dan aktivitas ujian untuk dipakai ulang atau dibagikan.",
@@ -308,6 +324,12 @@ VIOLATION_TYPE_ALIASES: Dict[str, str] = {
     "overlay_app": "overlay_app",
     "violation_overlay_app": "overlay_app",
     "overlay_apps": "overlay_app",
+    "split_screen": "split_screen",
+    "violation_split_screen": "split_screen",
+    "multi_window": "split_screen",
+    "violation_multi_window": "split_screen",
+    "floating_window": "split_screen",
+    "violation_floating_window": "split_screen",
     "screen_recording": "screen_recording",
     "violation_screen_recording": "screen_recording",
     "external_display": "external_display",

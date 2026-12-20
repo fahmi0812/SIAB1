@@ -84,7 +84,7 @@ async function loadPreset(presetType) {
 
         if (preset && preset.config_data) {
             applyConfigToForm(preset.config_data);
-            showNotification(`✓ Loaded ${preset.name} preset`, 'success');
+            showNotification(`Preset ${preset.name} dimuat`, 'success');
 
             // Restore button immediately on success
             if (button) {
@@ -137,9 +137,9 @@ async function loadPreset(presetType) {
 
         if (fallbackConfigs[presetType]) {
             applyConfigToForm(fallbackConfigs[presetType]);
-            showNotification(`⚠ Loaded ${presetType} preset (offline mode)`, 'info');
+            showNotification(`Preset ${presetType} dimuat (mode offline)`, 'info');
         } else {
-            showNotification(`✗ Failed to load preset. Please try again.`, 'error');
+            showNotification('Gagal memuat preset. Silakan coba lagi.', 'error');
         }
     }
 }
@@ -214,7 +214,7 @@ async function generateSebFile() {
             if (response.status === 503) {
                 throw new Error('SEB PC/Desktop legacy sedang dinonaktifkan. APK resmi tetap menjadi runtime utama. Aktifkan SEB_DESKTOP_LEGACY_ENABLED hanya jika diperlukan.');
             }
-            throw new Error(errorData.detail || `Build failed with status ${response.status}`);
+            throw new Error(errorData.detail || `Build gagal (status ${response.status})`);
         }
 
         const result = await response.json();

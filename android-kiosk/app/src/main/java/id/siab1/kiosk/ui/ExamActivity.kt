@@ -4,10 +4,16 @@ import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.CountDownTimer
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
@@ -27,8 +33,10 @@ import androidx.webkit.WebViewFeature
 import id.siab1.kiosk.AppConfig
 import id.siab1.kiosk.R
 import id.siab1.kiosk.databinding.ActivityExamBinding
+import id.siab1.kiosk.kiosk.DevicePrepGuide
 import id.siab1.kiosk.kiosk.KioskController
 import id.siab1.kiosk.kiosk.LockState
+import id.siab1.kiosk.kiosk.MultiWindowDetector
 import id.siab1.kiosk.net.ApiClient
 import id.siab1.kiosk.util.Prefs
 import id.siab1.kiosk.util.SignatureUtil
@@ -36,23 +44,89 @@ import id.siab1.kiosk.web.Siab1Bridge
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 
 class ExamActivity : AppCompatActivity() {
     private companion object {
         const val EXAM_SUBMITTED_EXIT_DELAY_MS = 30_000L
         const val COUNTDOWN_TICK_MS = 1_000L
+        const val MAX_ANSWER_JOURNAL_ENTRIES = 200
         const val BLANK_PAGE_URL = "about:blank"
+        const val SPLIT_SCREEN_GRACE_MS = 10_000L
+        const val SPLIT_SCREEN_POLL_MS = 1_500L
+        const val FOCUS_LOST_DELAY_MS = 800L
+        const val VIOLATION_THROTTLE_MS = 3_000L
     }
 
     private lateinit var binding: ActivityExamBinding
     private lateinit var kiosk: KioskController
     private val io = Executors.newSingleThreadExecutor()
+    private val guardHandler = Handler(Looper.getMainLooper())
     private var kioskWarningAcknowledged = false
     private var kioskWarningDialog: AlertDialog? = null
     private var examSubmittedDialog: AlertDialog? = null
+    private var multiWindowDialog: AlertDialog? = null
+    private var imagePreviewDialog: AlertDialog? = null
+    private var exitDialog: AlertDialog? = null
     private var examExitTimer: CountDownTimer? = null
     private var lockActivationInProgress = false
+    private var splitScreenActive = false
+    private var splitScreenStrikeCount = 0
+    private var splitScreenAutoSubmitTriggered = false
+    private var lastSplitScreenReportAtMs = 0L
+    private var focusLostActive = false
+    private var lastOverlayReportAtMs = 0L
+    @Volatile
     private var examClosed = false
+
+    private val splitScreenAutoSubmitRunnable = Runnable {
+        if (!examClosed && !isFinishing && !isDestroyed && kiosk.examActive) {
+            val result = MultiWindowDetector.inspect(this)
+            if (isInMultiWindowMode || (result.compromised && result.allowAutoSubmit)) {
+                triggerSplitScreenAutoSubmit()
+            }
+        }
+    }
+
+    private val focusLostRunnable = Runnable {
+        if (
+            examClosed ||
+            isFinishing ||
+            isDestroyed ||
+            hasWindowFocus() ||
+            !kiosk.examActive ||
+            lockActivationInProgress ||
+            isInternalDialogShowing()
+        ) {
+            return@Runnable
+        }
+        focusLostActive = true
+        applySecurityShield(
+            visible = true,
+            title = getString(R.string.security_shield_focus_title),
+            message = getString(R.string.security_shield_focus_message),
+        )
+        try {
+            val manager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+            manager.moveTaskToFront(taskId, 0)
+        } catch (_: Exception) {
+        }
+        reportViolationThrottled(
+            type = "overlay_app",
+            count = 1,
+            details = "window_focus_lost",
+        )
+    }
+
+    private val periodicGuardRunnable = object : Runnable {
+        override fun run() {
+            if (examClosed || isFinishing || isDestroyed) return
+            if (kiosk.examActive) {
+                syncMultiWindowGuard()
+            }
+            guardHandler.postDelayed(this, SPLIT_SCREEN_POLL_MS)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,6 +144,9 @@ class ExamActivity : AppCompatActivity() {
             },
         )
         setupWebView()
+        syncMultiWindowGuard()
+        binding.root.post { syncMultiWindowGuard() }
+        schedulePeriodicGuard()
         loadDashboard()
     }
 
@@ -202,58 +279,99 @@ class ExamActivity : AppCompatActivity() {
     private fun activateExamLock() {
         lockActivationInProgress = true
         kiosk.startExamLock()
+        syncMultiWindowGuard()
+        schedulePeriodicGuard()
         binding.root.postDelayed({
             lockActivationInProgress = false
-            if (kiosk.currentLockState() == LockState.NONE && !kioskWarningAcknowledged) {
+            if (!examClosed && kiosk.currentLockState() == LockState.NONE && !kioskWarningAcknowledged) {
                 showKioskWarning()
             }
         }, 1200L)
     }
 
     private fun showKioskWarning() {
-        if (isFinishing || kioskWarningDialog?.isShowing == true) return
+        if (isFinishing || isDestroyed || examClosed || kioskWarningDialog?.isShowing == true) return
         kioskWarningDialog = AlertDialog.Builder(this)
             .setTitle(R.string.kiosk_warning_title)
             .setMessage(R.string.kiosk_warning_body)
             .setCancelable(false)
             .setPositiveButton(R.string.retry) { _, _ -> activateExamLock() }
+            .setNeutralButton(R.string.device_prep_open_settings) { _, _ ->
+                if (!DevicePrepGuide.openSafeSettings(this)) {
+                    Toast.makeText(this, R.string.device_prep_settings_unavailable, Toast.LENGTH_SHORT).show()
+                }
+            }
             .setNegativeButton(R.string.continue_limited_protection) { _, _ ->
                 kioskWarningAcknowledged = true
                 Toast.makeText(this, R.string.kiosk_limited_active, Toast.LENGTH_LONG).show()
+                val sessionId = Prefs.sessionId
+                if (!sessionId.isNullOrBlank()) {
+                    submitIo {
+                        ApiClient.get().logViolation(sessionId, "security_warning", 1, "pinning_inactive")
+                    }
+                }
             }
             .create()
         kioskWarningDialog?.show()
     }
 
-    private fun handleAnswerJournal(args: JSONArray) {
-        if (args.length() == 0 || Prefs.sessionId.isNullOrBlank()) return
-        val payload = args.optJSONObject(0) ?: return
-        val existing = Prefs.answerJournal
-        val queue = try {
-            if (existing.isNullOrBlank()) JSONArray() else JSONArray(existing)
-        } catch (_: Exception) {
-            JSONArray()
+    private fun submitIo(block: () -> Unit) {
+        if (io.isShutdown) return
+        try {
+            io.execute(block)
+        } catch (_: RejectedExecutionException) {
         }
-        queue.put(payload)
-        Prefs.answerJournal = queue.toString()
+    }
+
+    private fun handleAnswerJournal(args: JSONArray) {
+        if (args.length() == 0 || Prefs.sessionId.isNullOrBlank() || examClosed || io.isShutdown) return
+        val payload = args.optJSONObject(0) ?: return
+        submitIo {
+            if (examClosed) return@submitIo
+            val existing = Prefs.answerJournal
+            val rawQueue = try {
+                if (existing.isNullOrBlank()) JSONArray() else JSONArray(existing)
+            } catch (_: Exception) {
+                JSONArray()
+            }
+            rawQueue.put(payload)
+            val queue = if (rawQueue.length() > MAX_ANSWER_JOURNAL_ENTRIES) {
+                JSONArray().apply {
+                    val start = rawQueue.length() - MAX_ANSWER_JOURNAL_ENTRIES
+                    for (i in start until rawQueue.length()) {
+                        put(rawQueue.get(i))
+                    }
+                }
+            } else {
+                rawQueue
+            }
+            Prefs.answerJournal = queue.toString()
+        }
     }
 
     private fun handleExamState(args: JSONArray) {
-        if (args.length() == 0) return
+        if (args.length() == 0 || examClosed || io.isShutdown) return
         val payload = args.optJSONObject(0) ?: return
-        Prefs.examState = payload.toString()
+        submitIo {
+            if (examClosed) return@submitIo
+            Prefs.examState = payload.toString()
+        }
     }
 
     private fun handleTimerSync(args: JSONArray) {
-        if (args.length() == 0 || Prefs.sessionId.isNullOrBlank()) return
+        if (args.length() == 0 || Prefs.sessionId.isNullOrBlank() || examClosed || io.isShutdown) return
         val payload = args.optJSONObject(0) ?: return
-        Prefs.timerSync = payload.toString()
+        submitIo {
+            if (examClosed) return@submitIo
+            Prefs.timerSync = payload.toString()
+        }
     }
 
     private fun handleExamSubmitted() {
         if (examClosed || isFinishing || isDestroyed) return
         examClosed = true
         kiosk.stopExamLock()
+        stopSecurityGuards()
         // stopExamLock() drops FLAG_SECURE. The countdown keeps this activity
         // visible for another 30s, so re-arm it here and only release it in
         // closeAfterExamSubmitted() to keep capture blocked the whole time.
@@ -261,6 +379,9 @@ class ExamActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         binding.examWebView.stopLoading()
         Prefs.clearAuth()
+        if (!io.isShutdown) {
+            submitIo { Prefs.clearSession() }
+        }
         showExamSubmittedCountdown()
     }
 
@@ -330,21 +451,27 @@ class ExamActivity : AppCompatActivity() {
         val type = args.optString(0)
         val count = args.optInt(1, 1)
         val details = if (args.length() > 2) args.optString(2) else null
-        io.execute {
+        submitIo {
             ApiClient.get().logViolation(sessionId, type, count, details)
         }
     }
 
     private fun handleLogout() {
+        examClosed = true
         kiosk.stopExamLock()
+        stopSecurityGuards()
         Prefs.clearAuth()
+        submitIo { Prefs.clearSession() }
         goLogin()
     }
 
     private fun handleForceKicked(args: JSONArray) {
         val reason = if (args.length() > 0) args.optString(0) else getString(R.string.force_kicked_body)
+        examClosed = true
         kiosk.stopExamLock()
+        stopSecurityGuards()
         Prefs.clearSession()
+        submitIo { Prefs.clearSession() }
         showExitDialog(
             title = getString(R.string.force_kicked_title),
             reason = reason,
@@ -364,8 +491,11 @@ class ExamActivity : AppCompatActivity() {
 
     private fun handleExamCancelled(args: JSONArray) {
         val reason = if (args.length() > 0) args.optString(0) else getString(R.string.exam_cancelled_body)
+        examClosed = true
         kiosk.stopExamLock()
+        stopSecurityGuards()
         Prefs.clearSession()
+        submitIo { Prefs.clearSession() }
         showExitDialog(
             title = getString(R.string.exam_cancelled_title),
             reason = reason,
@@ -388,6 +518,7 @@ class ExamActivity : AppCompatActivity() {
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(color)
         }
+        exitDialog = dialog
         dialog.show()
     }
 
@@ -401,17 +532,24 @@ class ExamActivity : AppCompatActivity() {
             getString(R.string.image_preview)
         }
         val resolved = resolveUrl(raw) ?: return
-        io.execute {
-            val bytes = ApiClient.get().fetchBytes(resolved) ?: return@execute
-            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@execute
+        submitIo {
+            val bytes = ApiClient.get().fetchBytes(resolved) ?: return@submitIo
+            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@submitIo
             runOnUiThread {
                 val view = layoutInflater.inflate(R.layout.dialog_image_preview, null)
                 view.findViewById<TextView>(R.id.previewTitle).text = title
                 view.findViewById<ImageView>(R.id.previewImage).setImageBitmap(bitmap)
-                AlertDialog.Builder(this)
+                val dialog = AlertDialog.Builder(this)
                     .setView(view)
                     .setPositiveButton(android.R.string.ok, null)
-                    .show()
+                    .create()
+                dialog.setOnDismissListener {
+                    if (imagePreviewDialog === dialog) {
+                        imagePreviewDialog = null
+                    }
+                }
+                imagePreviewDialog = dialog
+                dialog.show()
             }
         }
     }
@@ -456,15 +594,31 @@ class ExamActivity : AppCompatActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && kiosk.examActive) {
-            kiosk.applyImmersive()
-        }
-        if (!hasFocus && kiosk.examActive && !lockActivationInProgress) {
-            try {
-                val manager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
-                manager.moveTaskToFront(taskId, 0)
-            } catch (_: Exception) {
+        if (hasFocus) {
+            guardHandler.removeCallbacks(focusLostRunnable)
+            focusLostActive = false
+            if (kiosk.examActive) {
+                kiosk.applyImmersive()
             }
+            if (!splitScreenActive && !examClosed) {
+                applySecurityShield(visible = false)
+            }
+            syncMultiWindowGuard()
+            return
+        }
+        if (
+            !hasFocus &&
+            kiosk.examActive &&
+            !examClosed &&
+            !lockActivationInProgress &&
+            kioskWarningDialog?.isShowing != true &&
+            examSubmittedDialog?.isShowing != true &&
+            multiWindowDialog?.isShowing != true &&
+            imagePreviewDialog?.isShowing != true &&
+            exitDialog?.isShowing != true
+        ) {
+            guardHandler.removeCallbacks(focusLostRunnable)
+            guardHandler.postDelayed(focusLostRunnable, FOCUS_LOST_DELAY_MS)
         }
     }
 
@@ -491,8 +645,194 @@ class ExamActivity : AppCompatActivity() {
         return super.onKeyLongPress(keyCode, event)
     }
 
+    override fun onResume() {
+        super.onResume()
+        syncMultiWindowGuard()
+        binding.root.post { syncMultiWindowGuard() }
+        schedulePeriodicGuard()
+        if (
+            kiosk.examActive &&
+            !examClosed &&
+            !kioskWarningAcknowledged &&
+            !lockActivationInProgress &&
+            !splitScreenActive &&
+            kiosk.currentLockState() == LockState.NONE
+        ) {
+            showKioskWarning()
+        }
+    }
+
+    override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: Configuration) {
+        super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
+        syncMultiWindowGuard()
+        binding.root.post { syncMultiWindowGuard() }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        syncMultiWindowGuard()
+        binding.root.post { syncMultiWindowGuard() }
+    }
+
+    private fun isInternalDialogShowing(): Boolean {
+        return kioskWarningDialog?.isShowing == true ||
+            examSubmittedDialog?.isShowing == true ||
+            multiWindowDialog?.isShowing == true ||
+            imagePreviewDialog?.isShowing == true ||
+            exitDialog?.isShowing == true
+    }
+
+    private fun applySecurityShield(
+        visible: Boolean,
+        title: CharSequence? = null,
+        message: CharSequence? = null,
+    ) {
+        if (visible) {
+            binding.examWebView.visibility = View.INVISIBLE
+            if (title != null) {
+                binding.securityShieldTitle.text = title
+            }
+            if (message != null) {
+                binding.securityShieldMessage.text = message
+            }
+            binding.securityShieldOverlay.visibility = View.VISIBLE
+        } else if (!splitScreenActive && !focusLostActive && !examClosed) {
+            binding.securityShieldOverlay.visibility = View.GONE
+            binding.examWebView.visibility = View.VISIBLE
+        }
+    }
+
+    private fun reportViolationThrottled(type: String, count: Int, details: String) {
+        val sessionId = Prefs.sessionId
+        if (sessionId.isNullOrBlank()) return
+        val now = SystemClock.elapsedRealtime()
+        when (type) {
+            "split_screen" -> {
+                if (now - lastSplitScreenReportAtMs < VIOLATION_THROTTLE_MS) return
+                lastSplitScreenReportAtMs = now
+            }
+            "overlay_app" -> {
+                if (now - lastOverlayReportAtMs < VIOLATION_THROTTLE_MS) return
+                lastOverlayReportAtMs = now
+            }
+        }
+        submitIo {
+            ApiClient.get().logViolation(sessionId, type, count, details)
+        }
+    }
+
+    private fun triggerSplitScreenAutoSubmit() {
+        if (examClosed || splitScreenAutoSubmitTriggered || !kiosk.examActive) return
+        splitScreenAutoSubmitTriggered = true
+        guardHandler.removeCallbacks(splitScreenAutoSubmitRunnable)
+        binding.securityShieldTitle.text = getString(R.string.security_shield_multi_window_title)
+        binding.securityShieldMessage.text = getString(R.string.security_shield_auto_submit_message)
+        binding.examWebView.evaluateJavascript(
+            "if (window.examSystem && typeof window.examSystem.submitExam === 'function') { window.examSystem.submitExam(false); }",
+            null,
+        )
+    }
+
+    private fun schedulePeriodicGuard() {
+        guardHandler.removeCallbacks(periodicGuardRunnable)
+        if (!examClosed && !isFinishing && !isDestroyed) {
+            guardHandler.postDelayed(periodicGuardRunnable, SPLIT_SCREEN_POLL_MS)
+        }
+    }
+
+    private fun stopSecurityGuards() {
+        guardHandler.removeCallbacks(focusLostRunnable)
+        guardHandler.removeCallbacks(splitScreenAutoSubmitRunnable)
+        guardHandler.removeCallbacks(periodicGuardRunnable)
+        splitScreenActive = false
+        focusLostActive = false
+        multiWindowDialog?.dismiss()
+        multiWindowDialog = null
+        binding.securityShieldOverlay.visibility = View.GONE
+        binding.examWebView.visibility = View.VISIBLE
+    }
+
+    private fun syncMultiWindowGuard() {
+        if (examClosed || isFinishing || isDestroyed) {
+            guardHandler.removeCallbacks(splitScreenAutoSubmitRunnable)
+            multiWindowDialog?.dismiss()
+            multiWindowDialog = null
+            return
+        }
+        val result = MultiWindowDetector.inspect(this)
+        val compromised = isInMultiWindowMode || result.compromised
+        val canAutoSubmit = isInMultiWindowMode || result.allowAutoSubmit
+        if (compromised) {
+            val reason = if (result.compromised) result.reason else "multi_window"
+            val wasActive = splitScreenActive
+            splitScreenActive = true
+            if (!wasActive) {
+                splitScreenStrikeCount += 1
+            }
+            if (canAutoSubmit) {
+                if (!wasActive) {
+                    guardHandler.removeCallbacks(splitScreenAutoSubmitRunnable)
+                    guardHandler.postDelayed(splitScreenAutoSubmitRunnable, SPLIT_SCREEN_GRACE_MS)
+                }
+            } else {
+                guardHandler.removeCallbacks(splitScreenAutoSubmitRunnable)
+            }
+            val shieldMessage = if (splitScreenAutoSubmitTriggered) {
+                getString(R.string.security_shield_auto_submit_message)
+            } else {
+                getString(R.string.security_shield_multi_window_message)
+            }
+            applySecurityShield(
+                visible = true,
+                title = getString(R.string.security_shield_multi_window_title),
+                message = shieldMessage,
+            )
+            if (multiWindowDialog?.isShowing != true) {
+                val view = layoutInflater.inflate(R.layout.dialog_multi_window, null)
+                val dialog = AlertDialog.Builder(this)
+                    .setView(view)
+                    .setCancelable(false)
+                    .create()
+                dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+                multiWindowDialog = dialog
+                dialog.show()
+            }
+            if (kiosk.examActive) {
+                reportViolationThrottled(
+                    type = "split_screen",
+                    count = splitScreenStrikeCount.coerceAtLeast(1),
+                    details = "reason=$reason",
+                )
+                if (canAutoSubmit && splitScreenStrikeCount >= 3) {
+                    triggerSplitScreenAutoSubmit()
+                }
+            }
+        } else {
+            splitScreenActive = false
+            guardHandler.removeCallbacks(splitScreenAutoSubmitRunnable)
+            multiWindowDialog?.dismiss()
+            multiWindowDialog = null
+            if (!focusLostActive) {
+                applySecurityShield(visible = false)
+            } else {
+                applySecurityShield(
+                    visible = true,
+                    title = getString(R.string.security_shield_focus_title),
+                    message = getString(R.string.security_shield_focus_message),
+                )
+            }
+        }
+    }
+
     override fun onDestroy() {
+        guardHandler.removeCallbacksAndMessages(null)
         kioskWarningDialog?.dismiss()
+        multiWindowDialog?.dismiss()
+        multiWindowDialog = null
+        imagePreviewDialog?.dismiss()
+        imagePreviewDialog = null
+        exitDialog?.dismiss()
+        exitDialog = null
         examExitTimer?.cancel()
         examExitTimer = null
         examSubmittedDialog?.dismiss()
@@ -506,7 +846,12 @@ class ExamActivity : AppCompatActivity() {
             removeJavascriptInterface("SIAB1Bridge")
             destroy()
         }
-        io.shutdownNow()
+        if (!io.isShutdown) {
+            io.shutdownNow()
+        }
+        if (examClosed) {
+            Prefs.clearSession()
+        }
         super.onDestroy()
     }
 }

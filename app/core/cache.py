@@ -77,10 +77,50 @@ async def clear_developer_mode_cache() -> None:
             "system:freeze_mode",
             "system:allowed_signatures",
             "system:allowed_apk_tokens",
+            "system:apk_token_settings",
         )
         logger.info("System settings cache cleared")
     except Exception as exc:
         logger.warning(f"Failed to clear cache: {exc}")
+
+
+async def get_apk_token_settings() -> dict[str, Any]:
+    """Get APK token validation settings from DB (cached)."""
+    cache_key = "system:apk_token_settings"
+    cached = await _cache_get_json(cache_key)
+    if isinstance(cached, dict):
+        return {
+            "minimum_apk_token": cached.get("minimum_apk_token"),
+            "token_validation_bypass": bool(cached.get("token_validation_bypass", False)),
+        }
+
+    async def fill() -> dict[str, Any]:
+        refreshed = await _cache_get_json(cache_key)
+        if isinstance(refreshed, dict):
+            return {
+                "minimum_apk_token": refreshed.get("minimum_apk_token"),
+                "token_validation_bypass": bool(refreshed.get("token_validation_bypass", False)),
+            }
+        try:
+            async with start_db_segment("security"):
+                async with async_session_read() as db:
+                    result = await db.execute(select(SystemSettings))
+                    setting = result.scalar_one_or_none()
+                    payload = {
+                        "minimum_apk_token": setting.minimum_apk_token if setting else None,
+                        "token_validation_bypass": bool(
+                            getattr(setting, "token_validation_bypass", False)
+                        )
+                        if setting
+                        else False,
+                    }
+            await _cache_set_json(cache_key, payload, ttl_seconds=60)
+            return payload
+        except Exception as exc:
+            logger.error(f"Failed to get APK token settings: {exc}")
+            return {"minimum_apk_token": None, "token_validation_bypass": False}
+
+    return dict(await _security_cache_fills.run(cache_key, fill))
 
 
 async def is_freeze_mode_enabled() -> bool:

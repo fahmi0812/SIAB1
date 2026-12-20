@@ -11,13 +11,13 @@ fi
 
 # Defaults (Override these in .env)
 SYNC_TARGET_USER=${SYNC_TARGET_USER:-"root"}
-SYNC_TARGET_HOST=${SYNC_TARGET_HOST:-"ujian-vps"}
+SYNC_TARGET_HOST=${SYNC_TARGET_HOST:-"siab1"}
 SYNC_TARGET_PORT=${SYNC_TARGET_PORT:-22}
-SYNC_TARGET_PATH=${SYNC_TARGET_PATH:-"~/SIAB1"}
+SYNC_TARGET_PATH=${SYNC_TARGET_PATH:-"/opt/siab1"}
 SSH_KEY_PATH=${SSH_KEY_PATH:-"$HOME/.ssh/id_ed25519"}
 
 SYNC_TARGET="${SYNC_TARGET_USER}@${SYNC_TARGET_HOST}"
-if [ "${SYNC_TARGET_HOST}" = "ujian-vps" ]; then
+if [ "${SYNC_TARGET_HOST}" = "siab1" ] || [ "${SYNC_TARGET_HOST}" = "ujian-vps" ]; then
     # Use SSH alias directly to avoid user@alias parsing quirks on some clients.
     SYNC_TARGET="${SYNC_TARGET_HOST}"
 fi

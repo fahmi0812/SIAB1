@@ -1,25 +1,21 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <title>Hasil Ujian - Admin Panel | SIAB1</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/admin.css">
-    <!-- Responsive -->
-    <link rel="stylesheet" href="/static/css/responsive.css">
+{% block title %}Hasil Ujian - Admin Panel{% endblock %}
+
+{% block styles %}
     <style>
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
         .exam-card.selected {
-            background: rgba(99, 102, 241, 0.1) !important;
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2) !important;
+            background: var(--cta-primary-soft) !important;
+            border-color: var(--action-primary) !important;
         }
 
         .exam-card.selected:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.3) !important;
+            border-color: var(--action-primary-hover) !important;
         }
 
         /* Fix for export dropdown visibility - POSITION FIXED to escape overflow:hidden */
@@ -28,7 +24,9 @@
             opacity: 1 !important;
             visibility: visible !important;
             transform: none !important;
-            background: #1e293b !important;
+            background: var(--bg-surface) !important;
+            border: 1.5px solid var(--border-control) !important;
+            color: var(--text-primary) !important;
             position: fixed !important;
             z-index: 9999 !important;
         }
@@ -46,9 +44,9 @@
         }
 
         .review-filter-btn {
-            border: 1px solid rgba(148, 163, 184, 0.35);
-            background: rgba(15, 23, 42, 0.35);
-            color: #cbd5e1;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-surface-alt);
+            color: var(--text-secondary);
             border-radius: 999px;
             padding: 0.35rem 0.8rem;
             font-size: 0.78rem;
@@ -56,22 +54,23 @@
         }
 
         .review-filter-btn.active {
-            border-color: rgba(34, 197, 94, 0.55);
-            background: rgba(34, 197, 94, 0.16);
-            color: #bbf7d0;
+            border-color: var(--status-green);
+            background: var(--status-green-soft);
+            color: var(--status-green-text);
         }
 
         .review-q-card {
-            background: rgba(15, 23, 42, 0.32);
-            border: 1px solid rgba(148, 163, 184, 0.2);
+            background: var(--bg-surface-alt);
+            border: 1px solid var(--border-subtle);
             border-radius: 0.75rem;
             padding: 0.9rem;
             margin-bottom: 0.75rem;
         }
 
         .review-answer-box {
-            background: rgba(2, 6, 23, 0.45);
-            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
             border-radius: 0.5rem;
             padding: 0.55rem 0.65rem;
             font-size: 0.85rem;
@@ -81,8 +80,9 @@
         }
 
         .review-answer-box.key {
-            border-color: rgba(34, 197, 94, 0.38);
-            background: rgba(34, 197, 94, 0.12);
+            border-color: var(--status-green);
+            background: var(--status-green-soft);
+            color: var(--status-green-text);
         }
 
         .review-mini-kpi {
@@ -93,23 +93,15 @@
         }
 
         .review-mini-kpi .item {
-            border: 1px solid rgba(148, 163, 184, 0.2);
+            border: 1px solid var(--border-subtle);
             border-radius: 0.65rem;
             padding: 0.55rem 0.6rem;
-            background: rgba(15, 23, 42, 0.3);
+            background: var(--bg-surface-alt);
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
-    <div class="app-container">
-        <!-- Sidebar - Loaded via JavaScript -->
-        <div id="sidebar-container"></div>
-
-        <!-- Toast Notifications Container -->
-        <div id="toast-container"></div>
-
-        <main class="main-content">
+{% block content %}
             <div class="page-header">
                 <h1 class="page-title"><i class="fas fa-chart-bar" style="color: var(--primary);"></i> Hasil Ujian</h1>
             </div>
@@ -121,9 +113,9 @@
             <div id="exam-cards-section" style="margin-bottom: 1.5rem;">
                 <div
                     style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
-                    <h3 style="margin: 0; font-size: 1rem; color: var(--text-secondary);">
-                        <i class="fas fa-bolt" style="color: var(--warning);"></i> Pilih Ujian
-                    </h3>
+                    <h2 style="margin: 0; font-size: 1.0625rem; color: var(--text-primary);">
+                        <i class="fas fa-bolt" style="color: var(--warning);" aria-hidden="true"></i> Pilih Ujian
+                    </h2>
                     <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
                         <!-- Bulk Selection Controls (hidden by default) -->
                         <div id="bulk-controls" style="display: none; gap: 0.5rem; align-items: center;">
@@ -161,13 +153,13 @@
 
             <!-- Active Exam Info Bar (shows after selection) -->
             <div id="active-exam-bar" class="card"
-                style="display: none; margin-bottom: 1rem; background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.1));">
+                style="display: none; margin-bottom: 1rem; background: var(--cta-primary-soft); border-color: var(--cta-primary-border);">
                 <div
                     style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                     <div style="display: flex; align-items: center; gap: 1rem;">
                         <div
                             style="width: 50px; height: 50px; background: var(--primary); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-file-alt" style="font-size: 1.25rem; color: white;"></i>
+                            <i class="fas fa-file-alt" style="font-size: 1.25rem; color: var(--on-accent);"></i>
                         </div>
                         <div>
                             <h3 id="active-exam-title" style="margin: 0;">-</h3>
@@ -181,13 +173,13 @@
                             <i class="fas fa-times"></i> Ganti Ujian
                         </button>
                         <button class="btn btn-sm" id="delete-results-btn" onclick="deleteAllResults()"
-                            style="background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">
+                            style="background: var(--status-red-soft); border-color: var(--status-red); color: var(--status-red-text);">
                             <i class="fas fa-trash-can"></i> Hapus Hasil
                         </button>
                         <div class="user-dropdown">
                             <button class="btn btn-secondary btn-sm" id="export-btn"
                                 onclick="toggleExportDropdown(this)"
-                                style="background: rgba(99, 102, 241, 0.2); border-color: rgba(99, 102, 241, 0.4); color: #a5b4fc;">
+                                style="background: var(--cta-primary-soft); border-color: var(--cta-primary-border); color: var(--cta-primary);">
                                 <i class="fas fa-download"></i> Export <i class="fas fa-chevron-down"
                                     style="font-size: 0.6rem;"></i>
                             </button>
@@ -206,8 +198,8 @@
                     </div>
                     <select id="status-filter" class="form-control" style="width: auto;">
                         <option value="">Semua Status</option>
-                        <option value="passed">✅ Lulus</option>
-                        <option value="failed">❌ Tidak Lulus</option>
+                        <option value="passed">Lulus</option>
+                        <option value="failed">Tidak Lulus</option>
                     </select>
                     <select id="sort-filter" class="form-control" style="width: auto;">
                         <option value="score-desc">Nilai Tertinggi</option>
@@ -250,7 +242,7 @@
                 </div>
             </div>
 
-            <div class="card" id="participation-summary-card" style="display: none; margin-bottom: 1rem; border-color: rgba(245, 158, 11, 0.28);">
+            <div class="card" id="participation-summary-card" style="display: none; margin-bottom: 1rem; border-color: var(--status-amber);">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
                     <div>
                         <h3 style="margin: 0 0 0.35rem 0; font-size: 1rem;">
@@ -274,7 +266,7 @@
                         </button>
                     </div>
                 </div>
-                <div id="participation-summary-warning" style="display: none; margin-top: 0.8rem; color: #fbbf24; font-size: 0.86rem;"></div>
+                <div id="participation-summary-warning" style="display: none; margin-top: 0.8rem; color: var(--status-amber-text); font-size: 0.86rem;"></div>
             </div>
 
             <div class="card" id="results-card" style="display: none;">
@@ -296,9 +288,9 @@
                     </table>
                 </div>
             </div>
-        </main>
-    </div>
+{% endblock %}
 
+{% block modals %}
     <!-- Detail Modal -->
     <div class="modal-overlay" id="detail-modal">
         <div class="modal" style="max-width: 600px;">
@@ -320,10 +312,9 @@
             <div id="review-content"></div>
         </div>
     </div>
+{% endblock %}
 
-    <script src="/static/js/api.js?v=20260310-results-review-v1"></script>
-    <script src="/static/js/auth.js"></script>
-    <script src="/static/js/sidebar-loader.js"></script>
+{% block scripts %}
     <script>
         if (!auth.requireAuth(['admin', 'developer', 'teacher', 'gurupengawas'])) {
             throw new Error('AUTH_REQUIRED');
@@ -377,16 +368,6 @@
         // DEPRECATED: Use formatWIB instead
         function formatDate(dateString) {
             return formatWIB(dateString);
-        }
-
-        function escapeHtml(value) {
-            if (value === null || value === undefined) return '';
-            return String(value)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
         }
 
         function slugifyFilename(value) {
@@ -453,11 +434,12 @@
                 position: fixed;
                 z-index: 99999;
                 display: block;
-                background: #1e293b;
-                border: 1px solid rgba(255, 255, 255, 0.1);
+                background: var(--bg-surface);
+                color: var(--text-primary);
+                border: 1px solid var(--border-subtle);
                 border-radius: 1rem;
                 padding: 0.5rem;
-                box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.6);
+                box-shadow: var(--shadow-md);
                 min-width: 200px;
                 opacity: 1;
                 visibility: visible;
@@ -472,33 +454,33 @@
             // Content
             dropdown.innerHTML = `
                 <a href="#" class="dropdown-item" onclick="exportResults('csv'); closeExportDropdownGlobal();">
-                    <i class="fas fa-file-csv" style="color: #22c55e;"></i> Export CSV
+                    <i class="fas fa-file-csv" style="color: var(--status-green);"></i> Export CSV
                 </a>
                 <a href="#" class="dropdown-item" onclick="exportResults('excel'); closeExportDropdownGlobal();">
-                    <i class="fas fa-file-excel" style="color: #10b981;"></i> Export Excel
+                    <i class="fas fa-file-excel" style="color: var(--status-green);"></i> Export Excel
                 </a>
                 <a href="#" class="dropdown-item" onclick="exportResults('pdf'); closeExportDropdownGlobal();">
-                    <i class="fas fa-file-pdf" style="color: #ef4444;"></i> Export PDF
+                    <i class="fas fa-file-pdf" style="color: var(--status-red);"></i> Export PDF
                 </a>
                 ${isPengawas ? '' : `
-                <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); margin: 0.5rem 0;"></div>
+                <div style="border-top: 1px solid var(--border-subtle); margin: 0.5rem 0;"></div>
                 <a href="#" class="dropdown-item" onclick="exportSummary(); closeExportDropdownGlobal();">
-                    <i class="fas fa-chart-pie" style="color: #8b5cf6;"></i> Statistik
+                    <i class="fas fa-chart-pie" style="color: var(--status-teal);"></i> Statistik
                 </a>`}
                 <a href="#" class="dropdown-item" onclick="printResults(); closeExportDropdownGlobal();">
-                    <i class="fas fa-print" style="color: #6366f1;"></i> Print
+                    <i class="fas fa-print" style="color: var(--cta-primary);"></i> Print
                 </a>
                 ${isPengawas ? '' : `
-                <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); margin: 0.5rem 0;"></div>
-                <div style="padding: 0.25rem 1rem; font-size: 0.75rem; color: #64748b; font-weight: 600;">EXPORT SOAL</div>
+                <div style="border-top: 1px solid var(--border-subtle); margin: 0.5rem 0;"></div>
+                <div style="padding: 0.25rem 1rem; font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">EXPORT SOAL</div>
                 <a href="#" class="dropdown-item" onclick="exportCurrentExamQuestions('pdf'); closeExportDropdownGlobal();">
-                    <i class="fas fa-file-pdf" style="color: #f97316;"></i> Soal PDF
+                    <i class="fas fa-file-pdf" style="color: var(--cta-primary);"></i> Soal PDF
                 </a>
                 <a href="#" class="dropdown-item" onclick="exportCurrentExamQuestions('docx'); closeExportDropdownGlobal();">
-                    <i class="fas fa-file-word" style="color: #3b82f6;"></i> Soal DOCX
+                    <i class="fas fa-file-word" style="color: var(--status-teal);"></i> Soal DOCX
                 </a>
                 <a href="#" class="dropdown-item" onclick="exportCurrentExamQuestions('excel'); closeExportDropdownGlobal();">
-                    <i class="fas fa-file-excel" style="color: #22c55e;"></i> Soal Excel
+                    <i class="fas fa-file-excel" style="color: var(--status-green);"></i> Soal Excel
                 </a>`}
             `;
 
@@ -568,7 +550,7 @@
                          data-exam-id="${exam.id}"
                          onclick="${checkboxMode ? `toggleExamSelection(${exam.id}, event)` : `selectExam(${exam.id})`}"
                          style="cursor: pointer; transition: all 0.3s ease;
-                                border: 2px solid ${isSelected ? '#6366f1' : (isArchived ? '#f59e0b' : 'transparent')};
+                                border: 2px solid ${isSelected ? 'var(--cta-primary)' : (isArchived ? 'var(--status-amber)' : 'transparent')};
                                 ${isArchived ? 'opacity: 0.9;' : ''}
                                 position: relative;">
                         ${checkboxMode ? `
@@ -581,7 +563,7 @@
                         ` : ''}
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
                             ${isArchived ?
-                        '<span class="badge badge-warning" style="font-size: 0.7rem;">📦 ARSIP</span>' :
+                        '<span class="badge badge-warning" style="font-size: 0.7rem;"><i class="fas fa-box-archive" aria-hidden="true"></i> ARSIP</span>' :
                         `<span class="badge badge-${status.class}" style="font-size: 0.7rem;">${status.label}</span>`
                     }
                             <i class="fas fa-chevron-right" style="color: var(--text-secondary); font-size: 0.75rem;"></i>
@@ -590,7 +572,7 @@
                         <div style="font-size: 0.75rem; color: var(--text-secondary);">
                             <div><i class="fas fa-clock" style="width: 14px;"></i> ${exam.duration_minutes} menit</div>
                             <div><i class="fas fa-check-circle" style="width: 14px;"></i> KKM: ${exam.passing_score || 70}</div>
-                            ${isArchived ? '<div style="color: #f59e0b;"><i class="fas fa-archive" style="width: 14px;"></i> Ujian dihapus</div>' : ''}
+                            ${isArchived ? '<div style="color: var(--status-amber);"><i class="fas fa-archive" style="width: 14px;"></i> Ujian dihapus</div>' : ''}
                         </div>
                     </div>
                 `;
@@ -671,10 +653,10 @@
             const isArchived = currentExam?.is_deleted === true;
             document.getElementById('active-exam-title').innerHTML = `
                 ${currentExam?.title || '-'}
-                ${isArchived ? '<span class="badge badge-warning" style="margin-left: 0.5rem; font-size: 0.7rem;">📦 ARSIP</span>' : ''}
+                ${isArchived ? '<span class="badge badge-warning" style="margin-left: 0.5rem; font-size: 0.7rem;"><i class="fas fa-box-archive" aria-hidden="true"></i> ARSIP</span>' : ''}
             `;
-            const subject = currentExam?.subject ? `📚 ${currentExam.subject}` : '';
-            const examType = currentExam?.exam_type ? `📋 ${currentExam.exam_type}` : '';
+            const subject = currentExam?.subject ? `<i class="fas fa-book" aria-hidden="true"></i> ${currentExam.subject}` : '';
+            const examType = currentExam?.exam_type ? `<i class="fas fa-clipboard-list" aria-hidden="true"></i> ${currentExam.exam_type}` : '';
             document.getElementById('active-exam-info').innerHTML = `
                 ${subject} ${subject && examType ? '|' : ''} ${examType}
                 ${(subject || examType) ? '|' : ''}
@@ -753,7 +735,7 @@
             const startedNotSubmitted = Number(summary.started_not_submitted_count || 0);
             const outsideTarget = Number(summary.submitted_outside_target_count || 0);
 
-            text.textContent = `Target ${target} siswa, submit valid ${submittedInTarget}, belum start ${notStarted}, sudah start belum submit ${startedNotSubmitted}.`;
+            text.textContent = `Target ${target} siswa, sudah mengumpulkan ${submittedInTarget}, belum mulai ${notStarted}, sudah mulai belum mengumpulkan ${startedNotSubmitted}.`;
             badges.innerHTML = `
                 <span class="badge badge-success">Submit: ${submittedInTarget}/${target}</span>
                 <span class="badge badge-warning">Belum Start: ${notStarted}</span>
@@ -889,32 +871,32 @@
 
                 const renderStatus = (q) => {
                     if (q.status === 'pending') {
-                        return '<span style="color: #f59e0b;">Menunggu</span>';
+                        return '<span style="color: var(--status-amber);">Menunggu</span>';
                     }
                     if (q.status === 'partial') {
-                        return '<span style="color: #f59e0b;">Parsial</span>';
+                        return '<span style="color: var(--status-amber);">Parsial</span>';
                     }
                     if (q.status === 'not_answered') {
                         return '<span style="color: var(--text-secondary);">- Kosong</span>';
                     }
                     if (q.status === 'correct' || q.is_correct === true) {
-                        return '<span style="color: var(--success);">✓ Benar</span>';
+                        return '<span style="color: var(--success);"><i class="fas fa-check" aria-hidden="true"></i> Benar</span>';
                     }
                     if (q.status === 'incorrect' || q.is_correct === false) {
-                        return '<span style="color: var(--danger);">✗ Salah</span>';
+                        return '<span style="color: var(--danger);"><i class="fas fa-xmark" aria-hidden="true"></i> Salah</span>';
                     }
 
                     // Backward-compatibility for old score_breakdown records without `status`
                     if (q.points_earned === null || q.points_earned === undefined) {
-                        return '<span style="color: #f59e0b;">Menunggu</span>';
+                        return '<span style="color: var(--status-amber);">Menunggu</span>';
                     }
                     return q.is_correct
-                        ? '<span style="color: var(--success);">✓ Benar</span>'
-                        : '<span style="color: var(--danger);">✗ Salah</span>';
+                        ? '<span style="color: var(--success);"><i class="fas fa-check" aria-hidden="true"></i> Benar</span>'
+                        : '<span style="color: var(--danger);"><i class="fas fa-xmark" aria-hidden="true"></i> Salah</span>';
                 };
 
                 const rows = metadata.score_breakdown.map((q, idx) => `
-                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <tr style="border-bottom: 1px solid var(--border-subtle);">
                         <td style="padding: 8px;">Q${idx + 1} <span style="font-size: 0.8em; color: var(--text-secondary);">(${q.question_type})</span></td>
                         <td style="padding: 8px; text-align: center;">
                             ${renderStatus(q)}
@@ -927,12 +909,12 @@
 
                 breakdownHtml = `
                     <div class="card" style="margin-top: 1rem;">
-                        <h4 style="margin-bottom: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem;">
+                        <h4 style="margin-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.5rem;">
                             Rincian Nilai Per Soal
                         </h4>
                         <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
                             <thead>
-                                <tr style="background: rgba(255,255,255,0.05); text-align: left;">
+                                <tr style="background: var(--bg-surface-alt); text-align: left;">
                                     <th style="padding: 8px;">Soal</th>
                                     <th style="padding: 8px; text-align: center;">Status</th>
                                     <th style="padding: 8px; text-align: right;">Poin</th>
@@ -942,7 +924,7 @@
                                 ${rows}
                             </tbody>
                             <tfoot>
-                                <tr style="border-top: 1px solid rgba(255,255,255,0.2); font-weight: bold;">
+                                <tr style="border-top: 1px solid var(--border-strong); font-weight: bold;">
                                     <td style="padding: 8px;">Total</td>
                                     <td style="padding: 8px;"></td>
                                     <td style="padding: 8px; text-align: right;">
@@ -957,7 +939,7 @@
 
             document.getElementById('detail-content').innerHTML = `
                 <div style="display: grid; gap: 1rem;">
-                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--dark-card); border-radius: 0.5rem;">
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-surface); border-radius: 0.5rem;">
                         <div class="user-avatar" style="width: 60px; height: 60px; font-size: 1.5rem;">${result.user.full_name.charAt(0)}</div>
                         <div>
                             <h3>${result.user.full_name}</h3>
@@ -1139,9 +1121,9 @@
 
                     <div class="review-mini-kpi">
                         <div class="item"><div style="font-size:0.72rem;color:var(--text-secondary);">Total Soal</div><div style="font-weight:700;font-size:1.05rem;">${summary.total_questions || 0}</div></div>
-                        <div class="item"><div style="font-size:0.72rem;color:var(--text-secondary);">Benar</div><div style="font-weight:700;font-size:1.05rem;color:#22c55e;">${summary.correct || 0}</div></div>
-                        <div class="item"><div style="font-size:0.72rem;color:var(--text-secondary);">Parsial</div><div style="font-weight:700;font-size:1.05rem;color:#f59e0b;">${summary.partial || 0}</div></div>
-                        <div class="item"><div style="font-size:0.72rem;color:var(--text-secondary);">Salah</div><div style="font-weight:700;font-size:1.05rem;color:#ef4444;">${summary.incorrect || 0}</div></div>
+                        <div class="item"><div style="font-size:0.72rem;color:var(--text-secondary);">Benar</div><div style="font-weight:700;font-size:1.05rem;color:var(--status-green);">${summary.correct || 0}</div></div>
+                        <div class="item"><div style="font-size:0.72rem;color:var(--text-secondary);">Parsial</div><div style="font-weight:700;font-size:1.05rem;color:var(--status-amber);">${summary.partial || 0}</div></div>
+                        <div class="item"><div style="font-size:0.72rem;color:var(--text-secondary);">Salah</div><div style="font-weight:700;font-size:1.05rem;color:var(--status-red);">${summary.incorrect || 0}</div></div>
                         <div class="item"><div style="font-size:0.72rem;color:var(--text-secondary);">Kosong</div><div style="font-weight:700;font-size:1.05rem;">${summary.unanswered || 0}</div></div>
                         <div class="item"><div style="font-size:0.72rem;color:var(--text-secondary);">Menunggu Nilai</div><div style="font-weight:700;font-size:1.05rem;">${summary.pending || 0}</div></div>
                     </div>
@@ -1325,29 +1307,29 @@
                     </xml>
                     <![endif]-->
                     <style>
-                        body { font-family: 'Arial', sans-serif; }
-                        .header-title { font-size: 16pt; font-weight: bold; text-align: center; margin-bottom: 4px; color:#0f172a; }
-                        .header-sub { font-size: 10pt; text-align: center; margin-bottom: 14px; color:#334155; }
+                        body { font-family: 'Arial', sans-serif; color: #1E201E; }
+                        .header-title { font-size: 16pt; font-weight: bold; text-align: center; margin-bottom: 4px; color:#1E201E; }
+                        .header-sub { font-size: 10pt; text-align: center; margin-bottom: 14px; color:#57534E; }
                         table { border-collapse: collapse; width: 100%; margin-top: 20px; }
                         th {
-                            background-color: #0f172a;
-                            color: white;
-                            border: 1px solid #000000;
+                            background-color: #1E201E;
+                            color: #FFFFFF;
+                            border: 1px solid #1E201E;
                             padding: 8px;
                             text-align: center;
                             vertical-align: middle;
                             font-weight: bold;
                         }
                         td {
-                            border: 1px solid #000000;
+                            border: 1px solid #1E201E;
                             padding: 8px;
                             vertical-align: middle;
                         }
                         .center { text-align: center; }
                         .right { text-align: right; }
-                        .lulus { color: #006100; background-color: #C6EFCE; font-weight: bold; text-align: center; }
-                        .tidak-lulus { color: #9C0006; background-color: #FFC7CE; font-weight: bold; text-align: center; }
-                        .score { font-weight: bold; text-align: center; color:#0f172a; }
+                        .lulus { color: #15803D; background-color: #DCFCE7; font-weight: bold; text-align: center; }
+                        .tidak-lulus { color: #991B1B; background-color: #FEE2E2; font-weight: bold; text-align: center; }
+                        .score { font-weight: bold; text-align: center; color:#1E201E; }
                     </style>
                 </head>
                 <body>
@@ -1670,19 +1652,19 @@
                 : '';
             let html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Soal Ujian - ${escapeHtml(exam.title)}</title>
             <style>
-                body { font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.6; padding: 1.8rem; color:#0f172a; }
+                body { font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.6; padding: 1.8rem; color:#1E201E; }
                 .header-table { width:100%; border-collapse: collapse; margin-bottom: 1rem; }
                 .header-table td { vertical-align: middle; border: none; }
                 .header-title { text-align:center; font-size: 16pt; font-weight: bold; margin: 0; }
-                .header-sub { text-align:center; font-size: 10.5pt; margin: 0.1rem 0; color:#334155; }
-                .meta { margin-bottom: 1.2rem; padding: 0.8rem 1rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; }
+                .header-sub { text-align:center; font-size: 10.5pt; margin: 0.1rem 0; color:#57534E; }
+                .meta { margin-bottom: 1.2rem; padding: 0.8rem 1rem; background: #FAF8F5; border: 1px solid #E8E3DA; border-radius: 8px; }
                 .meta-item { margin-bottom: 0.25rem; }
                 .meta-label { font-weight: bold; display: inline-block; width: 150px; }
-                .question { margin-bottom: 1rem; padding: 0.8rem; border:1px solid #cbd5e1; border-radius: 8px; page-break-inside: avoid; }
+                .question { margin-bottom: 1rem; padding: 0.8rem; border:1px solid #E8E3DA; border-radius: 8px; page-break-inside: avoid; }
                 .q-title { font-weight:bold; margin-bottom:0.3rem; }
-                .q-type { color:#475569; font-size: 10pt; }
+                .q-type { color:#57534E; font-size: 10pt; }
                 .opt-row { margin-left: 1rem; font-size: 10.5pt; margin-bottom: 0.18rem; }
-                .answer-key { margin-top:0.45rem; font-size:10.5pt; padding: 0.4rem 0.55rem; background:#ecfdf5; border:1px solid #86efac; border-radius: 6px; }
+                .answer-key { margin-top:0.45rem; font-size:10.5pt; padding: 0.4rem 0.55rem; background:#DCFCE7; border:1px solid #16A34A; border-radius: 6px; }
                 @media print { body { padding: 0; } }
             </style></head><body>
             <table class="header-table">
@@ -1710,7 +1692,7 @@
                     <div class="question">
                         <div class="q-title">Soal ${idx + 1} <span class="q-type">(${escapeHtml(getQuestionTypeName(q.question_type))})</span></div>
                         <div>${escapeHtml(q.question_text || '-')}</div>
-                        ${(q.stimulus || '').trim() ? `<div style="margin-top:0.3rem; color:#475569; font-size:10pt;"><strong>Stimulus:</strong> ${escapeHtml(q.stimulus)}</div>` : ''}
+                        ${(q.stimulus || '').trim() ? `<div style="margin-top:0.3rem; color:#57534E; font-size:10pt;"><strong>Stimulus:</strong> ${escapeHtml(q.stimulus)}</div>` : ''}
                         <div style="margin-top:0.4rem;">
                             ${renderQuestionOptionsHtml(q)}
                         </div>
@@ -1751,18 +1733,18 @@
                 : '';
             let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
             <head><meta charset="utf-8"><style>
-            body{font-family:Arial,sans-serif;}
+            body{font-family:Arial,sans-serif;color:#1E201E;}
             table{border-collapse:collapse;}
-            th,td{border:1px solid #000;padding:8px;vertical-align:top;}
-            th{background:#0f172a;color:white;font-weight:bold;}
-            .key{background:#ecfdf5;}
+            th,td{border:1px solid #1E201E;padding:8px;vertical-align:top;}
+            th{background:#1E201E;color:#FFFFFF;font-weight:bold;}
+            .key{background:#DCFCE7;}
             </style></head><body>
             <table style="border:none; width:100%; margin-bottom:10px;">
                 <tr>
                     <td style="border:none; width:80px; text-align:center;">${logoHtml}</td>
                     <td style="border:none;">
                         <div style="font-size:14pt;font-weight:bold;">${EXPORT_BRANDING.schoolName}</div>
-                        <div style="font-size:10pt;color:#334155;">${EXPORT_BRANDING.reportSubtitle}</div>
+                        <div style="font-size:10pt;color:#57534E;">${EXPORT_BRANDING.reportSubtitle}</div>
                         <div style="font-size:11pt;font-weight:bold;">DAFTAR SOAL DAN KUNCI JAWABAN</div>
                     </td>
                 </tr>
@@ -1821,7 +1803,7 @@
 
             // Use native confirm for better reliability
             const confirmed = confirm(
-                `⚠️ HAPUS SEMUA HASIL UJIAN\n\n` +
+                `HAPUS SEMUA HASIL UJIAN\n\n` +
                 `Hapus semua ${totalResults} hasil ujian untuk "${examTitle}"?\n\n` +
                 `Tindakan ini tidak dapat dibatalkan!`
             );
@@ -1953,7 +1935,7 @@
 
             const count = selectedExamIds.size;
             const confirmed = confirm(
-                `⚠️ HAPUS ${count} UJIAN\n\n` +
+                `HAPUS ${count} UJIAN\n\n` +
                 `Anda akan menghapus ${count} ujian beserta semua hasil ujian di dalamnya.\n\n` +
                 `Tindakan ini tidak dapat dibatalkan!\n\n` +
                 `Lanjutkan?`
@@ -2036,10 +2018,4 @@
 
         loadExams();
     </script>
-
-    <!-- Modern Modals Library (Standalone) -->
-    <script src="/static/js/modern-modals.js?v=20260306-phase10"></script>
-    <script src="/static/js/universal-modal-fix.js"></script>
-</body>
-
-</html>
+{% endblock %}

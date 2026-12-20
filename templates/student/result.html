@@ -1,67 +1,146 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#F7F7F7">
+    <script>
+      try {
+        var savedTheme = localStorage.getItem('siab1_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+          document.documentElement.dataset.theme = 'dark';
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) themeMeta.setAttribute('content', '#0F1F10');
+        }
+      } catch (_) {}
+    </script>
     <title>Hasil Ujian - SIAB1</title>
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/student.css">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/student.css?v=20261127-ui6">
 </head>
 
 <body>
-    <div class="student-container">
-        <div class="card" style="max-width: 600px; margin: 2rem auto; text-align: center;">
-            <div id="result-icon" style="margin-bottom: 1rem;">
-                <i class="fas fa-trophy" style="font-size: 5rem; color: var(--warning);"></i>
-            </div>
-
-            <h1 style="margin-bottom: 0.5rem;" id="result-title">Ujian Selesai!</h1>
-            <p id="result-metadata" style="color: var(--text-secondary); margin-bottom: 0.5rem; display: none;">
-                📚 <span id="result-subject"></span> • 📋 <span id="result-exam-type"></span>
-            </p>
-            <p style="color: var(--text-secondary); margin-bottom: 2rem;" id="result-subtitle">Berikut hasil ujian Anda
-            </p>
-
-            <div class="result-circle" id="result-circle">
-                <div class="result-score" id="score">0</div>
-                <div style="color: var(--text-secondary);">Nilai</div>
-            </div>
-
-            <div id="result-status" style="margin-bottom: 2rem;">
-                <span class="badge badge-success" style="font-size: 1.25rem; padding: 0.75rem 1.5rem;">🎉 LULUS</span>
-            </div>
-
-            <div class="card" style="background: var(--dark-card); margin-bottom: 2rem;">
-                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; text-align: center;">
-                    <div>
-                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--success);" id="correct-count">0
-                        </div>
-                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Benar</div>
-                    </div>
-                    <div>
-                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--danger);" id="wrong-count">0</div>
-                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Salah</div>
-                    </div>
-                    <div>
-                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--text-secondary);"
-                            id="total-count">0</div>
-                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Total Soal</div>
-                    </div>
+    <main class="student-container">
+        <header class="student-header">
+            <div class="logo">
+                <span class="school-logo-badge">
+                    <img src="/static/img/logo-man1.jpeg" alt="Logo MAN 1 Rokan Hulu" width="32" height="32">
+                </span>
+                <div class="logo-copy">
+                    <span class="login-brand-title">SIAB1 · MAN 1 Rokan Hulu</span>
+                    <span class="logo-sub">Tanda Terima Hasil Ujian</span>
                 </div>
             </div>
+            <div class="header-actions">
+                <button type="button" id="theme-toggle" class="btn btn-secondary btn-sm theme-toggle-btn theme-icon-btn"
+                    aria-pressed="false" aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
+                    <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/>
+                    </svg>
+                    <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                    </svg>
+                    <span>Mode Gelap</span>
+                </button>
+            </div>
+        </header>
 
-            <a href="/student/dashboard.html" class="btn btn-primary btn-block">
-                <i class="fas fa-house"></i> Kembali ke Dashboard
-            </a>
-        </div>
-    </div>
+        <section class="result-split-card result-card" aria-labelledby="result-title">
+            <div class="result-pane-main">
+                <div id="result-icon" class="result-icon">
+                    <i class="fas fa-trophy" style="color: var(--action-primary);" aria-hidden="true"></i>
+                </div>
 
-    <script src="/static/js/api.js?v=20260306-phase4"></script>
-    <script src="/static/js/auth.js?v=20260226-hotfix1"></script>
+                <h1 class="result-title" id="result-title">Hasil Ujian</h1>
+                <p id="result-metadata" class="result-metadata">
+                    <span id="result-subject"></span> · <span id="result-exam-type"></span>
+                </p>
+                <p class="result-subtitle" id="result-subtitle">Ringkasan pengerjaan asesmen Anda</p>
+
+                <div class="result-circle" id="result-circle">
+                    <div class="result-score tabular" id="score">0</div>
+                    <div class="result-score-label">Nilai</div>
+                </div>
+
+                <div id="result-status" class="result-status">
+                    <span class="badge badge-success result-status-badge">LULUS</span>
+                </div>
+
+                <div class="result-stats-card">
+                    <div class="result-stats-grid">
+                        <div>
+                            <div class="result-stat-value result-stat-value--success tabular" id="correct-count">0</div>
+                            <div class="result-stat-label">Benar</div>
+                        </div>
+                        <div>
+                            <div class="result-stat-value result-stat-value--danger tabular" id="wrong-count">0</div>
+                            <div class="result-stat-label">Salah</div>
+                        </div>
+                        <div>
+                            <div class="result-stat-value result-stat-value--total tabular" id="total-count">0</div>
+                            <div class="result-stat-label">Total Soal</div>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="/student/dashboard.html" class="btn btn-primary btn-lg btn-block">
+                    <i class="fas fa-house" aria-hidden="true"></i> Kembali ke Dashboard
+                </a>
+            </div>
+
+            <aside class="split-pane-aside" aria-label="Apresiasi selesai ujian">
+                <img class="mascot-img-lg" src="/static/img/serindit-mascot.svg" alt="Maskot Burung Serindit Melayu Riau" width="132" height="132">
+                <h2 class="aside-heading">Sesi Asesmen Ditutup</h2>
+                <span class="badge badge-success">Jawaban Tersimpan di Server</span>
+                <p class="aside-caption">Terima kasih telah mengerjakan ujian dengan tertib dan jujur. Nilai resmi dapat ditinjau kembali bersama guru mata pelajaran.</p>
+            </aside>
+        </section>
+    </main>
+
+    <script src="/static/js/api.js?v=20261127-ui6"></script>
+    <script src="/static/js/auth.js?v=20261127-ui6"></script>
     <script>
+        (function initResultThemeToggle() {
+            const toggleBtn = document.getElementById('theme-toggle');
+            const themeMeta = document.querySelector('meta[name="theme-color"]');
+            if (!toggleBtn) return;
+
+            function syncThemeUI(isDark) {
+                toggleBtn.setAttribute('aria-pressed', String(isDark));
+                const labelText = isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
+                toggleBtn.setAttribute('aria-label', labelText);
+                toggleBtn.title = labelText;
+                const label = toggleBtn.querySelector('span');
+                if (label) {
+                    label.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+                }
+                if (themeMeta) {
+                    themeMeta.setAttribute('content', isDark ? '#0F1F10' : '#F7F7F7');
+                }
+            }
+
+            const initialDark = document.documentElement.dataset.theme === 'dark';
+            syncThemeUI(initialDark);
+
+            toggleBtn.addEventListener('click', () => {
+                const nextDark = document.documentElement.dataset.theme !== 'dark';
+                const nextTheme = nextDark ? 'dark' : 'light';
+                document.documentElement.dataset.theme = nextTheme;
+                try {
+                    localStorage.setItem('siab1_theme', nextTheme);
+                } catch (_) {}
+                syncThemeUI(nextDark);
+                window.dispatchEvent(new CustomEvent('siab:theme-change', { detail: { theme: nextTheme } }));
+            });
+        })();
+
         // Get result from session storage
         const result = JSON.parse(sessionStorage.getItem('exam_result'));
 
@@ -90,12 +169,12 @@
 
             if (result.passed) {
                 circle.classList.add('passed');
-                status.innerHTML = '<span class="badge badge-success" style="font-size: 1.25rem; padding: 0.75rem 1.5rem;">🎉 LULUS</span>';
-                icon.innerHTML = '<i class="fas fa-trophy" style="font-size: 5rem; color: var(--warning);"></i>';
+                status.innerHTML = '<span class="badge badge-success result-status-badge">LULUS</span>';
+                icon.innerHTML = '<i class="fas fa-trophy" style="color: var(--action-primary);" aria-hidden="true"></i>';
             } else {
                 circle.classList.add('failed');
-                status.innerHTML = '<span class="badge badge-danger" style="font-size: 1.25rem; padding: 0.75rem 1.5rem;">TIDAK LULUS</span>';
-                icon.innerHTML = '<i class="fas fa-circle-xmark" style="font-size: 5rem; color: var(--danger);"></i>';
+                status.innerHTML = '<span class="badge badge-danger result-status-badge">TIDAK LULUS</span>';
+                icon.innerHTML = '<i class="fas fa-circle-xmark" style="color: var(--text-danger);" aria-hidden="true"></i>';
             }
 
             // Clear session storage

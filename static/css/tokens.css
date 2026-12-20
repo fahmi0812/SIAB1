@@ -1,0 +1,606 @@
+@layer reset, tokens, base, components, utilities;
+
+@layer tokens {
+  :root {
+    /* ==========================================================
+       SIAB1 Design Tokens — MAN 1 Rokan Hulu
+       Light Default (#F7F7F7/#FFFFFF/#17592F/#F6E016)
+       + Dark Forest 1:1 (#0F1F10/#162A17/#6DC484)
+       Static tokens, flat hairline surfaces, system typography
+       ========================================================== */
+
+    /* --- Color Primitives: Light (MAN 1 Default) --- */
+    --color-canvas-light: #F7F7F7;
+    --color-surface-light: #FFFFFF;
+    --color-surface-alt-light: #EBEBEB;
+    --color-surface-hover-light: #E2E7E4;
+    --color-border-light: rgba(13, 42, 28, 0.16);
+    --color-border-strong-light: #5F6B64;
+    --color-border-disabled-light: #7A8880;
+
+    --color-text-main-light: #0D2A1C;
+    --color-text-muted-light: #36463E;
+    --color-text-subtle-light: #36463E;
+    --color-text-disabled-light: #36463E;
+
+    --color-accent-light: #17592F;
+    --color-accent-bright-light: #17592F;
+    --color-accent-hover-light: #104222;
+    --color-accent-soft-light: rgba(23, 89, 47, 0.07);
+    --color-accent-border-light: #0D2A1C;
+    --color-on-accent-light: #FFFFFF;
+
+    --color-accent2-light: #F6E016;
+    --color-on-accent2-light: #0D2A1C;
+
+    --color-streak-bg-light: #F6E016;
+    --color-streak-ink-light: #0D2A1C;
+    --color-streak-border-light: #0D2A1C;
+
+    --color-hadir-bg-light: #C3EDCE;
+    --color-hadir-ink-light: #0D2A1C;
+    --color-telat-bg-light: #F6E016;
+    --color-telat-ink-light: #0D2A1C;
+    --color-telat-border-light: #0D2A1C;
+    --color-izin-bg-light: #D7E8F7;
+    --color-izin-ink-light: #0D2A1C;
+    --color-sakit-bg-light: #E4E1EB;
+    --color-sakit-ink-light: #0D2A1C;
+    --color-alpa-bg-light: #991B1B;
+    --color-alpa-ink-light: #FFFFFF;
+
+    --color-success-light: #17592F;
+    --color-success-soft-light: #C3EDCE;
+    --color-success-text-light: #0D2A1C;
+
+    --color-warning-light: #92400E;
+    --color-warning-soft-light: #F6E016;
+    --color-warning-text-light: #0D2A1C;
+
+    --color-danger-light: #991B1B;
+    --color-danger-soft-light: rgba(153, 27, 27, 0.07);
+    --color-danger-text-light: #991B1B;
+
+    --color-info-light: #1E4970;
+    --color-info-soft-light: #D7E8F7;
+    --color-info-text-light: #0D2A1C;
+
+    --color-telat-tint-light: rgba(246, 224, 22, 0.16);
+    --color-izin-tint-light: rgba(215, 232, 247, 0.45);
+    --color-overlay-light: rgba(13, 42, 28, 0.55);
+    --color-tactile-edge-light: #0D2A1C;
+
+    /* --- Color Primitives: Dark Forest (1:1 Opt-in Mode) --- */
+    --color-canvas-dark: #0F1F10;
+    --color-surface-dark: #162A17;
+    --color-surface-alt-dark: #1F3821;
+    --color-surface-hover-dark: #274329;
+    --color-border-dark: rgba(255, 255, 255, 0.18);
+    --color-border-strong-dark: #9AA39A;
+    --color-border-disabled-dark: #556657;
+
+    --color-text-main-dark: #FFFFFF;
+    --color-text-muted-dark: #C4D2C5;
+    --color-text-subtle-dark: #C4D2C5;
+    --color-text-disabled-dark: #9FB0A1;
+
+    --color-accent-dark: #6DC484;
+    --color-accent-bright-dark: #82D197;
+    --color-accent-hover-dark: #82D197;
+    --color-accent-soft-dark: rgba(109, 196, 132, 0.10);
+    --color-accent-border-dark: #0F1F10;
+    --color-on-accent-dark: #06140A;
+
+    --color-accent2-dark: #F6E016;
+    --color-on-accent2-dark: #0F1F10;
+
+    --color-streak-bg-dark: #2A230D;
+    --color-streak-ink-dark: #FDE68A;
+    --color-streak-border-dark: #C8A83B;
+
+    --color-hadir-bg-dark: #17592F;
+    --color-hadir-ink-dark: #FFFFFF;
+    --color-telat-bg-dark: #2A230D;
+    --color-telat-ink-dark: #FDE68A;
+    --color-telat-border-dark: #D4AF37;
+    --color-izin-bg-dark: #1E4970;
+    --color-izin-ink-dark: #FFFFFF;
+    --color-sakit-bg-dark: #4A435C;
+    --color-sakit-ink-dark: #FFFFFF;
+    --color-alpa-bg-dark: #991B1B;
+    --color-alpa-ink-dark: #FFFFFF;
+
+    --color-success-dark: #6DC484;
+    --color-success-soft-dark: #17592F;
+    --color-success-text-dark: #FFFFFF;
+
+    --color-warning-dark: #FDE68A;
+    --color-warning-soft-dark: #2A230D;
+    --color-warning-text-dark: #FDE68A;
+
+    --color-danger-dark: #FFA8A0;
+    --color-danger-soft-dark: rgba(255, 168, 160, 0.12);
+    --color-danger-text-dark: #FFA8A0;
+
+    --color-info-dark: #93C5FD;
+    --color-info-soft-dark: #1E4970;
+    --color-info-text-dark: #FFFFFF;
+
+    --color-telat-tint-dark: rgba(212, 175, 55, 0.14);
+    --color-izin-tint-dark: rgba(30, 73, 112, 0.28);
+    --color-overlay-dark: rgba(15, 31, 16, 0.72);
+    --color-tactile-edge-dark: #0F1F10;
+
+    /* --- Default Viewport Color Scheme (Light Default) --- */
+    color-scheme: light;
+
+    /* --- Canonical MAN 1 Semantic Tokens (light-dark()) --- */
+    --bg-ground: light-dark(var(--color-canvas-light), var(--color-canvas-dark));
+    --bg-surface: light-dark(var(--color-surface-light), var(--color-surface-dark));
+    --bg-raised: light-dark(var(--color-surface-alt-light), var(--color-surface-alt-dark));
+    --bg-surface-hover: light-dark(var(--color-surface-hover-light), var(--color-surface-hover-dark));
+
+    --text-primary: light-dark(var(--color-text-main-light), var(--color-text-main-dark));
+    --text-muted: light-dark(var(--color-text-muted-light), var(--color-text-muted-dark));
+    --text-disabled: light-dark(var(--color-text-disabled-light), var(--color-text-disabled-dark));
+    --text-danger: light-dark(var(--color-danger-text-light), var(--color-danger-text-dark));
+
+    --action-primary: light-dark(var(--color-accent-light), var(--color-accent-dark));
+    --action-primary-hover: light-dark(var(--color-accent-hover-light), var(--color-accent-hover-dark));
+    --on-action-primary: light-dark(var(--color-on-accent-light), var(--color-on-accent-dark));
+
+    --accent-cheer: light-dark(var(--color-accent2-light), var(--color-accent2-dark));
+    --on-accent-cheer: light-dark(var(--color-on-accent2-light), var(--color-on-accent2-dark));
+    --streak-bg: light-dark(var(--color-streak-bg-light), var(--color-streak-bg-dark));
+    --streak-ink: light-dark(var(--color-streak-ink-light), var(--color-streak-ink-dark));
+    --streak-border: light-dark(var(--color-streak-border-light), var(--color-streak-border-dark));
+
+    --status-hadir-bg: light-dark(var(--color-hadir-bg-light), var(--color-hadir-bg-dark));
+    --status-hadir-ink: light-dark(var(--color-hadir-ink-light), var(--color-hadir-ink-dark));
+    --status-telat-bg: light-dark(var(--color-telat-bg-light), var(--color-telat-bg-dark));
+    --status-telat-ink: light-dark(var(--color-telat-ink-light), var(--color-telat-ink-dark));
+    --status-telat-border: light-dark(var(--color-telat-border-light), var(--color-telat-border-dark));
+    --status-izin-bg: light-dark(var(--color-izin-bg-light), var(--color-izin-bg-dark));
+    --status-izin-ink: light-dark(var(--color-izin-ink-light), var(--color-izin-ink-dark));
+    --status-sakit-bg: light-dark(var(--color-sakit-bg-light), var(--color-sakit-bg-dark));
+    --status-sakit-ink: light-dark(var(--color-sakit-ink-light), var(--color-sakit-ink-dark));
+    --status-alpa-bg: light-dark(var(--color-alpa-bg-light), var(--color-alpa-bg-dark));
+    --status-alpa-ink: light-dark(var(--color-alpa-ink-light), var(--color-alpa-ink-dark));
+
+    --bg-danger-tint: light-dark(var(--color-danger-soft-light), var(--color-danger-soft-dark));
+    --bg-accent-tint: light-dark(var(--color-accent-soft-light), var(--color-accent-soft-dark));
+    --bg-telat-tint: light-dark(var(--color-telat-tint-light), var(--color-telat-tint-dark));
+    --bg-izin-tint: light-dark(var(--color-izin-tint-light), var(--color-izin-tint-dark));
+
+    --border-subtle: light-dark(var(--color-border-light), var(--color-border-dark));
+    --border-control: light-dark(var(--color-border-strong-light), var(--color-border-strong-dark));
+    --border-disabled: light-dark(var(--color-border-disabled-light), var(--color-border-disabled-dark));
+    --tactile-edge-primary: light-dark(var(--color-tactile-edge-light), var(--color-tactile-edge-dark));
+    --backdrop-scrim: light-dark(var(--color-overlay-light), var(--color-overlay-dark));
+
+    /* --- Legacy Semantic Tokens (Mapped 1:1 to Canonical MAN 1) --- */
+    --bg-main: var(--bg-ground);
+    --bg-surface-alt: var(--bg-raised);
+
+    --border-strong: var(--border-control);
+    --border: var(--border-subtle);
+
+    --text-secondary: var(--text-muted);
+
+    --cta-primary: var(--action-primary);
+    --cta-primary-bright: light-dark(var(--color-accent-bright-light), var(--color-accent-bright-dark));
+    --cta-primary-hover: var(--action-primary-hover);
+    --cta-primary-soft: var(--bg-accent-tint);
+    --cta-primary-border: var(--tactile-edge-primary);
+    --on-accent: var(--on-action-primary);
+    --color-on-accent: var(--on-action-primary);
+
+    --accent-2: var(--accent-cheer);
+    --accent: var(--action-primary);
+    --accent-secondary: var(--accent-cheer);
+
+    --status-green: light-dark(var(--color-success-light), var(--color-success-dark));
+    --status-green-soft: var(--status-hadir-bg);
+    --status-green-text: var(--status-hadir-ink);
+
+    --status-amber: light-dark(var(--color-warning-light), var(--color-warning-dark));
+    --status-amber-soft: var(--status-telat-bg);
+    --status-amber-text: var(--status-telat-ink);
+
+    --status-red: light-dark(var(--color-danger-light), var(--color-danger-dark));
+    --status-red-soft: var(--bg-danger-tint);
+    --status-red-text: var(--text-danger);
+
+    --status-teal: light-dark(var(--color-info-light), var(--color-info-dark));
+    --status-teal-soft: var(--status-izin-bg);
+    --status-teal-text: var(--status-izin-ink);
+
+    --overlay-bg: var(--backdrop-scrim);
+
+    /* --- Browser UI Theming --- */
+    accent-color: var(--action-primary);
+    scrollbar-color: var(--border-control) var(--bg-ground);
+    scrollbar-width: thin;
+
+    /* --- Backward Compatibility Aliases (100% Preserved) --- */
+    --primary: var(--action-primary);
+    --primary-hover: var(--action-primary-hover);
+    --primary-dark: var(--action-primary-hover);
+    --primary-light: var(--cta-primary-bright);
+    --secondary: var(--status-teal);
+
+    --success: var(--status-green);
+    --warning: var(--status-amber);
+    --warning-light: var(--status-amber-soft);
+    --danger: var(--status-red);
+    --danger-light: var(--status-red-soft);
+    --info: var(--status-teal);
+
+    --color-primary: var(--action-primary);
+    --color-success: var(--status-green);
+    --color-warning: var(--status-amber);
+    --color-danger: var(--status-red);
+    --color-info: var(--status-teal);
+
+    --bg-primary: var(--bg-ground);
+    --bg-canvas: var(--bg-ground);
+    --bg-card: var(--bg-surface);
+    --card-bg: var(--bg-surface);
+    --bg-input: var(--bg-surface);
+    --bg-hover: var(--bg-surface-hover);
+    --bg-secondary: var(--bg-raised);
+    --bg-tertiary: var(--bg-raised);
+    --bg-surface-elevated: var(--bg-raised);
+    --surface-elevated: var(--bg-raised);
+    --border-color: var(--border-subtle);
+
+    /* --- Typography (Operate-Mode: system-ui + ui-monospace) --- */
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-display: var(--font-sans);
+    --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 1.875rem;
+
+    /* --- Spacing Scale (4px base) --- */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+
+    /* --- Radius (MAN 1 Flat Hairline Scale) --- */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-card: 16px;
+    --radius-xl: 16px;
+    --radius-pill: 999px;
+    --radius-full: 999px;
+
+    /* --- Elevation (Zero Decorative Drop-Shadow) --- */
+    --shadow-xs: none;
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+    --edge-lip: none;
+
+    --shadow: none;
+    --shadow-hover: none;
+    --shadow-primary: none;
+    --focus-ring: none;
+
+    /* --- Layout & Motion --- */
+    --sidebar-width: 260px;
+    --sidebar-padding: var(--space-3);
+    --container-sm: 640px;
+    --container-md: 768px;
+    --container-lg: 1024px;
+    --container-xl: 1280px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+    --ease-press: cubic-bezier(0.2, 0, 0, 1);
+    --dur-press: 120ms;
+    --transition-fast: 120ms cubic-bezier(0.2, 0, 0, 1);
+    --transition-base: 160ms cubic-bezier(0.2, 0, 0, 1);
+    --transition-normal: 200ms cubic-bezier(0.2, 0, 0, 1);
+    --transition-smooth: 220ms cubic-bezier(0.2, 0, 0, 1);
+
+    /* --- Adaptive Touch Target (WCAG 2.5.5 >= 44px) --- */
+    --target-size: 44px;
+  }
+
+  @media (pointer: coarse) {
+    :root {
+      --target-size: 44px;
+    }
+  }
+
+  /* --- Opt-in Dark Forest & Auto Theme Modes --- */
+  :root[data-theme="dark"],
+  :root.dark,
+  html.dark,
+  body.dark {
+    color-scheme: dark;
+  }
+
+  :root[data-theme="light"],
+  :root.light,
+  html.light,
+  body.light {
+    color-scheme: light;
+  }
+
+  :root[data-theme="auto"] {
+    color-scheme: light dark;
+  }
+
+  /* --- Fallback for Legacy Browsers / Android WebView (< Chrome 123, minSdk 26) --- */
+  @supports not (color: light-dark(#fff, #000)) {
+    :root {
+      --bg-ground: var(--color-canvas-light);
+      --bg-surface: var(--color-surface-light);
+      --bg-raised: var(--color-surface-alt-light);
+      --bg-surface-hover: var(--color-surface-hover-light);
+
+      --text-primary: var(--color-text-main-light);
+      --text-muted: var(--color-text-muted-light);
+      --text-disabled: var(--color-text-disabled-light);
+      --text-danger: var(--color-danger-text-light);
+
+      --action-primary: var(--color-accent-light);
+      --action-primary-hover: var(--color-accent-hover-light);
+      --on-action-primary: var(--color-on-accent-light);
+
+      --accent-cheer: var(--color-accent2-light);
+      --on-accent-cheer: var(--color-on-accent2-light);
+      --streak-bg: var(--color-streak-bg-light);
+      --streak-ink: var(--color-streak-ink-light);
+      --streak-border: var(--color-streak-border-light);
+
+      --status-hadir-bg: var(--color-hadir-bg-light);
+      --status-hadir-ink: var(--color-hadir-ink-light);
+      --status-telat-bg: var(--color-telat-bg-light);
+      --status-telat-ink: var(--color-telat-ink-light);
+      --status-telat-border: var(--color-telat-border-light);
+      --status-izin-bg: var(--color-izin-bg-light);
+      --status-izin-ink: var(--color-izin-ink-light);
+      --status-sakit-bg: var(--color-sakit-bg-light);
+      --status-sakit-ink: var(--color-sakit-ink-light);
+      --status-alpa-bg: var(--color-alpa-bg-light);
+      --status-alpa-ink: var(--color-alpa-ink-light);
+
+      --bg-danger-tint: var(--color-danger-soft-light);
+      --bg-accent-tint: var(--color-accent-soft-light);
+      --bg-telat-tint: var(--color-telat-tint-light);
+      --bg-izin-tint: var(--color-izin-tint-light);
+
+      --border-subtle: var(--color-border-light);
+      --border-control: var(--color-border-strong-light);
+      --border-disabled: var(--color-border-disabled-light);
+      --tactile-edge-primary: var(--color-tactile-edge-light);
+      --backdrop-scrim: var(--color-overlay-light);
+
+      --cta-primary-bright: var(--color-accent-bright-light);
+      --status-green: var(--color-success-light);
+      --status-amber: var(--color-warning-light);
+      --status-red: var(--color-danger-light);
+      --status-teal: var(--color-info-light);
+    }
+
+    :root[data-theme="dark"],
+    :root.dark,
+    html.dark,
+    body.dark {
+      --bg-ground: var(--color-canvas-dark);
+      --bg-surface: var(--color-surface-dark);
+      --bg-raised: var(--color-surface-alt-dark);
+      --bg-surface-hover: var(--color-surface-hover-dark);
+
+      --text-primary: var(--color-text-main-dark);
+      --text-muted: var(--color-text-muted-dark);
+      --text-disabled: var(--color-text-disabled-dark);
+      --text-danger: var(--color-danger-text-dark);
+
+      --action-primary: var(--color-accent-dark);
+      --action-primary-hover: var(--color-accent-hover-dark);
+      --on-action-primary: var(--color-on-accent-dark);
+
+      --accent-cheer: var(--color-accent2-dark);
+      --on-accent-cheer: var(--color-on-accent2-dark);
+      --streak-bg: var(--color-streak-bg-dark);
+      --streak-ink: var(--color-streak-ink-dark);
+      --streak-border: var(--color-streak-border-dark);
+
+      --status-hadir-bg: var(--color-hadir-bg-dark);
+      --status-hadir-ink: var(--color-hadir-ink-dark);
+      --status-telat-bg: var(--color-telat-bg-dark);
+      --status-telat-ink: var(--color-telat-ink-dark);
+      --status-telat-border: var(--color-telat-border-dark);
+      --status-izin-bg: var(--color-izin-bg-dark);
+      --status-izin-ink: var(--color-izin-ink-dark);
+      --status-sakit-bg: var(--color-sakit-bg-dark);
+      --status-sakit-ink: var(--color-sakit-ink-dark);
+      --status-alpa-bg: var(--color-alpa-bg-dark);
+      --status-alpa-ink: var(--color-alpa-ink-dark);
+
+      --bg-danger-tint: var(--color-danger-soft-dark);
+      --bg-accent-tint: var(--color-accent-soft-dark);
+      --bg-telat-tint: var(--color-telat-tint-dark);
+      --bg-izin-tint: var(--color-izin-tint-dark);
+
+      --border-subtle: var(--color-border-dark);
+      --border-control: var(--color-border-strong-dark);
+      --border-disabled: var(--color-border-disabled-dark);
+      --tactile-edge-primary: var(--color-tactile-edge-dark);
+      --backdrop-scrim: var(--color-overlay-dark);
+
+      --cta-primary-bright: var(--color-accent-bright-dark);
+      --status-green: var(--color-success-dark);
+      --status-amber: var(--color-warning-dark);
+      --status-red: var(--color-danger-dark);
+      --status-teal: var(--color-info-dark);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root[data-theme="auto"] {
+        --bg-ground: var(--color-canvas-dark);
+        --bg-surface: var(--color-surface-dark);
+        --bg-raised: var(--color-surface-alt-dark);
+        --bg-surface-hover: var(--color-surface-hover-dark);
+
+        --text-primary: var(--color-text-main-dark);
+        --text-muted: var(--color-text-muted-dark);
+        --text-disabled: var(--color-text-disabled-dark);
+        --text-danger: var(--color-danger-text-dark);
+
+        --action-primary: var(--color-accent-dark);
+        --action-primary-hover: var(--color-accent-hover-dark);
+        --on-action-primary: var(--color-on-accent-dark);
+
+        --accent-cheer: var(--color-accent2-dark);
+        --on-accent-cheer: var(--color-on-accent2-dark);
+        --streak-bg: var(--color-streak-bg-dark);
+        --streak-ink: var(--color-streak-ink-dark);
+        --streak-border: var(--color-streak-border-dark);
+
+        --status-hadir-bg: var(--color-hadir-bg-dark);
+        --status-hadir-ink: var(--color-hadir-ink-dark);
+        --status-telat-bg: var(--color-telat-bg-dark);
+        --status-telat-ink: var(--color-telat-ink-dark);
+        --status-telat-border: var(--color-telat-border-dark);
+        --status-izin-bg: var(--color-izin-bg-dark);
+        --status-izin-ink: var(--color-izin-ink-dark);
+        --status-sakit-bg: var(--color-sakit-bg-dark);
+        --status-sakit-ink: var(--color-sakit-ink-dark);
+        --status-alpa-bg: var(--color-alpa-bg-dark);
+        --status-alpa-ink: var(--color-alpa-ink-dark);
+
+        --bg-danger-tint: var(--color-danger-soft-dark);
+        --bg-accent-tint: var(--color-accent-soft-dark);
+        --bg-telat-tint: var(--color-telat-tint-dark);
+        --bg-izin-tint: var(--color-izin-tint-dark);
+
+        --border-subtle: var(--color-border-dark);
+        --border-control: var(--color-border-strong-dark);
+        --border-disabled: var(--color-border-disabled-dark);
+        --tactile-edge-primary: var(--color-tactile-edge-dark);
+        --backdrop-scrim: var(--color-overlay-dark);
+
+        --cta-primary-bright: var(--color-accent-bright-dark);
+        --status-green: var(--color-success-dark);
+        --status-amber: var(--color-warning-dark);
+        --status-red: var(--color-danger-dark);
+        --status-teal: var(--color-info-dark);
+      }
+    }
+  }
+}
+
+@layer base {
+  /* --- Browser Surface Theming --- */
+  html {
+    scrollbar-color: var(--border-control) var(--bg-ground);
+    scrollbar-width: thin;
+  }
+
+  ::selection {
+    background-color: var(--status-hadir-bg);
+    color: var(--status-hadir-ink);
+  }
+
+  html[data-theme="dark"] ::selection {
+    background-color: var(--action-primary);
+    color: var(--on-action-primary);
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    caret-color: var(--action-primary);
+  }
+
+  ::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+
+  /* Programmatic focus targets should not flash a focus outline */
+  [tabindex="-1"]:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  h1[tabindex="-1"]:focus,
+  h2[tabindex="-1"]:focus,
+  main[tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  .tabular,
+  .mono,
+  #timer-value,
+  .timer-pill,
+  .kpi-value,
+  .stat-value,
+  .result-score,
+  .result-stat-value {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /* --- MAN 1 School Logo Badge (Light #FFFFFF / Dark #D8E2DC) --- */
+  .school-logo-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    background-color: #FFFFFF;
+    border: 1px solid var(--border-control);
+    flex-shrink: 0;
+  }
+
+  .school-logo-badge img {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-pill);
+    object-fit: cover;
+    display: block;
+  }
+
+  html[data-theme="dark"] .school-logo-badge {
+    background-color: #D8E2DC;
+  }
+
+  /* --- Pure-CSS Theme Toggle Icons --- */
+  .icon-sun {
+    display: none;
+  }
+
+  .icon-moon {
+    display: block;
+  }
+
+  html[data-theme="dark"] .icon-sun {
+    display: block;
+  }
+
+  html[data-theme="dark"] .icon-moon {
+    display: none;
+  }
+}

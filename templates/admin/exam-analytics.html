@@ -1,20 +1,20 @@
-<!DOCTYPE html>
-<html lang="id">
+{% extends "admin/layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/gif" href="/static/favicon.gif">
-    <title>Analitik Ujian - Admin Panel | SIAB1</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/admin.css">
-    <!-- Responsive -->
-    <link rel="stylesheet" href="/static/css/responsive.css">
+{% block title %}Analitik Ujian - Admin Panel{% endblock %}
+
+{% block head_extra %}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block styles %}
     <style>
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
         .analytics-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -32,7 +32,7 @@
             align-items: center;
             gap: 1rem;
             padding: 0.75rem 0;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .difficulty-bar:last-child {
@@ -42,7 +42,7 @@
         .difficulty-indicator {
             width: 100px;
             height: 8px;
-            background: var(--dark);
+            background: var(--bg-surface-alt);
             border-radius: 4px;
             overflow: hidden;
         }
@@ -53,15 +53,15 @@
         }
 
         .difficulty-fill.easy {
-            background: var(--success);
+            background: var(--status-green);
         }
 
         .difficulty-fill.medium {
-            background: var(--warning);
+            background: var(--status-amber);
         }
 
         .difficulty-fill.hard {
-            background: var(--danger);
+            background: var(--status-red);
         }
 
         .score-trend-item {
@@ -69,7 +69,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 0.75rem;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .score-trend-item:last-child {
@@ -88,22 +88,22 @@
         }
 
         .performance-score.good {
-            color: var(--success);
+            color: var(--status-green);
         }
 
         .performance-score.average {
-            color: var(--warning);
+            color: var(--status-amber);
         }
 
         .performance-score.poor {
-            color: var(--danger);
+            color: var(--status-red);
         }
 
         .tab-buttons {
             display: flex;
             gap: 0.5rem;
             margin-bottom: 1.5rem;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-subtle);
             padding-bottom: 1rem;
         }
 
@@ -118,12 +118,12 @@
         }
 
         .tab-btn:hover {
-            background: var(--dark-card);
+            background: var(--bg-surface-hover);
         }
 
         .tab-btn.active {
-            background: var(--primary);
-            color: white;
+            background: var(--cta-primary);
+            color: var(--on-accent);
         }
 
         .tab-content {
@@ -150,10 +150,9 @@
             right: 0;
             top: calc(100% + 8px);
             min-width: 210px;
-            background: #1e293b;
-            border: 1px solid rgba(148, 163, 184, 0.3);
-            border-radius: 0.75rem;
-            box-shadow: 0 16px 32px rgba(2, 6, 23, 0.45);
+            background: var(--bg-surface);
+            border: 1.5px solid var(--border-control);
+            border-radius: var(--radius-md);
             overflow: hidden;
             z-index: 120;
             display: none;
@@ -167,11 +166,11 @@
             display: flex;
             align-items: center;
             gap: 0.65rem;
-            color: #e2e8f0;
+            color: var(--text-primary);
             text-decoration: none;
             padding: 0.7rem 0.85rem;
             font-size: 0.88rem;
-            border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .export-dropdown-menu a:last-child {
@@ -179,12 +178,12 @@
         }
 
         .export-dropdown-menu a:hover {
-            background: rgba(99, 102, 241, 0.18);
-            color: #f8fafc;
+            background: var(--cta-primary-soft);
+            color: var(--text-primary);
         }
 
         .export-dropdown-divider {
-            border-top: 1px solid rgba(148, 163, 184, 0.2);
+            border-top: 1px solid var(--border-subtle);
             margin: 0.25rem 0;
         }
 
@@ -196,10 +195,10 @@
         }
 
         .assessment-metric {
-            background: var(--dark-card);
+            background: var(--bg-surface-alt);
             border-radius: 0.75rem;
             padding: 0.9rem 1rem;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
         }
 
         .assessment-metric .label {
@@ -225,15 +224,15 @@
 
         .assessment-table th,
         .assessment-table td {
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
             padding: 0.55rem 0.6rem;
             font-size: 0.83rem;
             text-align: left;
         }
 
         .assessment-table th {
-            background: rgba(15, 23, 42, 0.85);
-            color: #e2e8f0;
+            background: var(--bg-surface-alt);
+            color: var(--text-primary);
             font-weight: 600;
         }
 
@@ -247,9 +246,9 @@
             gap: 0.75rem;
             margin-bottom: 1rem;
             padding: 0.9rem;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
             border-radius: 0.75rem;
-            background: rgba(15, 23, 42, 0.35);
+            background: var(--bg-surface-alt);
         }
 
         .assessment-control-row {
@@ -269,13 +268,13 @@
             align-items: center;
             gap: 0.45rem;
             font-size: 0.82rem;
-            color: #cbd5e1;
+            color: var(--text-secondary);
         }
 
         .assessment-modal {
             position: fixed;
             inset: 0;
-            background: rgba(2, 6, 23, 0.66);
+            background: var(--overlay-bg, rgba(11, 11, 11, 0.78));
             z-index: 240;
             display: none;
             align-items: center;
@@ -291,20 +290,19 @@
             width: min(560px, 100%);
             max-height: 86vh;
             overflow: hidden;
-            border-radius: 0.9rem;
-            border: 1px solid rgba(148, 163, 184, 0.35);
-            background: #0f172a;
-            box-shadow: 0 24px 48px rgba(2, 6, 23, 0.5);
+            border-radius: var(--radius-lg);
+            border: 2px solid var(--border-control);
+            background: var(--bg-surface);
         }
 
         .assessment-modal-header,
         .assessment-modal-footer {
             padding: 0.9rem 1rem;
-            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .assessment-modal-footer {
-            border-top: 1px solid rgba(148, 163, 184, 0.2);
+            border-top: 1px solid var(--border-subtle);
             border-bottom: none;
             display: flex;
             justify-content: flex-end;
@@ -327,35 +325,27 @@
             gap: 0.55rem;
             align-items: center;
             font-size: 0.88rem;
-            color: #e2e8f0;
+            color: var(--text-primary);
             padding: 0.45rem 0.55rem;
             border-radius: 0.5rem;
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: var(--bg-surface-alt);
+            border: 1px solid var(--border-subtle);
         }
 
         .assessment-class-checklist input[type="checkbox"] {
-            accent-color: var(--primary);
+            accent-color: var(--cta-primary);
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
-    <div class="app-container">
-        <!-- Sidebar - Loaded via JavaScript -->
-        <div id="sidebar-container"></div>
-
-        <!-- Toast Notifications Container -->
-        <div id="toast-container"></div>
-
-        <main class="main-content">
+{% block content %}
             <div class="page-header">
                 <h1 class="page-title">
                     <i class="fas fa-chart-line" style="color: var(--primary);"></i>
                     Analitik Ujian
                 </h1>
                 <div class="header-actions">
-                    <select id="exam-select" class="form-control"
+                    <select id="exam-select" class="form-control" aria-label="Pilih ujian untuk analitik"
                         style="width: auto; min-width: 250px; margin-right: 1rem;">
                         <option value="">Pilih Ujian...</option>
                     </select>
@@ -366,20 +356,20 @@
                         </button>
                         <div class="export-dropdown-menu" id="export-dropdown-menu">
                             <a href="#" onclick="exportAnalytics('pdf'); return false;">
-                                <i class="fas fa-file-pdf" style="color:#ef4444;"></i> Export PDF
+                                <i class="fas fa-file-pdf" style="color: var(--status-red);"></i> Export PDF
                             </a>
                             <a href="#" onclick="exportAnalytics('docx'); return false;">
-                                <i class="fas fa-file-word" style="color:#3b82f6;"></i> Export DOCX
+                                <i class="fas fa-file-word" style="color: var(--status-teal);"></i> Export DOCX
                             </a>
                             <a href="#" onclick="exportAnalytics('excel'); return false;">
-                                <i class="fas fa-file-excel" style="color:#22c55e;"></i> Export Excel
+                                <i class="fas fa-file-excel" style="color: var(--status-green);"></i> Export Excel
                             </a>
                             <div class="export-dropdown-divider"></div>
                             <a href="#" onclick="exportAssessmentReport('pan'); return false;">
-                                <i class="fas fa-file-word" style="color:#8b5cf6;"></i> Analisis Hasil Asesmen - PAN
+                                <i class="fas fa-file-word" style="color: var(--cta-primary);"></i> Analisis Hasil Asesmen - PAN
                             </a>
                             <a href="#" onclick="exportAssessmentReport('pap'); return false;">
-                                <i class="fas fa-file-word" style="color:#0ea5e9;"></i> Analisis Hasil Asesmen - PAP
+                                <i class="fas fa-file-word" style="color: var(--status-teal);"></i> Analisis Hasil Asesmen - PAP
                             </a>
                         </div>
                     </div>
@@ -408,9 +398,9 @@
             <div id="tab-overview" class="tab-content">
                 <div id="overview-placeholder" class="card" style="text-align: center; padding: 3rem;">
                     <i class="fas fa-chart-pie"
-                        style="font-size: 4rem; color: var(--text-secondary); margin-bottom: 1rem;"></i>
-                    <h3>Pilih Ujian untuk Melihat Analitik</h3>
-                    <p style="color: var(--text-secondary);">Pilih ujian dari dropdown di atas untuk melihat statistik
+                        style="font-size: 3.5rem; color: var(--text-muted); margin-bottom: 1rem;" aria-hidden="true"></i>
+                    <h2 style="font-size: 1.125rem; margin-bottom: 0.5rem;">Pilih Ujian untuk Melihat Analitik</h2>
+                    <p style="color: var(--text-muted);">Pilih ujian dari dropdown di atas untuk melihat statistik
                         lengkap</p>
                 </div>
 
@@ -450,7 +440,7 @@
                     <div class="analytics-grid">
                         <!-- Score Distribution -->
                         <div class="card">
-                            <h3 style="margin-bottom: 1rem;"><i class="fas fa-chart-simple"></i> Distribusi Nilai</h3>
+                            <h2 style="font-size: 1.125rem; margin-bottom: 1rem;"><i class="fas fa-chart-simple" aria-hidden="true"></i> Distribusi Nilai</h2>
                             <div class="chart-container">
                                 <canvas id="distribution-chart"></canvas>
                             </div>
@@ -458,23 +448,23 @@
 
                         <!-- Score Range Stats -->
                         <div class="card">
-                            <h3 style="margin-bottom: 1rem;"><i class="fas fa-trophy"></i> Statistik Nilai</h3>
+                            <h2 style="font-size: 1.125rem; margin-bottom: 1rem;"><i class="fas fa-trophy" aria-hidden="true"></i> Statistik Nilai</h2>
                             <div style="display: grid; gap: 1rem;">
                                 <div class="performance-card"
-                                    style="background: var(--dark-card); border-radius: 0.5rem;">
+                                    style="background: var(--bg-surface-alt); border-radius: 0.5rem;">
                                     <div style="font-size: 0.875rem; color: var(--text-secondary);">Nilai Tertinggi
                                     </div>
                                     <div class="performance-score good" id="stat-highest">0</div>
                                 </div>
                                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                                     <div class="performance-card"
-                                        style="background: var(--dark-card); border-radius: 0.5rem;">
+                                        style="background: var(--bg-surface-alt); border-radius: 0.5rem;">
                                         <div style="font-size: 0.75rem; color: var(--text-secondary);">Terendah</div>
                                         <div style="font-size: 1.5rem; font-weight: 600; color: var(--danger);"
                                             id="stat-lowest">0</div>
                                     </div>
                                     <div class="performance-card"
-                                        style="background: var(--dark-card); border-radius: 0.5rem;">
+                                        style="background: var(--bg-surface-alt); border-radius: 0.5rem;">
                                         <div style="font-size: 0.75rem; color: var(--text-secondary);">Pelanggaran</div>
                                         <div style="font-size: 1.5rem; font-weight: 600; color: var(--warning);"
                                             id="stat-violations">0</div>
@@ -489,7 +479,7 @@
             <!-- Questions Tab -->
             <div id="tab-questions" class="tab-content">
                 <div class="card">
-                    <h3 style="margin-bottom: 1rem;"><i class="fas fa-list-check"></i> Analisis Tingkat Kesulitan Soal</h3>
+                    <h2 style="font-size: 1.125rem; margin-bottom: 1rem;"><i class="fas fa-list-check" aria-hidden="true"></i> Analisis Tingkat Kesulitan Soal</h2>
                     <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
                         Persentase jawaban benar per soal. Soal dengan nilai rendah mungkin terlalu sulit atau
                         membingungkan.
@@ -508,8 +498,8 @@
                 <div class="analytics-grid">
                     <!-- Class Performance -->
                     <div class="card">
-                        <h3 style="margin-bottom: 1rem;"><i class="fas fa-school"></i> Performa per Kelas</h3>
-                        <select id="class-select" class="form-control" style="margin-bottom: 1rem;" disabled>
+                        <h2 style="font-size: 1.125rem; margin-bottom: 1rem;"><i class="fas fa-school" aria-hidden="true"></i> Performa per Kelas</h2>
+                        <select id="class-select" class="form-control" aria-label="Filter kelas performa" style="margin-bottom: 1rem;" disabled>
                             <option value="">Pilih Ujian Dulu...</option>
                         </select>
                         <div id="class-performance">
@@ -522,7 +512,7 @@
 
                     <!-- Top Performers -->
                     <div class="card">
-                        <h3 style="margin-bottom: 1rem;"><i class="fas fa-award"></i> Top Performers</h3>
+                        <h2 style="font-size: 1.125rem; margin-bottom: 1rem;"><i class="fas fa-award" aria-hidden="true"></i> Top Performers</h2>
                         <div id="top-performers">
                             <div class="empty-state">
                                 <i class="fas fa-trophy"></i>
@@ -536,16 +526,15 @@
             <!-- Assessment Tab -->
             <div id="tab-assessment" class="tab-content">
                 <div class="card">
-                    <h3 style="margin-bottom: 0.6rem;">
-                        <i class="fas fa-file-signature"></i> Analisis Hasil Asesmen (PAN / PAP)
-                    </h3>
+                    <h2 style="font-size: 1.125rem; margin-bottom: 0.6rem;">
+                        <i class="fas fa-file-signature" aria-hidden="true"></i> Analisis Hasil Asesmen (PAN / PAP)
+                    </h2>
                     <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-                        Analisis asesmen menggunakan mode per-kelas atau gabungan kelas.
-                        Gabungan kelas hanya tersedia untuk Ujian Akhir Madrasah.
+                        Analisis asesmen menggunakan mode per-kelas atau gabungan kelas untuk semua jenis ujian.
                     </p>
                     <div class="assessment-controls">
                         <div class="assessment-control-row">
-                            <select id="assessment-class-select" class="form-control" disabled>
+                            <select id="assessment-class-select" class="form-control" aria-label="Pilih kelas untuk analisis asesmen" disabled>
                                 <option value="">Pilih Ujian Dulu...</option>
                             </select>
                             <button type="button" class="btn btn-secondary" id="assessment-combine-btn"
@@ -566,14 +555,14 @@
                     </div>
                 </div>
             </div>
-        </main>
-    </div>
+{% endblock %}
 
+{% block modals %}
     <div class="assessment-modal" id="combine-classes-modal">
         <div class="assessment-modal-card">
             <div class="assessment-modal-header">
                 <h3 style="margin:0; font-size: 1rem;">
-                    <i class="fas fa-layer-group"></i> Gabungkan Kelas (Khusus UAM)
+                    <i class="fas fa-layer-group"></i> Gabungkan Kelas
                 </h3>
             </div>
             <div class="assessment-modal-body">
@@ -592,11 +581,10 @@
             </div>
         </div>
     </div>
+{% endblock %}
 
-    <script src="/static/js/api.js?v=20260419-analytics-assessment"></script>
-    <script src="/static/js/auth.js"></script>
+{% block scripts %}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-    <script src="/static/js/sidebar-loader.js"></script>
     <script>
         if (!auth.requireAuth(['admin', 'developer', 'teacher'])) {
             throw new Error('AUTH_REQUIRED');
@@ -624,16 +612,6 @@
             logoPath: '/static/uploads/logo-man1.jpeg'
         };
         let exportLogoDataUrlPromise = null;
-
-        function escapeHtml(value) {
-            if (value === null || value === undefined) return '';
-            return String(value)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
 
         function notifyAlert(message, type = 'info') {
             const normalizedType = String(type || 'info').toLowerCase();
@@ -768,7 +746,7 @@
             const combineBtn = document.getElementById('assessment-combine-btn');
             const classNames = getCurrentExamClassNames();
             const hasClasses = classNames.length > 0;
-            const canUseCombine = hasClasses && classNames.length >= 2 && isCurrentExamUam();
+            const canUseCombine = hasClasses && classNames.length >= 2;
 
             if (assessmentSelect && !hasClasses) {
                 assessmentSelect.value = '';
@@ -778,8 +756,6 @@
                 combineBtn.disabled = !canUseCombine;
                 if (!hasClasses) {
                     combineBtn.title = 'Belum ada data kelas pada ujian ini';
-                } else if (!isCurrentExamUam()) {
-                    combineBtn.title = 'Gabungan kelas hanya untuk Ujian Akhir Madrasah';
                 } else if (classNames.length < 2) {
                     combineBtn.title = 'Minimal 2 kelas untuk gabungan';
                 } else {
@@ -1151,11 +1127,67 @@
             }
         }
 
+        function resolveThemeColor(varName, darkHex, lightHex) {
+            const isDark = document.documentElement.dataset.theme === 'dark';
+            const fallback = isDark ? darkHex : lightHex;
+            const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+            if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw) || /^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/i.test(raw)) {
+                return raw;
+            }
+            if (document.body) {
+                const probe = document.createElement('span');
+                probe.style.position = 'absolute';
+                probe.style.visibility = 'hidden';
+                probe.style.pointerEvents = 'none';
+                probe.style.color = `var(${varName})`;
+                document.body.appendChild(probe);
+                const resolved = getComputedStyle(probe).color;
+                probe.remove();
+                if (/^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/i.test(resolved)) {
+                    return resolved;
+                }
+            }
+            return fallback;
+        }
+
+        function getChartPalette() {
+            return {
+                series1: resolveThemeColor('--action-primary', '#6DC484', '#17592F'),
+                series2: resolveThemeColor('--status-amber', '#FDE68A', '#92400E'),
+                series3: resolveThemeColor('--status-teal', '#93C5FD', '#1E4970'),
+                danger: resolveThemeColor('--text-danger', '#FFA8A0', '#991B1B'),
+                text: resolveThemeColor('--text-muted', '#C4D2C5', '#36463E'),
+                grid: resolveThemeColor('--border-subtle', 'rgba(255, 255, 255, 0.18)', 'rgba(13, 42, 28, 0.16)')
+            };
+        }
+
+        function withAlpha(color, alpha) {
+            const str = String(color || '').trim();
+            const rgbMatch = str.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+            if (rgbMatch) {
+                return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${alpha})`;
+            }
+            let clean = str.replace('#', '');
+            if (clean.length === 3) {
+                clean = clean.split('').map(c => c + c).join('');
+            }
+            if (clean.length === 6) {
+                const r = parseInt(clean.slice(0, 2), 16);
+                const g = parseInt(clean.slice(2, 4), 16);
+                const b = parseInt(clean.slice(4, 6), 16);
+                if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+                    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+                }
+            }
+            return str;
+        }
+
         function renderDistributionChart(distribution) {
             const ctx = document.getElementById('distribution-chart').getContext('2d');
 
             if (distributionChart) distributionChart.destroy();
 
+            const pal = getChartPalette();
             const labels = Object.keys(distribution);
             const values = Object.values(distribution);
 
@@ -1167,11 +1199,11 @@
                         label: 'Jumlah Siswa',
                         data: values,
                         backgroundColor: [
-                            'rgba(239, 68, 68, 0.7)',   // 0-20 (red)
-                            'rgba(245, 158, 11, 0.7)', // 21-40 (amber)
-                            'rgba(234, 179, 8, 0.7)',  // 41-60 (yellow)
-                            'rgba(34, 197, 94, 0.7)',  // 61-80 (green)
-                            'rgba(16, 185, 129, 0.7)'  // 81-100 (emerald)
+                            withAlpha(pal.danger, 0.82),   // 0-20
+                            withAlpha(pal.series2, 0.82),  // 21-40
+                            withAlpha(pal.series3, 0.72),  // 41-60
+                            withAlpha(pal.series1, 0.62),  // 61-80
+                            withAlpha(pal.series1, 0.88)   // 81-100
                         ],
                         borderRadius: 6
                     }]
@@ -1185,11 +1217,11 @@
                     scales: {
                         x: {
                             grid: { display: false },
-                            ticks: { color: '#9ca3af' }
+                            ticks: { color: pal.text }
                         },
                         y: {
-                            grid: { color: 'rgba(255,255,255,0.1)' },
-                            ticks: { color: '#9ca3af', stepSize: 1 },
+                            grid: { color: pal.grid },
+                            ticks: { color: pal.text, stepSize: 1 },
                             beginAtZero: true
                         }
                     }
@@ -1269,21 +1301,21 @@
 
                 container.innerHTML = `
                     <div style="display: grid; gap: 1rem;">
-                        <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--dark-card); border-radius: 0.5rem;">
+                        <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--bg-surface-alt); border-radius: 0.5rem;">
                             <span>Total Siswa</span>
                             <strong>${data.total_students}</strong>
                         </div>
-                        <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--dark-card); border-radius: 0.5rem;">
+                        <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--bg-surface-alt); border-radius: 0.5rem;">
                             <span>Total Ujian Diikuti</span>
                             <strong>${data.total_exams_taken}</strong>
                         </div>
-                        <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--dark-card); border-radius: 0.5rem;">
+                        <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--bg-surface-alt); border-radius: 0.5rem;">
                             <span>Rata-rata Nilai</span>
                             <strong style="color: ${data.average_score >= 70 ? 'var(--success)' : 'var(--warning)'}">
                                 ${data.average_score}
                             </strong>
                         </div>
-                        <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--dark-card); border-radius: 0.5rem;">
+                        <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--bg-surface-alt); border-radius: 0.5rem;">
                             <span>Tingkat Kelulusan</span>
                             <strong>${data.pass_rate}%</strong>
                         </div>
@@ -1295,7 +1327,7 @@
                     topContainer.innerHTML = data.top_performers.map((p, i) => `
                         <div class="score-trend-item">
                             <div style="display: flex; align-items: center; gap: 0.75rem;">
-                                <div style="width: 24px; height: 24px; background: ${i < 3 ? 'var(--primary)' : 'var(--dark)'};
+                                <div style="width: 24px; height: 24px; background: ${i < 3 ? 'var(--cta-primary)' : 'var(--bg-surface-alt)'}; color: ${i < 3 ? 'var(--on-accent)' : 'var(--text-secondary)'};
                                      border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem;">
                                     ${i + 1}
                                 </div>
@@ -1325,10 +1357,6 @@
         function openCombineClassesModal() {
             if (!currentExamId) {
                 notifyAlert('Pilih ujian terlebih dahulu', 'warning');
-                return;
-            }
-            if (!isCurrentExamUam()) {
-                notifyAlert('Gabungan kelas hanya tersedia untuk Ujian Akhir Madrasah', 'warning');
                 return;
             }
 
@@ -1633,7 +1661,7 @@
                 : '<tr><td colspan="6" style="text-align:center;">Belum ada data analisis soal.</td></tr>';
 
             let classSection = `
-                <p style="color:#475569; margin-top: 0;">Data performa siswa belum disertakan karena kelas belum dipilih saat export.</p>
+                <p style="color:#57534E; margin-top: 0;">Data performa siswa belum disertakan karena kelas belum dipilih saat export.</p>
             `;
             if (selectedClass) {
                 if (classData && Number(classData.total_students || 0) > 0) {
@@ -1669,7 +1697,7 @@
                     `;
                 } else {
                     classSection = `
-                        <p style="color:#475569; margin-top: 0;">
+                        <p style="color:#57534E; margin-top: 0;">
                             Kelas <strong>${escapeHtml(selectedClass)}</strong> dipilih, tetapi belum ada data performa siswa.
                         </p>
                     `;
@@ -1682,21 +1710,21 @@
                     <meta charset="utf-8">
                     <title>Laporan Analitik Ujian</title>
                     <style>
-                        body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; padding: 1.5rem; line-height: 1.55; }
+                        body { font-family: 'Segoe UI', Arial, sans-serif; color: #1E201E; padding: 1.5rem; line-height: 1.55; }
                         .header-table { width:100%; border-collapse: collapse; margin-bottom: 8px; }
                         .header-table td { border:none; vertical-align: middle; }
                         .header-title { text-align:center; font-size:16pt; font-weight:700; margin: 0; }
-                        .header-sub { text-align:center; font-size:10pt; color:#334155; margin: 2px 0; }
-                        .report-title { text-align:center; font-size:11.5pt; font-weight:700; color:#166534; margin-top:4px; }
-                        .meta-box { border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; padding:10px; margin: 14px 0; }
+                        .header-sub { text-align:center; font-size:10pt; color:#57534E; margin: 2px 0; }
+                        .report-title { text-align:center; font-size:11.5pt; font-weight:700; color:#15803D; margin-top:4px; }
+                        .meta-box { border:1px solid #D5CCC0; border-radius:8px; background:#FAF8F5; padding:10px; margin: 14px 0; }
                         .meta-table { width:100%; border-collapse: collapse; font-size:10.5pt; }
                         .meta-table td { border:none; padding:2px 4px; vertical-align: top; }
                         .meta-table td:first-child { font-weight:600; width: 180px; }
-                        h3.section-title { margin: 18px 0 8px; font-size: 12.5pt; color:#0f172a; }
+                        h3.section-title { margin: 18px 0 8px; font-size: 12.5pt; color:#1E201E; }
                         table { border-collapse: collapse; width:100%; margin-bottom: 12px; }
-                        th, td { border:1px solid #1f2937; padding:7px; font-size:9.5pt; vertical-align: top; }
-                        th { background:#111827; color:white; text-align:center; font-weight:700; }
-                        tbody tr:nth-child(even) { background: #f8fafc; }
+                        th, td { border:1px solid #3A3630; padding:7px; font-size:9.5pt; vertical-align: top; }
+                        th { background:#1E201E; color:#FFFFFF; text-align:center; font-weight:700; }
+                        tbody tr:nth-child(even) { background: #FAF8F5; }
                         .kpi td:first-child { width: 260px; font-weight: 600; }
                         .kpi td:last-child { text-align:center; font-weight: 600; }
                         .mini-table td { border:none; padding:2px 0; font-size:10pt; }
@@ -1794,9 +1822,9 @@
                         body { font-family: Arial, sans-serif; }
                         table { border-collapse: collapse; width: 100%; margin-bottom: 12px; }
                         th, td { border: 1px solid #000; padding: 6px; font-size: 10pt; vertical-align: top; }
-                        th { background: #111827; color: #fff; font-weight: bold; text-align: center; }
-                        .title { font-size: 14pt; font-weight: bold; text-align: center; color: #0f172a; }
-                        .subtitle { font-size: 10pt; text-align: center; color: #334155; }
+                        th { background: #1E201E; color: #FFFFFF; font-weight: bold; text-align: center; }
+                        .title { font-size: 14pt; font-weight: bold; text-align: center; color: #1E201E; }
+                        .subtitle { font-size: 10pt; text-align: center; color: #57534E; }
                         .meta td { border: none; font-size: 10pt; padding: 2px 0; }
                         .meta td:first-child { font-weight: bold; width: 180px; }
                     </style>
@@ -2009,10 +2037,6 @@
                 notifyAlert('Pilih kelas atau gabungan kelas terlebih dahulu untuk export Analisis Asesmen', 'warning');
                 return;
             }
-            if (activeScope.mode === 'combined' && !isCurrentExamUam()) {
-                notifyAlert('Gabungan kelas hanya tersedia untuk Ujian Akhir Madrasah', 'warning');
-                return;
-            }
 
             const normalizedModel = String(model || '').toLowerCase();
             if (!['pan', 'pap'].includes(normalizedModel)) {
@@ -2069,8 +2093,16 @@
             if (dropdown) dropdown.classList.remove('show');
         }
 
+        function syncExamAnalyticsChartTheme() {
+            if (currentExamData && currentExamData.score_distribution) {
+                renderDistributionChart(currentExamData.score_distribution);
+            }
+        }
+
+        window.addEventListener('siab:theme-change', syncExamAnalyticsChartTheme);
+        new MutationObserver(syncExamAnalyticsChartTheme)
+            .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
         init();
     </script>
-</body>
-
-</html>
+{% endblock %}

@@ -2,6 +2,12 @@
 
     setupKeyboardNavigation() {
         document.addEventListener('keydown', (e) => {
+            const target = e.target || document.activeElement;
+            const tag = String(target?.tagName || '').toUpperCase();
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+                return;
+            }
+
             if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
                 e.preventDefault();
                 this.nextQuestion();
@@ -185,7 +191,7 @@
                         data-option-id="${escapeAttribute(optionId)}"
                         data-label="${escapeAttribute(displayLabel)}"
                         onclick="event.stopPropagation(); ${clickHandler}"
-                        style="position:absolute; left:${slot.x}%; top:${slot.y}%; transform:translate(-50%, -50%); width:44px; height:44px; border-radius:999px; border:2px solid ${isSelected ? '#22c55e' : 'rgba(148,163,184,0.75)'}; background:${isSelected ? 'linear-gradient(135deg,#22c55e,#16a34a)' : 'rgba(15,23,42,0.8)'}; color:white; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,0.35); z-index:3;">
+                        style="position:absolute; left:${slot.x}%; top:${slot.y}%; transform:translate(-50%, -50%); width:44px; height:44px; border-radius:999px; border:2px solid ${isSelected ? 'var(--status-green, #C6F36B)' : 'var(--border-strong, #2E2E2E)'}; background:${isSelected ? 'var(--status-green, #C6F36B)' : 'var(--bg-surface, #1A1A1A)'}; color:${isSelected ? 'var(--on-accent, #111111)' : 'var(--text-primary, #F5F5F2)'}; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:var(--shadow-sm, 0 2px 6px rgba(0, 0, 0, 0.25)); z-index:3;">
                     <span class="model2-hotspot-badge">${isSelected ? '✓' : safeLabel}</span>
                 </button>
             `;
@@ -195,11 +201,11 @@
             const rawLabel = (opt.option_text || '').trim();
             const fallbackLabel = letters[idx] || `${idx + 1}`;
             const displayLabel = rawLabel ? rawLabel : fallbackLabel;
-            return `<span style="padding:0.2rem 0.45rem; border:1px solid rgba(148,163,184,0.35); border-radius:0.35rem; background:rgba(15,23,42,0.45); color:#cbd5e1; font-size:0.74rem;">${escapeHtml(displayLabel)}</span>`;
+            return `<span style="padding:0.2rem 0.45rem; border:1px solid var(--border-subtle, #2E2E2E); border-radius:var(--radius-sm, 8px); background:var(--bg-surface-alt, #242424); color:var(--text-secondary, #9A9A96); font-size:0.74rem;">${escapeHtml(displayLabel)}</span>`;
         }).join('');
 
         return `
-            <div style="margin-bottom:0.65rem; padding:0.5rem 0.6rem; border:1px solid rgba(59,130,246,0.3); border-radius:0.45rem; background:rgba(59,130,246,0.1); color:#bfdbfe; font-size:0.8rem;">
+            <div style="margin-bottom:0.65rem; padding:0.5rem 0.6rem; border:1px solid var(--status-teal, #14B8A6); border-radius:var(--radius-sm, 8px); background:var(--status-teal-soft, rgba(20, 184, 166, 0.14)); color:var(--status-teal-text, #5EEAD4); font-size:0.8rem;">
                 <i class="fas fa-image"></i> Soal bergambar ditampilkan dalam mode normal.
             </div>
             <div style="position:relative; display:inline-block; max-width:100%;">
@@ -222,13 +228,19 @@
         if (model2Enabled) {
             optionsHtml = this.renderModel2Layout(question, options, savedAnswer, false);
         } else {
+            const hasSelected = options.some(o => savedAnswer == o.id);
             options.forEach((opt, i) => {
                 const isSelected = savedAnswer == opt.id;
                 const letter = letters[i] || (i + 1);
                 optionsHtml += `
                     <div class="option-item ${isSelected ? 'selected' : ''}"
                          data-option-id="${opt.id}"
-                         onclick="window.examSystem.selectOption(${question.id}, '${opt.id}')">
+                         data-option-letter="${letter}"
+                         role="radio"
+                         tabindex="${isSelected || (!hasSelected && i === 0) ? '0' : '-1'}"
+                         aria-checked="${isSelected ? 'true' : 'false'}"
+                         onclick="window.examSystem.selectOption(${question.id}, '${opt.id}', event)"
+                         onkeydown="window.examSystem.handleOptionKeydown(event, ${question.id}, '${opt.id}', false)">
                         <div class="option-letter">${isSelected ? '✓' : letter}</div>
                         <span class="option-text">${escapeHtml(opt.option_text)}</span>
                     </div>
@@ -245,21 +257,23 @@
         // Determine Badge Label and Color based on type
         const isTrueFalse = question.question_type === 'true_false';
         const typeLabel = isTrueFalse ? 'Benar / Salah' : 'Pilihan Ganda';
-        // Blue (#3b82f6) for Multiple Choice, Orange (#f59e0b) for True/False to distinguish
-        const badgeColor = isTrueFalse ? '#f59e0b' : '#3b82f6';
+        // Neutral surface for Multiple Choice, Amber (--status-amber-soft) for True/False
+        const badgeStyle = isTrueFalse
+            ? 'background: var(--status-amber-soft, rgba(247, 148, 29, 0.14)); color: var(--status-amber-text, #F7941D); border: 1px solid var(--status-amber, #F7941D);'
+            : 'background: var(--bg-surface-alt, #242424); color: var(--text-secondary, #9A9A96); border: 1px solid var(--border-subtle, #2E2E2E);';
 
         return `
             <div class="question-card fade-in">
                 <div class="question-header">
                     <span class="question-number">Soal ${index + 1} dari ${this.questions.length}</span>
-                    <span class="question-badge" style="background: ${badgeColor}; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; color: white;">${typeLabel}</span>
+                    <span class="question-badge" style="${badgeStyle} padding: 0.25rem 0.625rem; border-radius: var(--radius-sm, 8px); font-size: 0.75rem;">${typeLabel}</span>
                 </div>
                 <div class="question-text">${renderExamRichText(question.question_text)}</div>
                 ${this.renderQuestionBehaviorHint(question)}
                 ${question.image_url && !model2Enabled ? renderQuestionImage(question.image_url) : ''}
                 ${videoHtml}
                 ${audioHtml}
-                <div class="options-list">${optionsHtml}</div>
+                <div class="options-list" role="radiogroup" aria-label="Pilihan jawaban">${optionsHtml}</div>
             </div>
             ${this.renderNavigationButtons(index)}
         `;
@@ -366,12 +380,20 @@
                     optionsHtml += `
                         <div class="option-item checkbox-option ${isSelected ? 'selected' : ''}"
                              data-option-id="${opt.id}"
-                             onclick="document.getElementById('opt_${opt.id}').click()">
+                             data-option-letter="${letter}"
+                             role="checkbox"
+                             tabindex="0"
+                             aria-checked="${isSelected ? 'true' : 'false'}"
+                             onclick="window.examSystem.handleComplexOptionClick(event, ${question.id}, '${opt.id}')"
+                             onkeydown="window.examSystem.handleOptionKeydown(event, ${question.id}, '${opt.id}', true)">
                             <div class="option-letter">${isSelected ? '✓' : letter}</div>
                             <input type="checkbox"
                                    id="opt_${opt.id}"
                                    value="${opt.id}"
+                                   tabindex="-1"
+                                   aria-hidden="true"
                                    ${isSelected ? 'checked' : ''}
+                                   onclick="event.stopPropagation()"
                                    onchange="event.stopPropagation(); window.examSystem.toggleComplexOption(${question.id}, '${opt.id}', this.checked)"
                                    style="display: none;">
                             <span class="option-text">${escapeHtml(opt.option_text)}</span>
@@ -384,7 +406,7 @@
                         <i class="fas fa-info-circle"></i>
                         <span>Pilih semua jawaban yang benar</span>
                     </div>
-                    <div class="options-list">${optionsHtml}</div>
+                    <div class="options-list" role="group" aria-label="Pilihan jawaban ganda">${optionsHtml}</div>
                 `;
             }
         }
@@ -426,14 +448,14 @@
         const audioHtml = renderQuestionAudio(
             question.audio_url,
             'margin: 1.5rem 0;',
-            'width: 100%; max-width: 600px; border-radius: 0.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3);'
+            'width: 100%; max-width: 600px; border-radius: var(--radius-sm, 8px); box-shadow: var(--shadow-sm, 0 2px 6px rgba(0, 0, 0, 0.25));'
         );
 
         return `
             <div class="question-card fade-in essay">
                 <div class="question-header">
                     <span class="question-number">Soal ${index + 1} dari ${this.questions.length}</span>
-                    <span class="question-badge" style="background: #6366f1; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; color: white;">Essay</span>
+                    <span class="question-badge" style="background: var(--status-teal-soft, rgba(20, 184, 166, 0.14)); color: var(--status-teal-text, #5EEAD4); border: 1px solid var(--status-teal, #14B8A6); padding: 0.25rem 0.625rem; border-radius: var(--radius-sm, 8px); font-size: 0.75rem;">Essay</span>
                 </div>
                 <div class="question-text">${renderExamRichText(question.question_text)}</div>
                 ${this.renderQuestionBehaviorHint(question)}
@@ -446,7 +468,7 @@
                         style="min-height: 200px; width: 100%; resize: vertical;"
                         placeholder="Ketik jawaban Anda di sini..."
                         oninput="window.examSystem.updateTextAnswer(${question.id}, this.value)">${escapeHtml(savedAnswer)}</textarea>
-                    ${minWords > 0 ? `<small style="color: #888;">Minimal ${minWords} kata</small>` : ''}
+                    ${minWords > 0 ? `<small style="color: var(--text-muted, #9A9A96);">Minimal ${minWords} kata</small>` : ''}
                 </div>
             </div>
             ${this.renderNavigationButtons(index)}
@@ -463,14 +485,14 @@
         const audioHtml = renderQuestionAudio(
             question.audio_url,
             'margin: 1.5rem 0;',
-            'width: 100%; max-width: 600px; border-radius: 0.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3);'
+            'width: 100%; max-width: 600px; border-radius: var(--radius-sm, 8px); box-shadow: var(--shadow-sm, 0 2px 6px rgba(0, 0, 0, 0.25));'
         );
 
         return `
             <div class="question-card fade-in short-answer">
                 <div class="question-header">
                     <span class="question-number">Soal ${index + 1} dari ${this.questions.length}</span>
-                    <span class="question-badge" style="background: #10b981; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; color: white;">Isian Singkat</span>
+                    <span class="question-badge" style="background: var(--status-green-soft, rgba(198, 243, 107, 0.14)); color: var(--status-green-text, #C6F36B); border: 1px solid var(--status-green, #C6F36B); padding: 0.25rem 0.625rem; border-radius: var(--radius-sm, 8px); font-size: 0.75rem;">Isian Singkat</span>
                 </div>
                 <div class="question-text">${renderExamRichText(question.question_text)}</div>
                 ${this.renderQuestionBehaviorHint(question)}
@@ -506,26 +528,100 @@
         return '';
     }
 
-    async selectOption(questionId, optionId) {
+    handleComplexOptionClick(event, questionId, optionId) {
+        if (event && event.target && event.target.tagName && event.target.tagName.toLowerCase() === 'img') {
+            return;
+        }
+        const checkbox = document.getElementById(`opt_${optionId}`);
+        const currentAnswers = Array.isArray(this.answers[questionId]) ? this.answers[questionId] : [];
+        const isCurrentlySelected = checkbox
+            ? checkbox.checked
+            : currentAnswers.some(id => String(id) === String(optionId));
+        const nextChecked = !isCurrentlySelected;
+        if (checkbox) {
+            checkbox.checked = nextChecked;
+        }
+        this.toggleComplexOption(questionId, optionId, nextChecked);
+    }
+
+    handleOptionKeydown(event, questionId, optionId, isMulti) {
+        if (!event) return;
+        const key = event.key;
+        if (key === 'Enter' || key === ' ' || key === 'Spacebar') {
+            event.preventDefault();
+            event.stopPropagation();
+            if (isMulti) {
+                this.handleComplexOptionClick(null, questionId, optionId);
+            } else {
+                this.selectOption(questionId, optionId);
+            }
+            return;
+        }
+
+        if (key === 'ArrowDown' || key === 'ArrowRight' || key === 'ArrowUp' || key === 'ArrowLeft') {
+            const currentItem = event.currentTarget;
+            const list = currentItem && currentItem.closest ? currentItem.closest('.options-list') : null;
+            if (!list) return;
+            const items = Array.from(list.querySelectorAll('.option-item'));
+            const currentIndex = items.indexOf(currentItem);
+            if (currentIndex < 0 || items.length === 0) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+            const delta = (key === 'ArrowDown' || key === 'ArrowRight') ? 1 : -1;
+            const nextIndex = (currentIndex + delta + items.length) % items.length;
+            const nextItem = items[nextIndex];
+            if (!nextItem) return;
+
+            if (!isMulti) {
+                items.forEach((item, idx) => {
+                    item.setAttribute('tabindex', idx === nextIndex ? '0' : '-1');
+                });
+                const nextOptionId = nextItem.dataset.optionId;
+                if (nextOptionId !== undefined) {
+                    this.selectOption(questionId, nextOptionId);
+                }
+            }
+            nextItem.focus();
+        }
+    }
+
+    async selectOption(questionId, optionId, event = null) {
+        if (event && event.target && event.target.tagName && event.target.tagName.toLowerCase() === 'img') {
+            return;
+        }
         const finalId = /^\d+$/.test(optionId) ? parseInt(optionId) : optionId;
         this.answers[questionId] = finalId;
 
         // UI Update (Faster feedback)
         const container = document.getElementById('question-container');
         if (container) {
-            container.querySelectorAll('.option-item').forEach(item => {
+            const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+            container.querySelectorAll('.option-item').forEach((item, idx) => {
                 const isSelected = item.dataset.optionId == String(optionId);
                 item.classList.toggle('selected', isSelected);
+                item.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+                if (item.getAttribute('role') === 'radio') {
+                    item.setAttribute('tabindex', isSelected ? '0' : '-1');
+                }
+                const letterEl = item.querySelector('.option-letter');
+                if (letterEl) {
+                    const fallbackLetter = item.dataset.optionLetter || letters[idx] || String(idx + 1);
+                    letterEl.textContent = isSelected ? '✓' : fallbackLetter;
+                }
                 const radio = item.querySelector('.option-radio');
                 if (radio) radio.textContent = isSelected ? '✓' : radio.textContent.replace('✓', '').trim() || '-';
             });
             container.querySelectorAll('.model2-hotspot').forEach((item) => {
                 const isSelected = item.dataset.optionId == String(optionId);
                 item.classList.toggle('selected', isSelected);
-                item.style.border = isSelected ? '2px solid #22c55e' : '2px solid rgba(148,163,184,0.75)';
+                item.style.border = isSelected ? '2px solid var(--status-green, #C6F36B)' : '2px solid var(--border-strong, #2E2E2E)';
                 item.style.background = isSelected
-                    ? 'linear-gradient(135deg,#22c55e,#16a34a)'
-                    : 'rgba(15,23,42,0.8)';
+                    ? 'var(--status-green, #C6F36B)'
+                    : 'var(--bg-surface, #1A1A1A)';
+                item.style.color = isSelected
+                    ? 'var(--on-accent, #111111)'
+                    : 'var(--text-primary, #F5F5F2)';
                 const badge = item.querySelector('.model2-hotspot-badge');
                 if (badge) badge.textContent = isSelected ? '✓' : (item.dataset.label || '?');
             });
@@ -552,31 +648,21 @@
         // UI Update - Instant visual feedback (same pattern as selectOption)
         const container = document.getElementById('question-container');
         if (container) {
-            container.querySelectorAll('.option-item.checkbox-option').forEach(item => {
+            const checkboxItems = Array.from(container.querySelectorAll('.option-item.checkbox-option'));
+            const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+            checkboxItems.forEach((item, itemIndex) => {
                 const itemOptionId = item.dataset.optionId;
                 const isThisSelected = this.answers[questionId].some(id => String(id) === String(itemOptionId));
 
-                // Update selected class
+                // Update selected class and ARIA state
                 item.classList.toggle('selected', isThisSelected);
-
-                // Update visual styling directly
-                item.style.background = isThisSelected
-                    ? 'linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.05))'
-                    : 'rgba(30, 41, 59, 0.6)';
-                item.style.border = isThisSelected
-                    ? '2px solid #22c55e'
-                    : '2px solid rgba(99, 102, 241, 0.3)';
+                item.setAttribute('aria-checked', isThisSelected ? 'true' : 'false');
 
                 // Update letter/checkmark indicator
-                const letterDiv = item.querySelector('div[style*="width: 44px"]');
+                const letterDiv = item.querySelector('.option-letter') || item.querySelector('div[style*="width: 44px"]');
                 if (letterDiv) {
-                    const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
-                    const itemIndex = Array.from(container.querySelectorAll('.option-item.checkbox-option')).indexOf(item);
-                    letterDiv.textContent = isThisSelected ? '✓' : (letters[itemIndex] || (itemIndex + 1));
-                    letterDiv.style.background = isThisSelected
-                        ? 'linear-gradient(135deg, #22c55e, #16a34a)'
-                        : 'rgba(99, 102, 241, 0.2)';
-                    letterDiv.style.color = isThisSelected ? 'white' : '#a5b4fc';
+                    const fallbackLetter = item.dataset.optionLetter || letters[itemIndex] || String(itemIndex + 1);
+                    letterDiv.textContent = isThisSelected ? '✓' : fallbackLetter;
                 }
 
                 // Update hidden checkbox state
@@ -590,10 +676,13 @@
                 const itemOptionId = item.dataset.optionId;
                 const isThisSelected = this.answers[questionId].some(id => String(id) === String(itemOptionId));
                 item.classList.toggle('selected', isThisSelected);
-                item.style.border = isThisSelected ? '2px solid #22c55e' : '2px solid rgba(148,163,184,0.75)';
+                item.style.border = isThisSelected ? '2px solid var(--status-green, #C6F36B)' : '2px solid var(--border-strong, #2E2E2E)';
                 item.style.background = isThisSelected
-                    ? 'linear-gradient(135deg,#22c55e,#16a34a)'
-                    : 'rgba(15,23,42,0.8)';
+                    ? 'var(--status-green, #C6F36B)'
+                    : 'var(--bg-surface, #1A1A1A)';
+                item.style.color = isThisSelected
+                    ? 'var(--on-accent, #111111)'
+                    : 'var(--text-primary, #F5F5F2)';
                 const badge = item.querySelector('.model2-hotspot-badge');
                 if (badge) badge.textContent = isThisSelected ? '✓' : (item.dataset.label || '?');
             });
@@ -809,7 +898,7 @@
                 if (!journalWorker.sessionId && this.sessionId) {
                     journalWorker.start(this.sessionId);
                 }
-                await journalWorker.flushNow();
+                await journalWorker.flushNow({ force: true });
             }
         } catch (error) { console.error('Auto-save failed:', error); }
     }
@@ -933,11 +1022,20 @@
 
             await this.autoSave();
             await this.flushPendingAnswersForForceSubmit();
-            const result = await api.submitExam(this.sessionId);
+            const result = await api.submitExam(this.sessionId, {
+                onRetry: (info) => {
+                    showNotification(
+                        `Server sedang ramai (HTTP ${info.status || 'jaringan'}), mencoba mengirim ulang otomatis (${info.attempt}/${info.maxRetries})...`,
+                        'warning'
+                    );
+                }
+            });
 
             console.log('📊 Submit Result:', result);
             console.log('📊 Show Results Flag:', this.showResults);
             console.log('📊 Score:', result.score);
+
+            this.disableBeforeUnload();
 
             clearInterval(this.timerInterval);
             clearInterval(this.autoSaveInterval);
@@ -956,12 +1054,13 @@
             if (this.showResults && result.score !== undefined && result.score !== null) {
                 // ✅ SHOW RESULTS with 10-second timer
                 console.log('✅ Showing results with timer');
-                this.showResultsWithTimer(result.score);
+                this.showResultsWithTimer(result.score, result);
             } else {
                 // ❌ SKIP RESULTS, redirect immediately
                 console.log('❌ Skipping results, redirecting...');
                 showNotification('Ujian berhasil dikumpulkan! Nilai akan diumumkan oleh guru.', 'success');
                 setTimeout(() => {
+                    this.disableBeforeUnload();
                     window.location.href = '/student/';
                 }, 2000);  // Small delay to show notification
             }
@@ -969,23 +1068,24 @@
             console.error('Submit error:', error);
 
             // Check if exam was already submitted
-            if (error.message && error.message.includes('sudah dikumpulkan')) {
+            if (error?.message && error.message.includes('sudah dikumpulkan')) {
                 console.log('✅ Exam already submitted, redirecting to dashboard...');
+                this.disableBeforeUnload();
                 showNotification('Ujian sudah dikumpulkan sebelumnya. Mengarahkan ke dashboard...', 'info');
                 setTimeout(() => {
+                    this.disableBeforeUnload();
                     window.location.href = '/student/';
                 }, 2000);
                 return;
             }
 
-            const errorMsg = 'Gagal mengumpulkan ujian: ' + error.message;
+            const errorMsg = 'Gagal mengumpulkan ujian: ' + (error?.message || 'Terjadi kesalahan');
             showNotification(errorMsg, 'error');
-        } finally {
             this.submitInProgress = false;
         }
     }
 
-    showResultsWithTimer(score) {
+    showResultsWithTimer(score, result = null) {
         // 🛡️ DEFENSE IN DEPTH: Safety check to prevent showing results when disabled
         // Even if this method is called incorrectly, we validate again
         if (!this.showResults || score === null || score === undefined) {
@@ -993,25 +1093,33 @@
             console.log('showResults flag:', this.showResults, 'score:', score);
             showNotification('Ujian berhasil dikumpulkan! Nilai akan diumumkan oleh guru.', 'success');
             setTimeout(() => {
+                this.disableBeforeUnload();
                 window.location.href = '/student/';
             }, 2000);
             return;
         }
 
+        // Always persist exam_result in sessionStorage so /student/result.html renders reliably
+        const totalQuestions = Number(result?.total_questions ?? result?.total ?? this.questions.length ?? 0);
+        const correctAnswers = Number(result?.correct_answers ?? result?.correct ?? 0);
+        const passingScore = Number(result?.passing_score ?? this.examMetadata?.passing_score ?? 70);
+        const passed = typeof result?.passed === 'boolean'
+            ? result.passed
+            : Number(score) >= passingScore;
+        const resultData = {
+            score: score,
+            correct: correctAnswers,
+            total: totalQuestions,
+            passed: passed,
+            subject: result?.subject || this.examMetadata?.subject || null,
+            exam_type: result?.exam_type || this.examMetadata?.exam_type || null,
+            exam_title: result?.exam_title || this.examMetadata?.exam_title || null
+        };
+        sessionStorage.setItem('exam_result', JSON.stringify(resultData));
+
         const successModal = document.getElementById('success-modal');
         if (!successModal) {
-            // Prepare result data for result.html page
-            const resultData = {
-                score: score,
-                correct: 0, // Will be calculated by server
-                total: this.questions.length,
-                passed: true, // Will be recalculated
-                // Include metadata for result page display
-                subject: this.examMetadata?.subject || null,
-                exam_type: this.examMetadata?.exam_type || null,
-                exam_title: this.examMetadata?.exam_title || null
-            };
-            sessionStorage.setItem('exam_result', JSON.stringify(resultData));
+            this.disableBeforeUnload();
             window.location.href = '/student/result.html';
             return;
         }
@@ -1023,35 +1131,48 @@
         const statusEl = document.getElementById('success-status');
         if (statusEl) {
             statusEl.innerHTML = `
-                <div style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem; background: linear-gradient(135deg, #22c55e, #10b981); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
-                    ${score}
+                <div style="font-size: 2.5rem; font-weight: 700; line-height: 1.1; margin-bottom: 0.25rem; color: var(--status-hadir-ink);">
+                    ${escapeHtml(score)}
                 </div>
-                <div style="font-size: 0.9rem; opacity: 0.9; color: var(--text-secondary);">Nilai Anda</div>
+                <div style="font-size: 0.9rem; color: var(--status-hadir-ink);">Nilai Anda</div>
             `;
         }
 
-        // Update button to show countdown
+        // Update buttons & countdown
         const resultButton = document.getElementById('result-button');
+        const detailButton = document.getElementById('view-result-detail-btn');
         if (!resultButton) return;
 
         let countdown = 10;
-        resultButton.innerHTML = `<i class="fas fa-chart-bar"></i> Kembali ke Dashboard (${countdown})`;
+        const homeIconSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>';
+        resultButton.innerHTML = `${homeIconSvg} <span>Kembali ke Dashboard (${countdown})</span>`;
 
         // Countdown interval
         const countdownInterval = setInterval(() => {
             countdown--;
             if (countdown > 0) {
-                resultButton.innerHTML = `<i class="fas fa-chart-bar"></i> Kembali ke Dashboard (${countdown})`;
+                resultButton.innerHTML = `${homeIconSvg} <span>Kembali ke Dashboard (${countdown})</span>`;
             } else {
                 clearInterval(countdownInterval);
-                window.location.href = '/student/';
+                this.disableBeforeUnload();
+                window.location.href = '/student/dashboard.html';
             }
         }, 1000);
 
-        // Allow user to skip countdown by clicking button
+        if (detailButton) {
+            detailButton.style.display = '';
+            detailButton.onclick = () => {
+                clearInterval(countdownInterval);
+                this.disableBeforeUnload();
+                window.location.href = '/student/result.html';
+            };
+        }
+
+        // Allow user to skip countdown by clicking dashboard button
         resultButton.onclick = () => {
             clearInterval(countdownInterval);
-            window.location.href = '/student/';
+            this.disableBeforeUnload();
+            window.location.href = '/student/dashboard.html';
         };
     }
 
@@ -1103,10 +1224,17 @@
             const isCurrent = i === this.currentQuestionIndex;
             const isFlagged = this.flagged.has(q.id);
 
+            const statusParts = [];
+            if (isCurrent) statusParts.push('Saat ini');
+            if (isFlagged) statusParts.push('Ragu');
+            if (isAnswered) statusParts.push('Dijawab');
+            const navLabel = statusParts.length ? `Soal ${i + 1} (${statusParts.join(', ')})` : `Soal ${i + 1}`;
+
             navHtml += `
-                <button class="question-nav-btn ${isAnswered ? 'answered' : ''} ${isCurrent ? 'current' : ''} ${isFlagged ? 'flagged' : ''}"
+                <button type="button" class="question-nav-btn ${isAnswered ? 'answered' : ''} ${isCurrent ? 'current' : ''} ${isFlagged ? 'flagged' : ''}"
                      onclick="window.examSystem.jumpToQuestion(${i}); toggleNavigator();"
-                     title="Soal ${i + 1}">
+                     title="${navLabel}"
+                     aria-label="${navLabel}">
                     ${i + 1}
                 </button>
             `;

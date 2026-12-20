@@ -88,7 +88,7 @@ async function downloadBuild(buildId) {
         console.error('Download error:', error);
         // Use showAlert if available, otherwise fallback to native alert
         if (typeof showAlert === 'function') {
-            await showAlert('Download failed. Please try again.', 'error', '❌ Download Error');
+            await showAlert('Unduhan gagal. Silakan coba lagi.', 'error', 'Unduhan Gagal');
         } else {
             alert('❌ Download failed. Please try again.');
         }
@@ -98,8 +98,8 @@ async function downloadBuild(buildId) {
 async function deleteBuild(buildId) {
     // Use showConfirm if available, otherwise fallback to native confirm
     const confirmed = typeof showConfirm === 'function'
-        ? await showConfirm('Build akan dihapus permanent.', '⚠️ Delete Build', { type: 'danger', confirmText: 'Delete', cancelText: 'Cancel' })
-        : confirm('⚠️ Build akan dihapus permanent. Lanjutkan?');
+        ? await showConfirm('Build akan dihapus permanen.', 'Hapus Build', { type: 'danger', confirmText: 'Hapus', cancelText: 'Batal' })
+        : confirm('Build akan dihapus permanen. Lanjutkan?');
 
     if (!confirmed) {
         return;
@@ -117,11 +117,11 @@ async function deleteBuild(buildId) {
             throw new Error('Failed to delete build');
         }
 
-        showNotification('Build deleted successfully', 'success');
+        showNotification('Build berhasil dihapus.', 'success');
         await loadBuilds();
     } catch (error) {
         console.error('Error deleting build:', error);
-        showNotification('Failed to delete build', 'error');
+        showNotification('Gagal menghapus build.', 'error');
     }
 }
 
@@ -139,9 +139,9 @@ function formatFileSize(bytes) {
 function showNotification(message, type = 'info') {
     // Simple notification - can be enhanced with a proper notification system
     const colors = {
-        success: '#10b981',
-        error: '#ef4444',
-        info: '#3b82f6'
+        success: 'var(--status-green, #16A34A)',
+        error: 'var(--status-red, #DC2626)',
+        info: 'var(--status-teal, #0D9488)'
     };
 
     const notification = document.createElement('div');
@@ -151,7 +151,7 @@ function showNotification(message, type = 'info') {
         right: 2rem;
         padding: 1rem 1.5rem;
         background: ${colors[type]};
-        color: white;
+        color: var(--on-accent);
         border-radius: 0.5rem;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
         z-index: 10000;
