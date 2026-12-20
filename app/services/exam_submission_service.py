@@ -109,6 +109,7 @@ def finalize_exam_session_submission(
     session: ExamSession,
     *,
     submitted_at: Optional[datetime] = None,
+    mark_exam_has_results: bool = True,
 ) -> SubmissionFinalizeResult:
     """
     Grade all persisted answers and update the session to submitted state.
@@ -179,7 +180,7 @@ def finalize_exam_session_submission(
     session.end_time = submitted_at
     session.score = round(percentage, 2)
 
-    if hasattr(session.exam, "has_ever_had_results") and not session.exam.has_ever_had_results:
+    if mark_exam_has_results and hasattr(session.exam, "has_ever_had_results") and not session.exam.has_ever_had_results:
         session.exam.has_ever_had_results = True
 
     return SubmissionFinalizeResult(

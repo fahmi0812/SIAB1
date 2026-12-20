@@ -30,4 +30,21 @@
     <string name="kiosk_warning_body">Android belum mengaktifkan sematkan aplikasi. Pilih Coba Lagi lalu setujui dialog sistem agar perpindahan aplikasi dibatasi. Jika perangkat tidak mendukungnya, ujian tetap dapat dilanjutkan dengan proteksi terbatas.</string>
     <string name="continue_limited_protection">Lanjut proteksi terbatas</string>
     <string name="kiosk_limited_active">Ujian berjalan dengan proteksi perangkat terbatas.</string>
+    <string name="device_prep_title">Persiapan HP Sebelum Ujian</string>
+    <string name="device_prep_subtitle">Agar ujian lancar dan bebas pelanggaran yang tidak disengaja, ikuti langkah berikut:</string>
+    <string name="device_prep_note">Tidak ditampilkan lagi hari ini setelah Anda memilih.</string>
+    <string name="device_prep_open_settings">Buka Pengaturan HP</string>
+    <string name="device_prep_ready">Sudah Siap</string>
+    <string name="device_prep_skip">Lewati</string>
+    <string name="device_prep_button">Tips persiapan HP (%1$s)</string>
+    <string name="device_prep_step_item">%1$d. %2$s</string>
+    <string name="device_prep_settings_unavailable">Tidak dapat membuka Pengaturan HP secara otomatis.</string>
+    <string name="multi_window_title">Layar Terbagi Terdeteksi</string>
+    <string name="multi_window_blocked">Mode Layar Terbagi (Split Screen) atau Jendela Mengambang tidak diizinkan saat ujian. Kembalikan ke layar penuh untuk masuk.</string>
+    <string name="multi_window_exam_blocked">Tutup Layar Terbagi (Split Screen) atau Jendela Mengambang untuk melanjutkan ujian.</string>
+    <string name="security_shield_multi_window_title">Layar Terbagi / Jendela Mengambang</string>
+    <string name="security_shield_multi_window_message">Konten ujian ditutup demi integritas ujian. Kembalikan aplikasi ke layar penuh dalam 10 detik atau ujian akan dikumpulkan otomatis.</string>
+    <string name="security_shield_auto_submit_message">Pelanggaran layar terbagi berulang atau melebihi batas 10 detik. Mengumpulkan ujian secara otomatis...</string>
+    <string name="security_shield_focus_title">Aplikasi Lain / Fokus Keluar Terdeteksi</string>
+    <string name="security_shield_focus_message">Aplikasi lain, bilah samping, atau jendela mengambang terdeteksi mengambil fokus layar. Tutup gangguan tersebut untuk melanjutkan ujian.</string>
 </resources>

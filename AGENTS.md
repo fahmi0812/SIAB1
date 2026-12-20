@@ -126,9 +126,9 @@ bash scripts/verify_stable_release_vps.sh
 ```
 
 ## VPS Deployment Map
-The production stack is deployed on the target VPS. Topology below matches the 2026-08-28 student hot-path closeout; treat host sizing and health as a snapshot, not continuous monitoring evidence.
+The production stack is deployed on the target VPS (`103.127.98.49`, hostname `Siab12026`, SSH `ssh root@103.127.98.49`). Topology below matches the student hot-path closeout; treat host sizing and health as a snapshot, not continuous monitoring evidence.
 
-- SIAB1 is deployed at `/opt/siab1`; SafeLine is deployed at `/opt/safeline`.
+- SIAB1 is deployed at `/opt/siab1`; SafeLine is deployed at `/opt/safeline`. Full connection and tunnel details are in `DEPLOYMENT.md`.
 - Compose project, database, monitoring cluster, and image names use the `siab1` slug.
 - Traffic contract: domain -> SafeLine -> loopback-only Nginx. Six student hot-path routes go to `go_start_backend` (Go primary, FastAPI backup). Remaining student and admin/control traffic stays on FastAPI lanes. Then PgBouncer -> PostgreSQL. Service health path: `/health`.
 - Nginx fronts eight student FastAPI lanes (`api` through `api8`), two isolated admin/control lanes (`api_admin`, `api_admin2`), and `go_server` for the hot-path.

@@ -8,6 +8,7 @@ enabled, must synchronously flush the submitting session before grading.
 from __future__ import annotations
 
 import logging
+import time
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
@@ -22,7 +23,7 @@ from app.core.exam_results_cache import invalidate_exam_results_cache
 from app.core.exam_session_helpers import safe_int
 from app.core.monitoring_delta import publish_monitoring_delta
 from app.core.rate_limiter import RateLimiters, check_rate_limit
-from app.core.redis_pubsub import get_session_data, publish_message, store_session_data
+from app.core.redis_pubsub import get_redis, get_session_data, publish_message, store_session_data
 from app.middleware.seb_validation import validate_seb_headers
 from app.models.exam import Exam
 from app.models.question import Question
@@ -38,6 +39,37 @@ from app.tasks.answer_processor import drain_answer_queue
 logger = logging.getLogger(__name__)
 
 SESSION_WRITE_LOCK_NAMESPACE = 48102
+
+_EXAMS_MARKED_HAS_RESULTS: set[int] = set()
+_MAX_MARKED_EXAMS_CACHE_SIZE = 2048
+
+_EXAM_RESULTS_INVALIDATE_TS: Dict[int, float] = {}
+_EXAM_RESULTS_INVALIDATE_DEBOUNCE_SECONDS = 3.0
+_MAX_INVALIDATE_TS_CACHE_SIZE = 2048
+
+
+async def _should_invalidate_exam_results_cache(exam_id: int) -> bool:
+    now = time.monotonic()
+    last_ts = _EXAM_RESULTS_INVALIDATE_TS.get(exam_id)
+    if last_ts is not None and (now - last_ts) < _EXAM_RESULTS_INVALIDATE_DEBOUNCE_SECONDS:
+        return False
+    if len(_EXAM_RESULTS_INVALIDATE_TS) >= _MAX_INVALIDATE_TS_CACHE_SIZE:
+        _EXAM_RESULTS_INVALIDATE_TS.clear()
+    _EXAM_RESULTS_INVALIDATE_TS[exam_id] = now
+
+    try:
+        redis = await get_redis()
+        acquired = await redis.set(
+            f"debounce:exam-results-invalidate:{exam_id}",
+            "1",
+            nx=True,
+            ex=int(_EXAM_RESULTS_INVALIDATE_DEBOUNCE_SECONDS),
+        )
+        if not acquired:
+            return False
+    except Exception:
+        pass
+    return True
 
 
 async def _acquire_session_write_lock(db: AsyncSession, session_id: int) -> None:
@@ -329,6 +361,7 @@ class FinalSubmitService:
             finalize_result = finalize_exam_session_submission(
                 session,
                 submitted_at=datetime.now(timezone.utc),
+                mark_exam_has_results=False,
             )
             self.db.add(
                 ExamLog(
@@ -374,9 +407,41 @@ class FinalSubmitService:
             )
             raise HTTPException(status_code=500, detail="Gagal mengumpulkan ujian")
 
-    async def _after_submit_best_effort(self, session: ExamSession, percentage: float) -> None:
+    async def _mark_exam_has_results_once(self, exam_id: int) -> None:
+        if exam_id in _EXAMS_MARKED_HAS_RESULTS:
+            return
         try:
-            await invalidate_exam_results_cache(session.exam_id)
+            await self.db.execute(
+                text(
+                    "UPDATE exams SET has_ever_had_results = TRUE "
+                    "WHERE id = :exam_id AND has_ever_had_results = FALSE"
+                ),
+                {"exam_id": exam_id},
+            )
+            await self.db.commit()
+            if len(_EXAMS_MARKED_HAS_RESULTS) >= _MAX_MARKED_EXAMS_CACHE_SIZE:
+                _EXAMS_MARKED_HAS_RESULTS.clear()
+            _EXAMS_MARKED_HAS_RESULTS.add(exam_id)
+        except Exception as mark_exc:
+            try:
+                await self.db.rollback()
+            except Exception:
+                pass
+            logger.debug(
+                "SUBMIT-EXAM | exam=%s | failed best-effort has_ever_had_results update: %s",
+                exam_id,
+                str(mark_exc),
+            )
+
+    async def _after_submit_best_effort(self, session: ExamSession, percentage: float) -> None:
+        exam = getattr(session, "exam", None)
+        exam_id = int(session.exam_id)
+        if not getattr(exam, "has_ever_had_results", False) and exam_id not in _EXAMS_MARKED_HAS_RESULTS:
+            await self._mark_exam_has_results_once(exam_id)
+
+        try:
+            if await _should_invalidate_exam_results_cache(exam_id):
+                await invalidate_exam_results_cache(exam_id)
         except Exception as cache_invalidate_exc:
             logger.debug(
                 "SUBMIT-EXAM | session=%s | failed to invalidate result cache: %s",

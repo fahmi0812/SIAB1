@@ -25,6 +25,8 @@ CRITICAL_VIOLATION_TYPES = frozenset(
         "violation_copy",
         "violation_paste",
         "violation_clipboard_violation",
+        "violation_split_screen",
+        "violation_overlay_app",
     }
 )
 
@@ -36,7 +38,6 @@ NON_CRITICAL_DEGRADED_VIOLATION_TYPES = frozenset(
         "violation_browser_minimize",
         "violation_right_click",
         "violation_cut",
-        "violation_overlay_app",
         "violation_accessibility_risk",
         "violation_security_warning",
     }

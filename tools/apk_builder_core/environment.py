@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import platform
+import re
 import shutil
 from pathlib import Path
 from typing import Callable, Mapping
@@ -36,20 +37,80 @@ def find_jdk(project_root: Path | None = None) -> str | None:
     return str(found) if found else None
 
 
-def find_android_sdk() -> str | None:
+def _read_android_sdk_from_local_properties(kiosk_project: Path | None) -> str | None:
+    if not kiosk_project:
+        return None
+    local_props = Path(kiosk_project) / "local.properties"
+    if not local_props.is_file():
+        return None
+    try:
+        for raw_line in local_props.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            if key.strip() == "sdk.dir":
+                sdk_dir = re.sub(r"\\([\\: ])", r"\1", value.strip())
+                if sdk_dir:
+                    candidate = Path(sdk_dir).expanduser()
+                    if candidate.is_dir():
+                        return str(candidate)
+    except OSError:
+        return None
+    return None
+
+
+def find_android_sdk(kiosk_project: Path | None = None) -> str | None:
     """Best-effort Android SDK discovery."""
     for key in ("ANDROID_HOME", "ANDROID_SDK_ROOT"):
         value = os.environ.get(key)
         if value and Path(value).exists():
             return value
+    local_sdk = _read_android_sdk_from_local_properties(kiosk_project)
+    if local_sdk:
+        return local_sdk
     home = Path.home()
     candidates = [
         home / "Android" / "Sdk",
+        home / "tools" / "android-sdk",
         home / "Library" / "Android" / "sdk",
         Path("/opt/android-sdk"),
     ]
     found = _first_existing(candidates)
     return str(found) if found else None
+
+
+def sync_android_local_properties(project_dir: Path, android_sdk: str) -> Path:
+    """Write or update sdk.dir in <project_dir>/local.properties, preserving other keys."""
+    cleaned_sdk = (android_sdk or "").strip()
+    if not cleaned_sdk or "\n" in cleaned_sdk or "\r" in cleaned_sdk:
+        raise ValueError("android_sdk must be a non-empty single-line path")
+    project_path = Path(project_dir)
+    local_props = project_path / "local.properties"
+    local_props.parent.mkdir(parents=True, exist_ok=True)
+    sdk_value = (
+        cleaned_sdk.replace("\\", "\\\\")
+        if platform.system().lower().startswith("win")
+        else cleaned_sdk
+    )
+    line = f"sdk.dir={sdk_value}"
+    existing = local_props.read_text(encoding="utf-8") if local_props.exists() else ""
+    lines: list[str] = []
+    replaced = False
+    for raw in existing.splitlines():
+        stripped = raw.strip()
+        if stripped and not stripped.startswith("#") and "=" in stripped:
+            key, _ = stripped.split("=", 1)
+            if key.strip() == "sdk.dir":
+                if not replaced:
+                    lines.append(line)
+                    replaced = True
+                continue
+        lines.append(raw)
+    if not replaced:
+        lines.append(line)
+    local_props.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    return local_props
 
 
 def _flutter_executable_from_sdk(sdk_dir: str | Path | None) -> Path | None:

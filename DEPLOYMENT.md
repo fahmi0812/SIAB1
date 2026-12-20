@@ -33,6 +33,91 @@ Internet -> SafeLine :80/:443 -> 127.0.0.1:8080 -> Nginx SIAB1 -> API
 - Compose project SIAB1: `siab1`
 - Database SIAB1: `siab1`
 
+## Akses dan Konektivitas VPS
+
+### 1. Parameter Host dan Kredensial SSH
+
+| Parameter | Nilai | Keterangan |
+|---|---|---|
+| **IP Publik VPS** | `103.127.98.49` | IP publik host VPS produksi |
+| **Domain Publik** | `siab.man1rokanhulu.cloud` | Mengarah ke IP VPS via Cloudflare DNS-only |
+| **User SSH** | `root` (atau `ubuntu`) | Akun administratif VPS |
+| **Port SSH** | `22` | Port SSH standar |
+| **Hostname Host** | `Siab12026` | Hostname resmi VPS produksi |
+
+Koneksi langsung dari terminal workstation:
+```bash
+ssh root@103.127.98.49
+```
+
+Rekomendasi konfigurasi SSH client workstation (`~/.ssh/config`):
+```sshconfig
+Host siab1
+    HostName 103.127.98.49
+    User root
+    Port 22
+    ServerAliveInterval 60
+    ServerAliveCountMax 3
+```
+Setelah disimpan di `~/.ssh/config`, koneksi ke VPS cukup dengan:
+```bash
+ssh siab1
+```
+
+### 2. Akses Layanan Internal via SSH Tunneling
+
+Layanan manajemen dan monitoring hanya bind ke loopback (`127.0.0.1`) pada VPS untuk keamanan. Akses melalui browser workstation menggunakan SSH tunnel:
+
+| Layanan | Port VPS (Loopback) | Perintah SSH Tunnel | URL Akses Lokal |
+|---|---|---|---|
+| **SafeLine WAF Mgt** | `127.0.0.1:9443` | `ssh -N -L 9443:127.0.0.1:9443 root@103.127.98.49` | `https://127.0.0.1:9443` |
+| **Grafana Dashboard** | `127.0.0.1:3000` | `ssh -N -L 3000:127.0.0.1:3000 root@103.127.98.49` | `http://127.0.0.1:3000` |
+| **Prometheus Metrics**| `127.0.0.1:9090` | `ssh -N -L 9090:127.0.0.1:9090 root@103.127.98.49` | `http://127.0.0.1:9090` |
+| **Origin Nginx Direct**| `127.0.0.1:8080`| `ssh -N -L 8080:127.0.0.1:8080 root@103.127.98.49` | `http://127.0.0.1:8080/health` |
+
+*Peringatan keamanan:* Jangan pernah membuka port 9443, 3000, 9090, atau 8080 ke internet publik melalui firewall VPS.
+
+### 3. Peta Direktori Produksi di VPS
+
+- `/opt/siab1`: Direktori root aplikasi SIAB1 (`docker-compose.production.yml`, static assets, templates, scripts).
+- `/opt/safeline`: Direktori SafeLine CE WAF (`docker-compose.yml`, resources, dan config WAF).
+- `/opt/siab1/recovery_sistem/`: Direktori penyimpanan otomatis backup database (`backup_*.tar.gz` dan checksum `.sha256`).
+- `/opt/siab1/releases/`: Manifest rilis dan metadata verifikasi deployment (`STUDENT_HOTPATH_STABLE`, metadata rilis).
+- `/opt/siab1/runtime_control/`: File konfigurasi canary routing Nginx per rute siswa.
+
+### 4. Perintah Operasional Esensial di VPS
+
+Jalankan perintah ini di dalam shell VPS (`ssh root@103.127.98.49`):
+
+- **Periksa status container**:
+  ```bash
+  docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
+  ```
+- **Masuk ke CLI Database PostgreSQL**:
+  ```bash
+  docker exec -it siab1-db-1 psql -U examuser -d siab1
+  ```
+- **Masuk ke Redis CLI**:
+  ```bash
+  docker exec -it siab1-redis-1 redis-cli
+  ```
+- **Cek log container waktu nyata (live log)**:
+  ```bash
+  docker compose -p siab1 -f /opt/siab1/docker-compose.production.yml logs -f --tail=100 [service]
+  # Contoh:
+  docker logs -f --tail=100 siab1-nginx-1
+  docker logs -f --tail=100 siab1-go_server-1
+  docker logs -f --tail=100 siab1-api_admin-1
+  ```
+- **Uji Health Check Endpoint**:
+  ```bash
+  # Uji origin langsung di host:
+  curl -I -H "Host: siab.man1rokanhulu.cloud" http://127.0.0.1:8080/health
+
+  # Uji publik via SafeLine WAF:
+  curl -I https://siab.man1rokanhulu.cloud/health
+  ```
+
 ## Konfigurasi SIAB1
 
 Salin `.env.example` menjadi `.env` pada host dan isi melalui prosedur secret management. Jangan commit hasilnya.

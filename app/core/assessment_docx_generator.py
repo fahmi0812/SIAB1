@@ -31,11 +31,9 @@ DOCX_MIME_TYPE = (
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 )
 
-BASE_DIR = Path(__file__).resolve().parents[2]
-PAN_TEMPLATE_PATH = BASE_DIR / "Experimental" / "PAN" / "Contoh pan_.docx"
-PAP_TEMPLATE_PATH = (
-    BASE_DIR / "Experimental" / "PAP" / "Laporan_PAP_UAM_Antropologi_2026.docx"
-)
+TEMPLATES_DIR = Path(__file__).resolve().parents[1] / "assets" / "assessment_templates"
+PAN_TEMPLATE_PATH = TEMPLATES_DIR / "pan_template.docx"
+PAP_TEMPLATE_PATH = TEMPLATES_DIR / "pap_template.docx"
 
 
 class AssessmentTemplateValidationError(Exception):

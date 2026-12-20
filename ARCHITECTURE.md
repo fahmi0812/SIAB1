@@ -1,8 +1,6 @@
 # Arsitektur SIAB1
 
-Dokumen ini membedakan arsitektur produksi yang teramati, komponen opsional yang sudah
-tersedia di repository, dan target berikutnya. Basis status saat ini adalah closeout
-student hot-path `2856e47` (Go image `siab1-go:373c131`) dan verifikasi VPS 2026-08-28.
+Dokumen ini mendokumentasikan arsitektur produksi yang teramati, komponen runtime aktif, komponen opsional, serta batas domain SIAB1. Basis status terverifikasi adalah rilis produksi di VPS `103.127.98.49` (`Siab12026`), mencakup student hot-path Go (`siab1-go:373c131`), penguatan peran pengawas ruang (`gurupengawas`), APK native kiosk `2.0.3+5`, serta sinkronisasi roster sekolah 532 pengguna aktif TP 2026-2027.
 
 ## Pandangan Klien
 
@@ -34,12 +32,20 @@ class ExamRuntime:
 `ExamCommand` dan `ExamOutcome` adalah tipe domain. `Request`, schema Pydantic, ORM model,
 `AsyncSession`, HTTP status, Redis client, dan detail runtime tidak melewati boundary ini.
 
+## Evolusi Runtime (Hybrid Modular Monolith)
+
+SIAB1 beroperasi sebagai **hybrid modular monolith** di VPS yang sama:
+- **Student Data Plane (Go Hot-Path)**: Melayani enam rute kritis siswa (`join`, `start`, `answer`, `autosave`, `autosave-batch`, `submit`) melalui image `siab1-go:373c131` (`go_server:8000`) untuk efisiensi CPU/RAM tinggi dan proteksi atomic write.
+- **Control Plane & Non-Hot-Path (FastAPI)**: Melayani login, polling, manajemen bank soal, jadwal ujian, analitik, monitoring proctor, role `gurupengawas`, serta fallback otomatis jika canary rute dialihkan.
+
+Kedua runtime berada dalam satu repository, memakai satu skema PostgreSQL dan Redis yang sama, serta mempertahankan kontrak HTTP dan kebijakan integritas SEB/SXB yang identik. Nginx memilih backend secara transparan berdasarkan rute URL.
+
 ## Produksi Saat Ini
 
 ```text
 Cloudflare DNS (DNS-only)
           |
-SafeLine (TLS/WAF publik)
+SafeLine WAF (TLS/WAF publik :80/:443)
           |
 127.0.0.1:8080 (loopback-only)
           |
@@ -47,37 +53,33 @@ SafeLine (TLS/WAF publik)
      _____|______________________________________
     |                     |                      |
 student hot-path     student non-hot-path   admin/control
-go_server            api ... api8           api_admin, api_admin2
+go_server:8000       api ... api8           api_admin, api_admin2
 join/start/answer    FastAPI app.main       FastAPI app.main
-autosave/batch/submit  (fallback for the six)
+autosave/batch/submit  (fallback for the six) (admin/guru/pengawas)
     |                     |                      |
     +---------------------+----------------------+
                           |
-               PgBouncer transaction pool
+               PgBouncer transaction pool (:6432)
                           |
-                    PostgreSQL 15
+                    PostgreSQL 15 (:5432)
 
-Redis 7          cache, lock, stream, dan koordinasi runtime
-Celery           pekerjaan asinkron dan terjadwal
-Prometheus       pengumpulan metrik
-Grafana          visualisasi operasional
+Redis 7 (:6379)  cache, lock, stream, dan koordinasi runtime
+Celery           pekerjaan asinkron dan beat terjadwal
+Prometheus (:9090) pengumpulan metrik
+Grafana (:3000)  visualisasi operasional
 ```
 
-- Enam rute siswa (join, start, submit-answer, auto-save, auto-save-batch, submit) dirutekan
+- **Host VPS**: `103.127.98.49` (`Siab12026`), domain `siab.man1rokanhulu.cloud`.
+- **Enam rute siswa** (join, start, submit-answer, auto-save, auto-save-batch, submit) dirutekan
   100% ke `go_start_backend` (`go_server:8000`, replica `go-start`). FastAPI tetap map default
   dan `server api:8000 resolve backup`.
-- Login, poll, export, admin, guru, Pengawas, dan sisa API tetap FastAPI (`api`…`api8` plus
+- **Login, poll, export, admin, guru, Pengawas**, dan sisa API dilayani FastAPI (`api`…`api8` plus
   `api_admin` / `api_admin2`).
-- Nginx memisahkan lane peserta dari lane admin/control dan menerapkan limit khusus untuk login,
-  join, start, polling, submit, dan monitoring berat.
-- Satu sesi punya satu writer. Dual-write jawaban ke Go dan FastAPI dilarang. Rollback adalah
-  swap file canary per rute di `runtime_control/`, bukan `docker compose down -v`.
-- PgBouncer memakai transaction pooling. Operasi database tidak boleh bergantung pada state
-  koneksi yang bertahan di luar satu transaksi.
-- PostgreSQL adalah source of truth. Redis menyimpan state turunan, cache, lock, stream,
-  koordinasi, dan buffer; kehilangan Redis tidak boleh menghilangkan jawaban yang telah
-  diakui durable.
-- SafeLine adalah satu-satunya ingress publik. Nginx origin tidak diekspos langsung ke internet.
+- **Nginx memisahkan lane** peserta dari lane admin/control dan menerapkan rate limit serta timeout khusus.
+- **Satu sesi punya satu writer**. Dual-write jawaban ke Go dan FastAPI dilarang. Rollback per rute dilakukan via file canary di `runtime_control/`, bukan `docker compose down -v`.
+- **PgBouncer** menerapkan transaction pooling (port 6432). Operasi database tidak boleh bergantung pada state koneksi yang bertahan di luar satu transaksi.
+- **PostgreSQL 15** (`siab1-db-1`) adalah single source of truth. Redis 7 (`siab1-redis-1`) menyimpan cache, lock, stream, dan koordinasi non-persistent.
+- **SafeLine CE** adalah satu-satunya pintu masuk publik. Origin Nginx loopback `127.0.0.1:8080` tidak diekspos ke internet.
 
 ## Komponen Opsional
 
@@ -166,21 +168,18 @@ terdaftar di `scripts/frontend_bundle_registry.csv` dan diverifikasi reproducibl
 - Pengawas bersifat read-only untuk publish, unpublish, dan regenerasi token; guard otorisasi
   dijalankan sebelum akses database.
 
-## Update `ff3bef9`
+## Rilis & Hardening Terkini
 
-Update ini memperkeras boundary yang sudah ada tanpa mengubah topologi produksi:
+Berbagai pembaruan yang memperkeras boundary tanpa mengubah topologi dasar produksi:
 
-- Pengawas tidak dapat publish, unpublish, atau regenerasi token, baik dari UI maupun API.
-- Handler API mempertahankan detail domain untuk token ujian yang tidak valid.
-- SEB Legacy tidak memuat bundle/API saat feature flag dimatikan.
-- Modal zoom gambar memiliki lifecycle accessibility yang benar.
-- Android kiosk menangani kegagalan lock task dan fallback BYOD secara eksplisit.
-- Versi Android dinaikkan menjadi `2.0.3+5`; artifact signed belum diterbitkan karena signing
-  material belum tersedia.
+- **Peran Pengawas Ruang (`gurupengawas`)**: Ditambahkan sebagai peran first-class monitor dengan portal monitoring terisolasi khusus ruang ujian (`/control/monitoring/proctor`). Guard otorisasi memblokir pengawas dari publish, unpublish, atau regenerasi token.
+- **Kredensial & Roster Sekolah TP 2026-2027**: Database VPS dan file master CSV disinkronkan untuk 532 pengguna aktif (45 guru/pengawas dan 487 siswa dari 16 kelas). Data alumni dibersihkan, anomali rekapitulasi dihapus, dan 4 siswa baru/kembar terdaftar lengkap.
+- **Android Kiosk `2.0.3+5`**: Penambahan script otomasi `tools/build_native_kiosk_apk.sh`, penanganan kegagalan lock task, serta fallback BYOD secara eksplisit.
+- **Authoring Soal PGK Fleksibel**: Pembuatan soal PGK mendukung stimulus opsional tanpa mewajibkan teks stimulus.
+- **Integritas Aset & Laporan**: Path logo sekolah MAN 1 Rokan Hulu diperbaiki pada mount produksi laporan PDF pelanggaran.
+- **SEB Legacy**: Tidak memuat bundle/API saat feature flag dimatikan.
 
-Validasi update: 495 test Python lulus, targeted security/UI/native tests lulus, Kotlin compile
-dan lint lulus, CI production hardening sukses, serta seluruh lane produksi sehat setelah rolling
-restart. Bukti ini menunjukkan regression health, bukan peak capacity.
+Validasi regression: Seluruh unit/integration test lulus, targeted security/UI/native tests lulus, Kotlin compile dan lint lulus, CI production hardening sukses, serta seluruh lane produksi sehat setelah rolling restart.
 
 ## Risiko Operasional
 

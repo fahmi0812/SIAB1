@@ -168,19 +168,19 @@ services:
   # Keep this plane isolated so exam runtime is protected during admin spikes.
   api_admin:
     <<: *api-service
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1 --limit-concurrency 140 --backlog 4096 --timeout-keep-alive 10 --limit-max-requests ${LIMIT_MAX_REQUESTS_ADMIN:-120000} --no-access-log
+    command: sh -c "HEAVY_EXPORT_ENABLED=true EXAM_PEAK_MODE=false exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2 --limit-concurrency 140 --backlog 4096 --timeout-keep-alive 10 --limit-max-requests ${LIMIT_MAX_REQUESTS_ADMIN:-120000} --no-access-log"
     deploy:
       resources:
         limits:
-          memory: 768M
+          memory: 1536M
 
   api_admin2:
     <<: *api-service
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1 --limit-concurrency 140 --backlog 4096 --timeout-keep-alive 10 --limit-max-requests ${LIMIT_MAX_REQUESTS_ADMIN:-120000} --no-access-log
+    command: sh -c "HEAVY_EXPORT_ENABLED=true EXAM_PEAK_MODE=false exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2 --limit-concurrency 140 --backlog 4096 --timeout-keep-alive 10 --limit-max-requests ${LIMIT_MAX_REQUESTS_ADMIN:-120000} --no-access-log"
     deploy:
       resources:
         limits:
-          memory: 768M
+          memory: 1536M
 
   # PostgreSQL Database
   db:

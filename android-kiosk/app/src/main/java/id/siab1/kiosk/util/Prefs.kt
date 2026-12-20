@@ -18,6 +18,8 @@ object Prefs {
     private const val KEY_ANSWER_JOURNAL = "answer_journal"
     private const val KEY_EXAM_STATE = "exam_state"
     private const val KEY_TIMER_SYNC = "timer_sync"
+    private const val KEY_DEVICE_PREP_ACK_DATE = "device_prep_ack_date"
+    private const val KEY_DEVICE_PREP_CHOICE = "device_prep_choice"
 
     private lateinit var prefs: SharedPreferences
     private lateinit var runtimePrefs: SharedPreferences
@@ -91,6 +93,18 @@ object Prefs {
         get() = runtimePrefs.getString(KEY_TIMER_SYNC, null)
         set(value) {
             runtimePrefs.edit().putString(KEY_TIMER_SYNC, value).apply()
+        }
+
+    var devicePrepAckDate: String?
+        get() = runtimePrefs.getString(KEY_DEVICE_PREP_ACK_DATE, null)
+        set(value) {
+            runtimePrefs.edit().putString(KEY_DEVICE_PREP_ACK_DATE, value).apply()
+        }
+
+    var devicePrepChoice: String?
+        get() = runtimePrefs.getString(KEY_DEVICE_PREP_CHOICE, null)
+        set(value) {
+            runtimePrefs.edit().putString(KEY_DEVICE_PREP_CHOICE, value).apply()
         }
 
     fun clearSession() {

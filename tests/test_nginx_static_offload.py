@@ -104,11 +104,11 @@ def test_go_start_uses_scored_pgbouncer_settings_and_n4() -> None:
 
 
 def test_memory_budget_keeps_burst_workers_and_caps_postgres() -> None:
-    assert "shared_buffers=512MB" in COMPOSE
+    assert "shared_buffers=1024MB" in COMPOSE
     assert "shared_buffers=2560MB" not in COMPOSE
     assert "maintenance_work_mem=128MB" in COMPOSE
-    assert "shm_size: 576mb" in COMPOSE
-    assert "memory: 1536M" in COMPOSE
+    assert "shm_size: 1280mb" in COMPOSE
+    assert "memory: 3584M" in COMPOSE
     assert "--workers ${WORKERS:-2}" in COMPOSE
     assert "worker_processes 4;" in NGINX_CONF
     assert "worker_connections 8192;" in NGINX_CONF

@@ -17,10 +17,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
+from app.core.cache import get_apk_token_settings
 from app.core.feature_flags import require_feature_enabled
 from app.database import get_db, get_db_write, async_session_write
 from app.core.apk_profiles import get_allowed_tokens, get_token_label
-from app.models.system_settings import SystemSettings
 from app.models.apk_build import ApkBuild
 from app.models.user import User
 from app.core.security import get_current_active_admin
@@ -280,7 +280,6 @@ class TokenValidationRequest(BaseModel):
 @router.post("/validate-token")
 async def validate_apk_token(
     request: TokenValidationRequest,
-    db: AsyncSession = Depends(get_db)
 ):
     """
     Validate APK build token against server's minimum required token.
@@ -293,12 +292,11 @@ async def validate_apk_token(
         JSON with validation result
     """
     try:
-        # Get system settings
-        result = await db.execute(select(SystemSettings))
-        settings = result.scalar_one_or_none()
+        # Get cached APK token settings
+        token_settings = await get_apk_token_settings()
 
         # Validation is intentionally disabled by admin (tokens remain stored)
-        if settings and bool(getattr(settings, "token_validation_bypass", False)):
+        if bool(token_settings.get("token_validation_bypass", False)):
             return {
                 "valid": True,
                 "message": "",
@@ -306,8 +304,9 @@ async def validate_apk_token(
                 "validation_enabled": False,
             }
 
+        minimum_apk_token = token_settings.get("minimum_apk_token")
         # If no settings or no minimum token set, allow all
-        if not settings or not settings.minimum_apk_token:
+        if not minimum_apk_token:
             return {
                 "valid": True,
                 "message": "",
@@ -322,7 +321,7 @@ async def validate_apk_token(
                 "update_required": True,
             }
 
-        allowed_tokens = get_allowed_tokens(settings.minimum_apk_token)
+        allowed_tokens = get_allowed_tokens(minimum_apk_token)
         if not allowed_tokens:
             return {
                 "valid": False,
@@ -342,7 +341,7 @@ async def validate_apk_token(
             "valid": True,
             "message": "",
             "update_required": False,
-            "accepted_label": get_token_label(settings.minimum_apk_token, app_token),
+            "accepted_label": get_token_label(minimum_apk_token, app_token),
         }
 
     except Exception:

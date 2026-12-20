@@ -105,9 +105,12 @@ cd android-kiosk
 
 ## Deployment
 
-Deployment production menggunakan `docker-compose.production.yml`. Database, image, dan Compose project memakai slug `siab1`. Hostname publik adalah `siab.man1rokanhulu.cloud`; SafeLine menangani ingress dan TLS sebelum meneruskan trafik ke origin Nginx yang hanya terikat ke loopback.
+Deployment production menggunakan `docker-compose.production.yml`. Database, image, dan Compose project memakai slug `siab1`.
+- **IP VPS Produksi**: `103.127.98.49` (Hostname: `Siab12026`, SSH: `ssh root@103.127.98.49`)
+- **Domain Publik**: `siab.man1rokanhulu.cloud` (Cloudflare DNS-only)
+- **Ingress**: SafeLine CE (Port 80/443) -> Origin Nginx loopback `127.0.0.1:8080`.
 
-Lihat [DEPLOYMENT.md](DEPLOYMENT.md). Jangan menjalankan rebuild, migrasi, atau penghapusan volume ketika asesmen aktif.
+Panduan lengkap koneksi SSH, port forwarding / tunneling (SafeLine 9443, Grafana 3000, Prometheus 9090), peta direktori VPS, dan operasi runtime tersedia di [DEPLOYMENT.md](DEPLOYMENT.md). Jangan menjalankan rebuild, migrasi, atau penghapusan volume ketika asesmen aktif.
 
 ## Dokumentasi
 

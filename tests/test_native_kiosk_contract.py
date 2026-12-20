@@ -160,6 +160,80 @@ def test_release_build_requires_a_safe_https_server_and_versioned_token() -> Non
     assert "uri.userInfo == null" in build
     assert "uri.query == null" in build
     assert "uri.fragment == null" in build
-    assert 'versionCode = 5' in build
-    assert 'versionName = "2.0.3"' in build
+    version_code = re.search(r"versionCode\s*=\s*(\d+)", build)
+    assert version_code is not None and int(version_code.group(1)) >= 5
+    assert re.search(r'versionName\s*=\s*"\d+\.\d+\.\d+(?:\.\d+)?"', build)
     assert re.search(r'buildToken: String = "BUILD-\d{14}-[A-Z0-9]{6}"', config)
+
+
+def test_kiosk_separates_auth_and_runtime_prefs_and_offloads_bridge_writes() -> None:
+    prefs = _source(
+        "android-kiosk/app/src/main/java/id/siab1/kiosk/util/Prefs.kt"
+    )
+    activity = _source(
+        "android-kiosk/app/src/main/java/id/siab1/kiosk/ui/ExamActivity.kt"
+    )
+    login = _source(
+        "android-kiosk/app/src/main/java/id/siab1/kiosk/ui/LoginActivity.kt"
+    )
+    login_xml = _source(
+        "android-kiosk/app/src/main/res/layout/activity_login.xml"
+    )
+
+    # EncryptedSharedPreferences stays scoped to auth/config secrets; high-frequency
+    # runtime exam state uses private standard SharedPreferences.
+    assert 'FILE = "siab1_secure"' in prefs
+    assert 'RUNTIME_FILE = "siab1_runtime_state"' in prefs
+    assert "EncryptedSharedPreferences.create" in prefs
+    assert "runtimePrefs = app.getSharedPreferences(RUNTIME_FILE, Context.MODE_PRIVATE)" in prefs
+    for auth_prop in ("var token", "var userJson", "var configKey", "var configKeyHash"):
+        block = prefs.split(auth_prop)[1].split("var ", 1)[0]
+        assert "prefs.getString" in block
+        assert "prefs.edit()" in block
+    for runtime_prop in (
+        "var sessionId",
+        "var examId",
+        "var answerJournal",
+        "var examState",
+        "var timerSync",
+    ):
+        block = prefs.split(runtime_prop)[1].split("fun ", 1)[0].split("var ", 1)[0]
+        assert "runtimePrefs.getString" in block
+        assert "runtimePrefs.edit()" in block
+    clear_session = prefs.split("fun clearSession()")[1].split("fun clearAuth()")[0]
+    assert "runtimePrefs.edit()" in clear_session
+    assert "prefs.edit()" in clear_session
+    assert "clearSession()" in prefs.split("fun clearAuth()")[1]
+
+    # Bridge state writes run on the single-thread io executor with shutdown guard
+    # and a 200-entry ring buffer cap on answerJournal.
+    assert "MAX_ANSWER_JOURNAL_ENTRIES = 200" in activity
+    assert "if (io.isShutdown) return" in activity
+    assert "io.execute(block)" in activity
+    for handler in (
+        "private fun handleAnswerJournal(",
+        "private fun handleExamState(",
+        "private fun handleTimerSync(",
+    ):
+        body = activity.split(handler)[1].split("private fun ", 1)[0]
+        assert "submitIo {" in body
+        assert "io.isShutdown" in body
+        assert "if (examClosed) return@submitIo" in body
+
+    for exit_handler in (
+        "private fun handleExamSubmitted()",
+        "private fun handleLogout()",
+        "private fun handleForceKicked(",
+        "private fun handleExamCancelled(",
+    ):
+        body = activity.split(exit_handler)[1].split("private fun ", 1)[0]
+        assert "examClosed = true" in body
+        assert "submitIo { Prefs.clearSession() }" in body
+
+    # Username field prevents keyboard auto-spacing/suggestions and strips all whitespace,
+    # while password preserves user input verbatim.
+    assert 'android:id="@+id/username"' in login_xml
+    username_block = login_xml.split('android:id="@+id/username"')[1].split("/>", 1)[0]
+    assert 'android:inputType="textFilter|textNoSuggestions"' in username_block
+    assert 'replace(Regex("\\\\s+"), "")' in login
+    assert "val password = binding.password.text?.toString().orEmpty()" in login

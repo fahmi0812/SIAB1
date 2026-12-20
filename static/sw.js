@@ -5,7 +5,7 @@
  * Version: 1.0 (Phase 2 Offline Resilience)
  */
 
-const CACHE_NAME = 'exam-system-v20261127-ui6';
+const CACHE_NAME = 'exam-system-v20261201-shield2';
 const OFFLINE_URL = '/student/';
 
 // Critical assets to cache for resilient APK WebView startup.
@@ -21,8 +21,8 @@ const CACHE_ASSETS = [
     '/static/css/student.css?v=20261127-ui6',
     '/static/css/exam.css?v=20261127-ui6',
     '/static/js/auth.js?v=20261127-ui6',
-    '/static/js/api.js?v=20261127-ui6',
-    '/static/js/exam-system.js?v=20261127-ui6'
+    '/static/js/api.js?v=20261127-submit1',
+    '/static/js/exam-system.js?v=20261201-shield2'
 ];
 
 // Install event - cache critical assets
