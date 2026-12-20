@@ -99,3 +99,7 @@ Experimental/
 .tmp/
 .scratch/
 .pi/
+
+# Rust IRT worker build artifacts
+rust/*/target/
+bin/irt_worker

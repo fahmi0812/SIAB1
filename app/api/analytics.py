@@ -220,10 +220,11 @@ def _validate_assessment_scope_for_exam(
     is_uam_exam: bool,
     class_scope: List[str],
 ) -> None:
-    if len(class_scope) > 1 and not is_uam_exam:
+    del is_uam_exam  # Combined class scope is enabled for all exam types.
+    if not class_scope:
         raise HTTPException(
             status_code=400,
-            detail="Gabungan kelas hanya tersedia untuk Ujian Akhir Madrasah",
+            detail="class_name atau class_names wajib diisi",
         )
 
 
@@ -449,7 +450,10 @@ async def _build_assessment_analysis_payload(
     if current_user.role == "teacher" and exam.creator_id != current_user.id:
         raise HTTPException(status_code=403, detail="Tidak memiliki akses ke exam ini")
 
-    is_uam_exam = await _is_effective_uam_exam(exam, db)
+    is_uam_exam = _is_uam_exam_type(
+        getattr(exam, "exam_type", None),
+        getattr(exam, "title", None),
+    )
     _validate_assessment_scope_for_exam(is_uam_exam=is_uam_exam, class_scope=class_scope)
 
     class_scope_lower = [item.lower() for item in class_scope]
@@ -1314,8 +1318,7 @@ async def get_irt_analysis(
 
     Requires at least 10 completed sessions for reliable estimates.
     """
-    import numpy as np
-    from app.core.irt_analysis import TwoParameterLogisticIRT
+    from app.core.irt_rust_bridge import estimate_irt_item_parameters
 
     await _ensure_exam_access(exam_id, current_user, db)
 
@@ -1348,22 +1351,24 @@ async def get_irt_analysis(
         raise HTTPException(404, "Tidak ada soal ditemukan")
 
     # Build response matrix (N students x M items)
-    # 1 = correct, 0 = incorrect, np.nan = not answered
+    # 1 = correct, 0 = incorrect, None = not answered
     n_students = len(sessions)
     n_items = len(questions)
     question_map = {q.id: idx for idx, q in enumerate(questions)}
 
-    response_matrix = np.full((n_students, n_items), np.nan)
+    response_matrix: List[List[Optional[int]]] = [
+        [None] * n_items for _ in range(n_students)
+    ]
 
     for i, session in enumerate(sessions):
         for answer in session.answers:
             if answer.question_id in question_map:
                 j = question_map[answer.question_id]
-                response_matrix[i, j] = 1.0 if answer.is_correct else 0.0
+                response_matrix[i][j] = 1 if answer.is_correct else 0
 
-    # Run IRT analysis
-    irt = TwoParameterLogisticIRT()
-    item_params = irt.estimate_item_parameters(response_matrix)
+    # Run IRT analysis (Rust fast-path with automatic non-blocking Python fallback)
+    item_params_list = await estimate_irt_item_parameters(response_matrix)
+    item_params = {ip.question_id: ip for ip in item_params_list}
 
     # Build response
     items = []
