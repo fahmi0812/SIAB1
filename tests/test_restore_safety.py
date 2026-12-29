@@ -1,6 +1,24 @@
 from pathlib import Path
 import shlex
+import shutil
 import subprocess
+
+import pytest
+
+
+def _has_docker_compose() -> bool:
+    if shutil.which("docker-compose"):
+        return True
+    if shutil.which("docker"):
+        res = subprocess.run(["docker", "compose", "version"], check=False, capture_output=True)
+        return res.returncode == 0
+    return False
+
+
+requires_docker_compose = pytest.mark.skipif(
+    not _has_docker_compose(),
+    reason="requires docker compose (integration test)",
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +39,8 @@ def run_bash(script: str) -> subprocess.CompletedProcess[str]:
     )
 
 
+@pytest.mark.integration
+@requires_docker_compose
 def test_file_copy_failure_keeps_existing_files(tmp_path: Path) -> None:
     workspace = tmp_path / "workspace"
     restore_dir = tmp_path / "restore"
@@ -45,6 +65,8 @@ def test_file_copy_failure_keeps_existing_files(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stderr + result.stdout
 
 
+@pytest.mark.integration
+@requires_docker_compose
 def test_database_restore_is_strict_and_staged(tmp_path: Path) -> None:
     restore_dir = tmp_path / "restore"
     (restore_dir / "database").mkdir(parents=True)
@@ -75,6 +97,8 @@ def test_database_restore_is_strict_and_staged(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stderr + result.stdout
 
 
+@pytest.mark.integration
+@requires_docker_compose
 def test_failed_verification_rolls_back_and_returns_failure(tmp_path: Path) -> None:
     rollback_marker = tmp_path / "rolled-back"
 
