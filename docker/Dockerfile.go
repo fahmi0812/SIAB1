@@ -1,4 +1,4 @@
-FROM golang:1.25-alpine AS build
+FROM golang:1.27.5-alpine AS build
 WORKDIR /src
 ENV GOPROXY=https://proxy.golang.org,direct \
     GOTOOLCHAIN=local

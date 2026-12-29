@@ -93,7 +93,15 @@ def test_go_test_dockerfile_matches_go_mod_and_workflow_toolchain() -> None:
     )
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
-    go_version = next(
+    toolchain_line = next(
+        (
+            line.split(maxsplit=1)[1].strip().removeprefix("go")
+            for line in go_mod.splitlines()
+            if line.startswith("toolchain ")
+        ),
+        None,
+    )
+    go_version = toolchain_line or next(
         line.split(maxsplit=1)[1].strip()
         for line in go_mod.splitlines()
         if line.startswith("go ")

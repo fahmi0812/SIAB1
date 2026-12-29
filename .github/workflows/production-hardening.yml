@@ -59,7 +59,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.25.0'
+          go-version: '1.27.5'
           cache-dependency-path: go/go.sum
 
       - name: Validate native Go hot-path
