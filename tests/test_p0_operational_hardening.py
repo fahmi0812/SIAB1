@@ -85,6 +85,18 @@ def test_production_dockerfile_uses_builder_and_excludes_build_toolchain_from_ru
     assert "pip-audit==" not in runtime_requirements
 
 
+def test_runtime_lock_matches_declared_pillow_and_pyjwt_pins() -> None:
+    declared = (ROOT / "requirements.runtime.txt").read_text(encoding="utf-8")
+    lock = (ROOT / "requirements.runtime.lock").read_text(encoding="utf-8").lower()
+
+    assert "Pillow==13.0.0" in declared
+    assert "PyJWT[crypto]==2.15.1" in declared
+    assert "pillow==13.0.0" in lock
+    assert "pyjwt==2.15.1" in lock
+    assert "pillow==12.3.0" not in lock
+    assert "pyjwt==2.13.0" not in lock
+
+
 def test_go_test_dockerfile_matches_go_mod_and_workflow_toolchain() -> None:
     dockerfile = (ROOT / "docker" / "Dockerfile.go-test").read_text(encoding="utf-8")
     go_mod = (ROOT / "go" / "go.mod").read_text(encoding="utf-8")
@@ -120,8 +132,9 @@ def test_production_hardening_workflow_runs_blocking_checks() -> None:
         encoding="utf-8"
     )
 
-    assert "python -m pip_audit --requirement requirements.txt" in source
-    assert "python -m pip_audit --requirement requirements.runtime.lock" in source
+    assert "python scripts/audit_declared_dependencies.py" in source
+    assert "requirements.txt" in source
+    assert "requirements.runtime.lock" in source
     assert "tests/test_p0_operational_hardening.py" in source
     assert "go test ./..." in source
     assert "go vet ./..." in source

@@ -43,8 +43,9 @@ jobs:
 
       - name: Audit declared dependencies
         run: |
-          python -m pip_audit --requirement requirements.txt
-          python -m pip_audit --requirement requirements.runtime.lock
+          python scripts/audit_declared_dependencies.py \
+            requirements.txt \
+            requirements.runtime.lock
 
       - name: Run hardening regression tests
         run: >-
