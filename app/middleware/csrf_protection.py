@@ -140,7 +140,7 @@ class CSRFMiddleware(BaseHTTPMiddleware):
                 return False
 
             return True
-        except:
+        except Exception:
             return False
 
     def _set_csrf_cookie(self, response: Response) -> Response:

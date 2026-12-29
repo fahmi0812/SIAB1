@@ -45,7 +45,7 @@ class SebBuild(Base):
         # Safely access creator without triggering lazy load in async context
         try:
             creator_name = self.creator.full_name if hasattr(self, '__dict__') and 'creator' in self.__dict__ and self.creator else None
-        except:
+        except Exception:
             creator_name = None
 
         return {
