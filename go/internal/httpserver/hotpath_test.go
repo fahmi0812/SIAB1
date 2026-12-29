@@ -562,3 +562,26 @@ func TestSubmitAnswerJSONDetail(t *testing.T) {
 		}
 	}
 }
+
+func TestRuntimePolicyNormalParityWithFastAPI(t *testing.T) {
+	h := httpserver.New(config.Config{DisableRateLimit: true, ExamPeakMode: false}, nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/runtime/policy", nil)
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status=%d", rec.Code)
+	}
+	var body map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body["mode"] != "normal" {
+		t.Fatalf("expected mode=normal, got %v", body["mode"])
+	}
+	if body["answer_sync_interval_seconds"] != float64(15) ||
+		body["answer_sync_batch_size"] != float64(30) ||
+		body["command_poll_seconds"] != float64(25) ||
+		body["violation_flush_seconds"] != float64(30) {
+		t.Fatalf("unexpected normal policy values: %+v", body)
+	}
+}

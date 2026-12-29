@@ -73,7 +73,10 @@ func New(cfg config.Config, store *persistence.Store) http.Handler {
 	h = security.Logging(h)
 	h = security.SXB(cfg.EnforceSXB)(h)
 	if !cfg.DisableRateLimit {
-		h = security.RateLimit(h)
+		h = security.RateLimitWithConfig(security.RateLimitConfig{
+			TrustedProxies: cfg.TrustedProxyCIDRs,
+			JWTSecret:      cfg.JWTSecretKey,
+		})(h)
 	}
 	h = security.Headers(h, cfg.SIABReplica)
 	h = security.CORS(cfg.CORSOrigins)(h)
