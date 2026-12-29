@@ -17,8 +17,8 @@ logger = logging.getLogger(__name__)
 # Initialize Celery
 celery_app = Celery(
     'exam_scheduler',
-    broker=settings.redis_url.replace('/0', '/1'),  # Use DB 1 for Celery
-    backend=settings.redis_url.replace('/0', '/1'),
+    broker=settings.effective_celery_broker_url(),  # Dedicated noeviction Redis broker
+    backend=settings.effective_celery_broker_url(),
     include=[
         'app.tasks.answer_processor',
         'app.tasks.views_refresher',

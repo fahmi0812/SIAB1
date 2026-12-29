@@ -11,6 +11,8 @@ from app.config import settings
 
 redis_client: Optional[aioredis.Redis] = None
 redis_client_lock = asyncio.Lock()
+buffer_redis_client: Optional[aioredis.Redis] = None
+buffer_redis_client_lock = asyncio.Lock()
 
 
 async def init_redis():
@@ -43,8 +45,8 @@ async def init_redis():
 
 
 async def close_redis():
-    """Close Redis connection."""
-    global redis_client
+    """Close Redis connections (cache and dedicated buffer/broker)."""
+    global redis_client, buffer_redis_client
     async with redis_client_lock:
         if redis_client:
             try:
@@ -52,6 +54,56 @@ async def close_redis():
             except (RedisConnectionError, RedisTimeoutError):
                 pass
             redis_client = None
+    async with buffer_redis_client_lock:
+        if buffer_redis_client:
+            try:
+                await buffer_redis_client.close()
+            except (RedisConnectionError, RedisTimeoutError):
+                pass
+            buffer_redis_client = None
+
+
+async def init_buffer_redis() -> aioredis.Redis:
+    """Initialize dedicated noeviction+AOF Redis connection for answer buffers."""
+    global buffer_redis_client
+    target_url = settings.effective_redis_buffer_url()
+    if target_url == settings.redis_url:
+        return await get_redis()
+
+    if buffer_redis_client is not None:
+        return buffer_redis_client
+
+    async with buffer_redis_client_lock:
+        if buffer_redis_client is not None:
+            return buffer_redis_client
+
+        socket_connect_timeout = float(os.getenv("REDIS_SOCKET_CONNECT_TIMEOUT", "3.0"))
+        socket_timeout = float(os.getenv("REDIS_SOCKET_TIMEOUT", "3.0"))
+        max_connections = max(100, int(os.getenv("REDIS_MAX_CONNECTIONS", "1000")))
+
+        buffer_redis_client = await aioredis.from_url(
+            target_url,
+            decode_responses=True,
+            encoding="utf-8",
+            health_check_interval=30,
+            socket_keepalive=True,
+            socket_connect_timeout=socket_connect_timeout,
+            socket_timeout=socket_timeout,
+            max_connections=max_connections,
+            retry_on_timeout=True,
+            retry_on_error=[ConnectionError, TimeoutError, OSError],
+        )
+        return buffer_redis_client
+
+
+async def get_buffer_redis() -> aioredis.Redis:
+    """Get dedicated noeviction+AOF Redis client for answer runtime buffer."""
+    target_url = settings.effective_redis_buffer_url()
+    if target_url == settings.redis_url:
+        return await get_redis()
+    if buffer_redis_client is None:
+        await init_buffer_redis()
+    return buffer_redis_client
 
 
 async def get_redis() -> aioredis.Redis:
