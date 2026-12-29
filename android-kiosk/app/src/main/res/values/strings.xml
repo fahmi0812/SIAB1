@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SIAB1</string>
+    <string name="app_subtitle">Sistem Informasi Asesmen Berintegritas</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="captcha_hint">Jawaban verifikasi</string>
+    <string name="login">Masuk</string>
+    <string name="security_preparing">Menyiapkan keamanan APK...</string>
+    <string name="security_ready">Ujian siap dimulai.</string>
+    <string name="security_failed">Gagal menyiapkan keamanan APK. Tutup aplikasi lalu coba lagi.</string>
+    <string name="retry">Coba Lagi</string>
+    <string name="username_required">Username wajib diisi</string>
+    <string name="password_required">Password wajib diisi</string>
+    <string name="captcha_required">Jawaban verifikasi wajib diisi</string>
+    <string name="exam_submitted_title">UJIAN SELESAI</string>
+    <plurals name="exam_submitted_countdown">
+        <item quantity="other">Ujian berhasil dikumpulkan.\n\nJawaban Anda sudah tersimpan. Aplikasi akan ditutup otomatis dalam %1$d detik.</item>
+    </plurals>
+    <string name="close_now">TUTUP SEKARANG</string>
+    <string name="force_kicked_title">ANDA DIKELUARKAN</string>
+    <string name="force_kicked_body">Anda telah dikeluarkan dari ujian oleh pengawas.\nSilakan hubungi pengawas untuk informasi lebih lanjut.</string>
+    <string name="exam_cancelled_title">UJIAN DITUNDA</string>
+    <string name="exam_cancelled_body">Ujian telah ditunda atau dibatalkan oleh pengawas.\nSilakan hubungi pengawas untuk informasi lebih lanjut.</string>
+    <string name="back_home">KEMBALI KE BERANDA</string>
+    <string name="image_preview">Preview gambar</string>
+    <string name="toggle_password">Tampilkan password</string>
+    <string name="connecting">Memverifikasi keamanan...</string>
+    <string name="kiosk_warning_title">Sematkan aplikasi ujian</string>
+    <string name="kiosk_warning_body">Android belum mengaktifkan sematkan aplikasi. Pilih Coba Lagi lalu setujui dialog sistem agar perpindahan aplikasi dibatasi. Jika perangkat tidak mendukungnya, ujian tetap dapat dilanjutkan dengan proteksi terbatas.</string>
+    <string name="continue_limited_protection">Lanjut proteksi terbatas</string>
+    <string name="kiosk_limited_active">Ujian berjalan dengan proteksi perangkat terbatas.</string>
+    <string name="device_prep_title">Persiapan HP Sebelum Ujian</string>
+    <string name="device_prep_subtitle">Agar ujian lancar dan bebas pelanggaran yang tidak disengaja, ikuti langkah berikut:</string>
+    <string name="device_prep_note">Tidak ditampilkan lagi hari ini setelah Anda memilih.</string>
+    <string name="device_prep_open_settings">Buka Pengaturan HP</string>
+    <string name="device_prep_ready">Sudah Siap</string>
+    <string name="device_prep_skip">Lewati</string>
+    <string name="device_prep_button">Tips persiapan HP (%1$s)</string>
+    <string name="device_prep_step_item">%1$d. %2$s</string>
+    <string name="device_prep_settings_unavailable">Tidak dapat membuka Pengaturan HP secara otomatis.</string>
+    <string name="multi_window_title">Layar Terbagi Terdeteksi</string>
+    <string name="multi_window_blocked">Mode Layar Terbagi (Split Screen) atau Jendela Mengambang tidak diizinkan saat ujian. Kembalikan ke layar penuh untuk masuk.</string>
+    <string name="multi_window_exam_blocked">Tutup Layar Terbagi (Split Screen) atau Jendela Mengambang untuk melanjutkan ujian.</string>
+    <string name="security_shield_multi_window_title">Layar Terbagi / Jendela Mengambang</string>
+    <string name="security_shield_multi_window_message">Konten ujian ditutup demi integritas ujian. Kembalikan aplikasi ke layar penuh dalam 10 detik atau ujian akan dikumpulkan otomatis.</string>
+    <string name="security_shield_auto_submit_message">Pelanggaran layar terbagi berulang atau melebihi batas 10 detik. Mengumpulkan ujian secara otomatis...</string>
+    <string name="security_shield_focus_title">Aplikasi Lain / Fokus Keluar Terdeteksi</string>
+    <string name="security_shield_focus_message">Aplikasi lain, bilah samping, atau jendela mengambang terdeteksi mengambil fokus layar. Tutup gangguan tersebut untuk melanjutkan ujian.</string>
+</resources>

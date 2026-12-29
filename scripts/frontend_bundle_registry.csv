@@ -1,0 +1,14 @@
+# bundle_path|module_glob|build_script
+static/js/api.js|static/js/api/modules/*.js|scripts/build_api_bundle.sh
+static/js/admin/monitoring.js|static/js/admin/monitoring/modules/*.js|scripts/build_monitoring_bundle.sh
+static/js/exam-system.js|static/js/exam/*.js|scripts/build_exam_system_bundle.sh
+static/js/exam-builder.js|static/js/exam-builder/modules/*.js|scripts/build_exam_builder_bundle.sh
+static/js/exam-templates.js|static/js/exam-templates/modules/*.js|scripts/build_exam_templates_bundle.sh
+static/js/seb-builder.js|static/js/seb-builder/modules/*.js|scripts/build_seb_builder_bundle.sh
+static/js/media-library.js|static/js/media-library/modules/*.js|scripts/build_media_library_bundle.sh
+static/js/profile-modal.js|static/js/profile-modal/modules/*.js|scripts/build_profile_modal_bundle.sh
+static/js/modern-modals.js|static/js/modern-modals/modules/*.js|scripts/build_modern_modals_bundle.sh
+static/js/exam-scheduling.js|static/js/exam-scheduling/modules/*.js|scripts/build_exam_scheduling_bundle.sh
+static/js/auth.js|static/js/auth/modules/*.js|scripts/build_auth_bundle.sh
+static/js/admin-core.js|static/js/admin-core/modules/*.js|scripts/build_admin_core_bundle.sh
+static/js/dashboard-widgets.js|static/js/dashboard-widgets/modules/*.js|scripts/build_dashboard_widgets_bundle.sh

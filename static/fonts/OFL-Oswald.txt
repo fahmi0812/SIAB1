@@ -1,0 +1,17 @@
+Oswald — SIL Open Font License (OFL) 1.1
+========================================
+
+Asset file: static/fonts/oswald-600.woff2
+Weight / Subset: 600 SemiBold / latin (WOFF2, 12740 bytes)
+Source: @fontsource/oswald@5 (https://cdn.jsdelivr.net/npm/@fontsource/oswald@5/files/oswald-latin-600-normal.woff2)
+Copyright: Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont), originally designed by Vernon Adams.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+License URL: https://scripts.sil.org/OFL
+SPDX-License-Identifier: OFL-1.1
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+the Font Software, to use, study, copy, merge, embed, modify, redistribute, and
+sell modified and unmodified copies of the Font Software, subject to the
+conditions of the SIL Open Font License 1.1 (no Reserved Font Name; not sold by
+itself; license and copyright notice retained).

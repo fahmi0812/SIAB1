@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#F7F7F7">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try {
+        var savedTheme = localStorage.getItem('siab1_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+          document.documentElement.dataset.theme = 'dark';
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) themeMeta.setAttribute('content', '#0F1F10');
+        }
+      } catch (_) {}
+    </script>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+    <title>Mengerjakan Ujian - SIAB1</title>
+    <link rel="icon" type="image/gif" href="/static/favicon.gif">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/exam.css?v=20261127-ui6">
+    <style>
+        .image-zoom-modal[hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Modern Header -->
+    <header class="exam-header">
+        <div class="exam-header-inner">
+            <div class="exam-header-row">
+                <div class="exam-header-info">
+                    <span class="exam-meta" id="exam-metadata-compact">
+                        <span id="exam-subject-display"></span>
+                    </span>
+                    <h1 id="exam-title" class="exam-title">Memuat Ujian...</h1>
+                </div>
+                <div class="exam-header-actions">
+                    <!-- Connection Indicator -->
+                    <div id="connection-status" class="connection-pill" style="display: none;">
+                        <i class="fas fa-wifi" aria-hidden="true"></i>
+                    </div>
+
+                    <button type="button" class="btn-theme-toggle" id="exam-theme-toggle" aria-label="Aktifkan mode gelap" aria-pressed="false" title="Aktifkan mode gelap">
+                        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/>
+                        </svg>
+                        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                        </svg>
+                    </button>
+
+                    <div class="timer-pill" id="timer-container">
+                        <i class="fas fa-clock timer-icon" aria-hidden="true"></i>
+                        <span class="timer-value" id="timer-value">00:00</span>
+                    </div>
+                    <button type="button" class="btn-exit" onclick="showSubmitConfirm()" title="Kumpulkan Ujian" aria-label="Kumpulkan ujian">
+                        <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                        <span>Kumpulkan</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-bar" style="width: 0%;"></div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="exam-main" id="main-content" tabindex="-1">
+        <div class="exam-status-strip">
+            <div class="autosave-status" id="exam-autosave-status" role="status" aria-live="polite">
+                <i class="fas fa-circle-check" aria-hidden="true"></i>
+                <span id="exam-autosave-text">Sinkronisasi otomatis aktif · Jawaban tersimpan lokal</span>
+            </div>
+            <span class="shortcut-hint">Pintasan: A–D / 1–4 pilih · ←/→ pindah · R ragu · G daftar soal · Esc tutup</span>
+        </div>
+        <div id="question-container">
+            <div class="question-card question-loading-card">
+                <i class="fas fa-spinner fa-spin question-loading-icon" aria-hidden="true"></i>
+                <p class="question-loading-text">Memuat soal...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Fixed Footer Navigation -->
+    <footer class="exam-footer">
+        <div class="exam-footer-inner">
+            <button type="button" class="nav-btn nav-btn-prev" onclick="window.examSystem?.prevQuestion()" title="Sebelumnya" aria-label="Soal sebelumnya">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                <span>Sebelumnya</span>
+            </button>
+            <button type="button" class="nav-btn nav-btn-all" onclick="toggleNavigator()" id="toggle-nav-btn">
+                <i class="fas fa-table-cells" aria-hidden="true"></i>
+                <span>Semua Soal</span>
+            </button>
+            <button type="button" class="nav-btn nav-btn-flag" onclick="window.examSystem?.toggleFlag()" id="flag-btn" title="Tandai" aria-label="Tandai ragu-ragu">
+                <i class="far fa-flag" aria-hidden="true"></i>
+                <span>Ragu</span>
+            </button>
+            <button type="button" class="nav-btn nav-btn-next" onclick="window.examSystem?.nextQuestion()" title="Selanjutnya" aria-label="Soal berikutnya">
+                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                <span>Berikutnya</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Question Navigator Modal -->
+    <dialog class="nav-dialog" id="navigator-modal" aria-labelledby="nav-modal-title" closedby="any">
+        <div class="nav-modal-content">
+            <div class="nav-dialog-header">
+                <h2 class="nav-modal-title" id="nav-modal-title">Navigasi Soal</h2>
+                <button type="button" class="nav-dialog-close" onclick="toggleNavigator()" aria-label="Tutup navigasi soal">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <!-- Legend -->
+            <div class="nav-legend">
+                <div class="nav-legend-item">
+                    <div class="nav-legend-dot unanswered"></div>
+                    <span>Belum</span>
+                </div>
+                <div class="nav-legend-item">
+                    <div class="nav-legend-dot answered"></div>
+                    <span>Dijawab</span>
+                </div>
+                <div class="nav-legend-item">
+                    <div class="nav-legend-dot current"></div>
+                    <span>Saat ini</span>
+                </div>
+                <div class="nav-legend-item">
+                    <div class="nav-legend-dot flagged"></div>
+                    <span>Ragu</span>
+                </div>
+            </div>
+
+            <!-- Question Grid -->
+            <div class="question-nav-grid" id="question-navigator"></div>
+
+            <!-- Submit Button -->
+            <div class="nav-dialog-actions">
+                <button type="button" class="nav-btn nav-btn-submit" onclick="toggleNavigator(); showSubmitConfirm();">
+                    <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                    <span>Kumpulkan Ujian</span>
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Hidden elements for compatibility -->
+    <span id="question-count" style="display:none;">0</span>
+    <span id="answered-display" style="display:none;">0</span>
+    <span id="teacher-name" style="display:none;"></span>
+    <span id="exam-type-display" style="display:none;"></span>
+    <div id="sidebar-panel" style="display:none;">
+        <div id="answered-count">0</div>
+        <div id="flagged-count">0</div>
+        <div id="remaining-count">0</div>
+    </div>
+
+    <!-- Submit Modal - Professional Confirmation -->
+    <div class="modal-overlay" id="submit-modal">
+        <div class="modal">
+            <!-- Header -->
+            <div class="submit-modal-header">
+                <div class="submit-modal-emoji"><i class="fas fa-paper-plane" aria-hidden="true"></i></div>
+                <h2 class="submit-modal-title">Kumpulkan Ujian?</h2>
+                <p class="submit-modal-subtitle">Pastikan Anda sudah memeriksa semua jawaban</p>
+            </div>
+
+            <div class="submit-modal-body">
+                <!-- Statistics Card -->
+                <div class="submit-stats-card">
+                    <h3 class="submit-stats-heading">
+                        <i class="fas fa-chart-simple" aria-hidden="true"></i> Statistik Jawaban
+                    </h3>
+                    <div class="submit-stats-grid">
+                        <!-- Answered -->
+                        <div class="submit-stat-box answered">
+                            <div class="submit-stat-value" id="modal-answered">0</div>
+                            <div class="submit-stat-label">
+                                <i class="fas fa-circle-check" aria-hidden="true"></i> Dijawab
+                            </div>
+                        </div>
+                        <!-- Unanswered -->
+                        <div class="submit-stat-box unanswered">
+                            <div class="submit-stat-value" id="modal-unanswered">0</div>
+                            <div class="submit-stat-label">
+                                <i class="fas fa-circle-xmark" aria-hidden="true"></i> Belum
+                            </div>
+                        </div>
+                        <!-- Flagged -->
+                        <div class="submit-stat-box flagged">
+                            <div class="submit-stat-value" id="modal-flagged">0</div>
+                            <div class="submit-stat-label">
+                                <i class="fas fa-flag" aria-hidden="true"></i> Ragu
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Warning for Unanswered -->
+                <div class="alert alert-danger" id="submit-warning-unanswered" style="display: none; margin-bottom: 1rem;">
+                    <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+                    <div>
+                        <strong>Masih ada soal yang belum dijawab!</strong>
+                        <p style="font-size: 0.85rem; margin-top: 0.25rem; opacity: 0.9; margin-bottom: 0;">
+                            Anda memiliki <span id="warning-unanswered-count" style="font-weight: 600;">0</span> soal yang
+                            belum dijawab
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Warning for Flagged -->
+                <div class="alert alert-warning" id="submit-warning-flagged" style="display: none; margin-bottom: 1rem;">
+                    <i class="fas fa-flag" aria-hidden="true"></i>
+                    <div>
+                        <strong>Ada soal yang ditandai ragu-ragu</strong>
+                        <p style="font-size: 0.85rem; margin-top: 0.25rem; opacity: 0.9; margin-bottom: 0;">
+                            Anda memiliki <span id="warning-flagged-count" style="font-weight: 600;">0</span> soal yang
+                            ditandai ragu-ragu
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Success Message (all answered) -->
+                <div class="alert alert-success" id="submit-success" style="display: none; margin-bottom: 1rem;">
+                    <i class="fas fa-circle-check" aria-hidden="true"></i>
+                    <span>Semua soal sudah dijawab! Ujian siap dikumpulkan.</span>
+                </div>
+
+                <!-- Confirmation Question -->
+                <p class="submit-confirm-text">
+                    Apakah Anda yakin ingin mengumpulkan ujian sekarang?
+                </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="modal-actions-row">
+                <button type="button" class="btn btn-secondary"
+                    onclick="document.getElementById('submit-modal').classList.remove('active')">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i> Periksa Lagi
+                </button>
+                <button type="button" class="btn btn-success" onclick="if(window.examSystem) window.examSystem.submitExam(false)">
+                    <i class="fas fa-paper-plane" aria-hidden="true"></i> Ya, Kumpulkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Time Up Modal -->
+    <div class="modal-overlay" id="timeup-modal">
+        <div class="modal timeup-modal-card">
+            <i class="fas fa-clock timeup-icon" aria-hidden="true"></i>
+            <h2>Waktu Habis!</h2>
+            <p class="submit-modal-subtitle" style="margin-bottom: 1.5rem;">Ujian akan dikumpulkan otomatis.</p>
+            <button type="button" class="btn btn-primary" onclick="if(window.examSystem) window.examSystem.submitExam(false)">OK</button>
+        </div>
+    </div>
+
+    <!-- Success Modal - Professional Submit Confirmation -->
+    <div class="modal-overlay" id="success-modal">
+        <div class="modal success-modal-card">
+            <div class="success-modal-emoji"><i class="fas fa-circle-check" aria-hidden="true"></i></div>
+            <h2 class="success-modal-title">Ujian Berhasil Dikumpulkan!</h2>
+            <p class="submit-modal-subtitle" style="margin-bottom: 1.5rem;">Jawaban Anda telah tersimpan dengan aman di
+                server.</p>
+            <div class="success-status-card">
+                <div class="success-status-row">
+                    <i class="fas fa-circle-check" style="font-size: 1.5rem;" aria-hidden="true"></i>
+                    <span id="success-status">Sedang menghitung nilai...</span>
+                </div>
+            </div>
+            <div class="modal-actions-row success-modal-actions">
+                <button type="button" id="view-result-detail-btn" class="btn btn-primary btn-lg" onclick="goToResult()">
+                    <i class="fas fa-chart-simple" aria-hidden="true"></i> Lihat Detail Hasil
+                </button>
+                <button type="button" id="result-button" class="btn btn-secondary btn-lg" onclick="window.location.href='/student/dashboard.html'">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>Kembali ke Dashboard (10)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Zoom Modal HTML -->
+    <div id="imageZoomModal" class="image-zoom-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Preview gambar diperbesar" inert hidden>
+        <button type="button" class="zoom-close-btn" aria-label="Tutup gambar" onclick="closeImageZoom(event)" ontouchend="closeImageZoom(event)"><i class="fas fa-times"></i></button>
+        <div class="zoom-hint">Bisa di-zoom (cubit dua jari)</div>
+        <div class="image-zoom-container" aria-label="Area gambar, ketuk area gelap untuk menutup">
+            <img id="zoomImageObj" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Zoomed Image">
+        </div>
+        <button type="button" class="zoom-exit-btn" onclick="closeImageZoom(event)" ontouchend="closeImageZoom(event)">Tutup gambar</button>
+    </div>
+
+    <!-- Core Dependencies -->
+    <script src="/static/js/auth.js?v=20261127-ui6"></script>
+    <script src="/static/js/api.js?v=20261127-submit1"></script>
+    <script src="/static/js/exam-system.js?v=20261201-shield2"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!auth.requireAuth(['student', 'guruplus'])) return;
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const examId = urlParams.get('exam_id');
+
+            if (!examId) {
+                alert('ID Ujian tidak ditemukan');
+                window.location.href = '/student/dashboard.html';
+                return;
+            }
+
+            // NEW: Check for active session in localStorage (session recovery after token refresh)
+            const savedSession = localStorage.getItem('active_exam_session');
+            if (savedSession) {
+                try {
+                    const sessionData = JSON.parse(savedSession);
+
+                    // Only restore if it's the same exam
+                    if (sessionData.examId === parseInt(examId)) {
+                        console.log('🔄 Found saved session, attempting to restore...');
+
+                        // Validate session is still active on server
+                        const sessionStatus = await api.getSessionStatus(sessionData.sessionId);
+                        const status = String(sessionStatus?.status || '').toLowerCase();
+                        const isAdminTerminated = status === 'terminated' && sessionStatus?.terminated_by_admin === true;
+                        const canRestore = (
+                            status === 'in_progress'
+                            || status === 'active'
+                            || (status === 'terminated' && !isAdminTerminated)
+                        );
+
+                        if (sessionStatus && canRestore) {
+                            // Restore exam from authoritative start endpoint so
+                            // question/option order stays identical to student runtime shuffle.
+                            const restoredData = await api.startExam(sessionData.examId);
+                            if (!restoredData || !restoredData.session_id) {
+                                throw new Error('Sesi tersimpan tidak valid untuk dilanjutkan');
+                            }
+
+                            window.examSystem = new ExamSystem(
+                                restoredData.session_id,
+                                restoredData.exam_id,
+                                restoredData.duration_minutes,
+                                restoredData.start_time,
+                                restoredData.show_results === true
+                            );
+                            window.examSystem.setQuestions(restoredData.questions || []);
+
+                            // Restore UI
+                            const examTitleEl = document.getElementById('exam-title');
+                            const questionCountEl = document.getElementById('question-count');
+                            if (examTitleEl) examTitleEl.textContent = restoredData.exam_title || sessionStatus.exam_title || 'Ujian';
+                            if (questionCountEl) questionCountEl.textContent = (restoredData.questions || []).length;
+
+                            console.log('✅ Session restored successfully');
+                            showNotification('Ujian dilanjutkan', 'success');
+                            return; // Skip starting new session
+                        } else {
+                            console.log('⚠️ Saved session expired or inactive');
+                            ExamSystem.clearSessionStorage();
+                        }
+                    } else {
+                        console.log('⚠️ Saved session is for different exam');
+                        ExamSystem.clearSessionStorage();
+                    }
+                } catch (error) {
+                    console.error('Failed to restore session:', error);
+                    ExamSystem.clearSessionStorage();
+                }
+            }
+
+            try {
+                // 1. START EXAM SESSION (Get data from server with handshake)
+                const startData = await api.startExam(examId);
+
+                if (!startData || !startData.session_id) {
+                    throw new Error('Gagal memulai sesi ujian');
+                }
+
+                // 2. INITIALIZE EXAM SYSTEM WITH SERVER TIME (FIX BUG: TIMER RESET)
+                window.examSystem = new ExamSystem(
+                    startData.session_id,
+                    startData.exam_id,
+                    startData.duration_minutes,
+                    startData.start_time,  // CRITICAL: Server-provided start time (anti-cheat)
+                    startData.show_results === true  // 🔥 CRITICAL FIX: Pass show_results flag to constructor
+                );
+
+                // Debug logging for verification
+                console.log('🎯 Exam System Initialized:');
+                console.log('  show_results from API:', startData.show_results);
+                console.log('  ExamSystem.showResults:', window.examSystem.showResults);
+
+                // 3. LOAD QUESTIONS
+                window.examSystem.setQuestions(startData.questions);
+
+                // Update header
+                document.getElementById('exam-title').textContent = startData.exam_title;
+
+                // Show exam metadata (subject and exam_type) in header
+                const metadataCompact = document.getElementById('exam-metadata-compact');
+                if (metadataCompact) {
+                    const parts = [];
+                    if (startData.subject) parts.push(escapeHtml(startData.subject));
+                    if (startData.exam_type) parts.push(escapeHtml(startData.exam_type));
+                    metadataCompact.innerHTML = parts.length > 0 ? parts.join(' • ') : '';
+                }
+
+                // Store metadata in examSystem for result page
+                window.examSystem.examMetadata = {
+                    subject: startData.subject || null,
+                    exam_type: startData.exam_type || null,
+                    exam_title: startData.exam_title || null
+                };
+
+                // Show teacher name if enabled
+                if (startData.show_teacher_name && startData.teacher_name) {
+                    const teacherNameEl = document.getElementById('teacher-name');
+                    const examTeacherEl = document.getElementById('exam-teacher');
+                    if (teacherNameEl) teacherNameEl.textContent = startData.teacher_name;
+                    if (examTeacherEl) examTeacherEl.style.display = 'block';
+                }
+
+                const qCountEl = document.getElementById('question-count');
+                if (qCountEl) qCountEl.textContent = startData.questions.length;
+
+                // 5. SYNC SERVER TIME (ANTI-CHEAT LAG COMPENSATION)
+                if (startData.server_time) {
+                    const serverTime = new Date(startData.server_time).getTime();
+                    const clientTime = Date.now();
+                    window.examSystem.serverTimeOffset = serverTime - clientTime;
+                    console.log('⏱️ Time Sync Offset:', window.examSystem.serverTimeOffset, 'ms');
+                }
+
+            } catch (error) {
+                console.error('Fatal Init Error:', error);
+                alert('Gagal memuat ujian: ' + error.message);
+                window.location.href = '/student/dashboard.html';
+            }
+        });
+
+        // Show submit confirmation modal with enhanced statistics
+        function showSubmitConfirm() {
+            const modal = document.getElementById('submit-modal');
+            if (window.examSystem) {
+                const answered = Object.keys(window.examSystem.answers).length;
+                const total = window.examSystem.questions.length;
+                const unanswered = total - answered;
+                const flagged = window.examSystem.flagged.size;
+
+                // Update statistics
+                document.getElementById('modal-answered').textContent = answered;
+                document.getElementById('modal-unanswered').textContent = unanswered;
+                document.getElementById('modal-flagged').textContent = flagged;
+
+                // Show/hide warnings based on status
+                const warningUnanswered = document.getElementById('submit-warning-unanswered');
+                const warningFlagged = document.getElementById('submit-warning-flagged');
+                const successMsg = document.getElementById('submit-success');
+
+                if (unanswered > 0) {
+                    warningUnanswered.style.display = 'flex';
+                    document.getElementById('warning-unanswered-count').textContent = unanswered;
+                } else {
+                    warningUnanswered.style.display = 'none';
+                }
+
+                if (flagged > 0) {
+                    warningFlagged.style.display = 'flex';
+                    document.getElementById('warning-flagged-count').textContent = flagged;
+                } else {
+                    warningFlagged.style.display = 'none';
+                }
+
+                // Show success message if all answered and no flags
+                if (unanswered === 0 && flagged === 0) {
+                    successMsg.style.display = 'flex';
+                } else {
+                    successMsg.style.display = 'none';
+                }
+            }
+            modal.classList.add('active');
+        }
+
+        // Toggle navigator modal (<dialog> with showModal/close + focus restoration)
+        let lastNavigatorTrigger = null;
+
+        function toggleNavigator() {
+            const modal = document.getElementById('navigator-modal');
+            if (!modal) return;
+            if (typeof modal.showModal === 'function') {
+                if (modal.open) {
+                    modal.close();
+                } else {
+                    lastNavigatorTrigger = document.activeElement;
+                    modal.showModal();
+                }
+            } else {
+                modal.classList.toggle('active');
+            }
+        }
+
+        (function initNavigatorFocusRestoration() {
+            const navDialog = document.getElementById('navigator-modal');
+            if (!navDialog) return;
+            navDialog.addEventListener('close', () => {
+                if (lastNavigatorTrigger && typeof lastNavigatorTrigger.focus === 'function') {
+                    lastNavigatorTrigger.focus();
+                    lastNavigatorTrigger = null;
+                }
+            });
+        })();
+
+        // Light-dismiss fallback for browsers without <dialog closedby="any">
+        (function initNavigatorDialogFallback() {
+            const navDialog = document.getElementById('navigator-modal');
+            if (!navDialog || typeof HTMLDialogElement === 'undefined' || ('closedBy' in HTMLDialogElement.prototype)) return;
+            navDialog.addEventListener('click', (event) => {
+                if (event.target !== navDialog) return;
+                const rect = navDialog.getBoundingClientRect();
+                const isDialogContent = (
+                    rect.top <= event.clientY &&
+                    event.clientY <= rect.top + rect.height &&
+                    rect.left <= event.clientX &&
+                    event.clientX <= rect.left + rect.width
+                );
+                if (isDialogContent) return;
+                navDialog.close();
+            });
+        })();
+
+        // Theme toggle (MAN 1 Light Default <-> Dark Forest 1:1)
+        (function initExamThemeToggle() {
+            const toggleBtn = document.getElementById('exam-theme-toggle');
+            const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+            function syncThemeUI(isDark) {
+                const label = isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
+                if (toggleBtn) {
+                    toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+                    toggleBtn.setAttribute('aria-label', label);
+                    toggleBtn.title = label;
+                }
+                if (themeMeta) {
+                    themeMeta.setAttribute('content', isDark ? '#0F1F10' : '#F7F7F7');
+                }
+            }
+
+            syncThemeUI(document.documentElement.dataset.theme === 'dark');
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', () => {
+                    const isDark = document.documentElement.dataset.theme !== 'dark';
+                    const nextTheme = isDark ? 'dark' : 'light';
+                    document.documentElement.dataset.theme = nextTheme;
+                    try {
+                        localStorage.setItem('siab1_theme', nextTheme);
+                    } catch (_) {}
+                    syncThemeUI(isDark);
+                    window.dispatchEvent(new CustomEvent('siab:theme-change', { detail: { theme: nextTheme } }));
+                });
+            }
+
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'siab1_theme') {
+                    const isDark = e.newValue === 'dark';
+                    const nextTheme = isDark ? 'dark' : 'light';
+                    document.documentElement.dataset.theme = nextTheme;
+                    syncThemeUI(isDark);
+                    window.dispatchEvent(new CustomEvent('siab:theme-change', { detail: { theme: nextTheme } }));
+                }
+            });
+        })();
+
+        // Legacy alias for toggleSidebar
+        function toggleSidebar() {
+            toggleNavigator();
+        }
+
+        // Autosave live status announcement helper
+        function updateAutosaveStatus(message) {
+            const el = document.getElementById('exam-autosave-text');
+            if (el) el.textContent = message;
+        }
+
+        function formatNowWib() {
+            const d = new Date();
+            return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' WIB';
+        }
+
+        document.addEventListener('click', (event) => {
+            const opt = event.target && event.target.closest ? event.target.closest('.option-item, .option-btn, .radio-btn') : null;
+            if (opt) {
+                updateAutosaveStatus(
+                    navigator.onLine
+                        ? 'Jawaban tersimpan · ' + formatNowWib()
+                        : 'Antrean luring aktif · Tersimpan lokal ' + formatNowWib()
+                );
+            }
+        });
+
+        // Keyboard shortcuts: A-D / 1-4, ArrowLeft/ArrowRight, R (flag), G (navigator), Esc (close modals)
+        document.addEventListener('keydown', (event) => {
+            const zoomEl = document.getElementById('imageZoomModal');
+            const submitModal = document.getElementById('submit-modal');
+            const navDialog = document.getElementById('navigator-modal');
+            const timeupModal = document.getElementById('timeup-modal');
+            const successModal = document.getElementById('success-modal');
+
+            const isZoomOpen = Boolean(zoomEl && zoomEl.classList.contains('active'));
+            const isSubmitOpen = Boolean(submitModal && submitModal.classList.contains('active'));
+            const isNavOpen = Boolean(navDialog && (navDialog.open || navDialog.classList.contains('active')));
+            const isOtherModalOpen = Boolean(
+                (timeupModal && timeupModal.classList.contains('active'))
+                || (successModal && successModal.classList.contains('active'))
+            );
+
+            if (event.key === 'Escape') {
+                if (isZoomOpen) {
+                    closeImageZoom(event);
+                    return;
+                }
+                if (isSubmitOpen && submitModal) {
+                    submitModal.classList.remove('active');
+                    return;
+                }
+                if (isNavOpen) {
+                    toggleNavigator();
+                    return;
+                }
+                return;
+            }
+
+            if (isZoomOpen || isSubmitOpen || isNavOpen || isOtherModalOpen) {
+                if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '1', '2', '3', '4', '5'].includes(event.key)) {
+                    event.stopImmediatePropagation();
+                }
+                return;
+            }
+
+            const target = event.target || document.activeElement;
+            const tag = String(target?.tagName || '').toUpperCase();
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+                return;
+            }
+            if (event.ctrlKey || event.metaKey || event.altKey) {
+                return;
+            }
+
+            const keyLower = String(event.key || '').toLowerCase();
+            if (['a', 'b', 'c', 'd'].includes(keyLower)) {
+                const idx = keyLower.charCodeAt(0) - 97;
+                const options = document.querySelectorAll('.option-item, .option-btn');
+                if (options[idx]) {
+                    event.preventDefault();
+                    options[idx].click();
+                }
+            } else if (keyLower === 'r') {
+                event.preventDefault();
+                if (window.examSystem && typeof window.examSystem.toggleFlag === 'function') {
+                    window.examSystem.toggleFlag();
+                }
+            } else if (keyLower === 'g') {
+                event.preventDefault();
+                toggleNavigator();
+            }
+        }, true);
+
+        // Safe refresh - saves answers before reload
+        let currentSessionId = null;
+        async function safeRefresh() {
+            try {
+                if (window.examSystem) {
+                    currentSessionId = window.examSystem.sessionId;
+                    // Save current answers before refresh
+                    await window.examSystem.autoSave();
+                    showNotification('Menyimpan jawaban...', 'info');
+                }
+                setTimeout(() => {
+                    window.location.reload();
+                }, 500);
+            } catch (error) {
+                console.error('Safe refresh error:', error);
+                // Still allow refresh even if save fails
+                window.location.reload();
+            }
+        }
+
+        // Navigate to result page
+        function goToResult() {
+            const sessionId = window.examSystem?.sessionId || currentSessionId;
+            if (sessionId) {
+                window.location.href = `/student/result.html?session=${sessionId}`;
+            } else {
+                window.location.href = '/student/dashboard.html';
+            }
+        }
+
+        // Connection Monitoring
+        function updateConnectionStatus() {
+            const statusEl = document.getElementById('connection-status');
+            if (!statusEl) return;
+            const icon = statusEl.querySelector('i');
+
+            if (navigator.onLine) {
+                statusEl.style.display = 'inline-flex';
+                statusEl.classList.remove('offline');
+                if (icon) icon.className = 'fas fa-wifi';
+                statusEl.title = "Online";
+                updateAutosaveStatus('Sinkronisasi otomatis aktif · Daring');
+            } else {
+                statusEl.style.display = 'inline-flex';
+                statusEl.classList.add('offline');
+                if (icon) icon.className = 'fas fa-wifi-slash';
+                statusEl.title = "Offline - Jawaban disimpan lokal";
+                updateAutosaveStatus('Mode luring · Jawaban disimpan di perangkat');
+
+                showNotification('Anda sedang OFFLINE. Jawaban tersimpan di perangkat.', 'warning');
+            }
+        }
+
+        window.addEventListener('online', () => {
+            updateConnectionStatus();
+            showNotification('Koneksi pulih. Sinkronisasi jawaban...', 'success');
+            // Trigger manual sync if possible
+            if (window.examSystem) {
+                // Force sync logic here if method exposed
+                // Usually handled by auto-sync interval
+            }
+        });
+
+        window.addEventListener('offline', updateConnectionStatus);
+
+        // ============== IMAGE ZOOM LOGIC ==============
+        const zoomModal = document.getElementById('imageZoomModal');
+        const zoomImg = document.getElementById('zoomImageObj');
+        const ZOOMABLE_EXAM_IMAGE_SELECTOR = [
+            'img.question-image',
+            '.question-content img',
+            '.question-card img',
+            '.question-text img',
+            '.question-options img',
+            '.option-item img',
+            '.option-btn img',
+            'img[data-zoomable="true"]'
+        ].join(', ');
+        let currentZoom = 1;
+        let pinchStartDistance = null;
+        let pinchStartZoom = 1;
+        let lastTouchTapTime = 0;
+        let lastPanPos = { x: 0, y: 0 };
+        let currentPanPos = { x: 0, y: 0 };
+        let zoomCloseTimer = null;
+
+        function isZoomableExamImage(img) {
+            if (!img || !img.tagName || img.tagName.toLowerCase() !== 'img') return false;
+            const forcedZoom = img.dataset && img.dataset.zoomable === 'true';
+            if (img.dataset && img.dataset.noZoom === 'true') return false;
+            if (img.closest && img.closest('.no-image-zoom')) return false;
+            if (!forcedZoom && (!img.matches || !img.matches(ZOOMABLE_EXAM_IMAGE_SELECTOR))) return false;
+
+            const src = img.currentSrc || img.getAttribute('src') || img.src || '';
+            if (!src) return false;
+
+            const width = Number(img.naturalWidth || img.width || img.clientWidth || 0);
+            const height = Number(img.naturalHeight || img.height || img.clientHeight || 0);
+            if (!forcedZoom && width > 0 && height > 0 && width < 120 && height < 120) {
+                return false;
+            }
+            return true;
+        }
+
+        function findZoomableExamImage(target) {
+            if (!target || !target.closest) return null;
+            const directImg = target.tagName && target.tagName.toLowerCase() === 'img' ? target : null;
+            const interactiveTarget = target.closest('button, a, input, textarea, select, label, [role="button"]');
+            if (interactiveTarget && !directImg) return null;
+
+            const img = directImg || target.closest(ZOOMABLE_EXAM_IMAGE_SELECTOR);
+            return isZoomableExamImage(img) ? img : null;
+        }
+
+        function openNativeImagePreview(src, alt) {
+            if (!src || !window.flutter_inappwebview || typeof window.flutter_inappwebview.callHandler !== 'function') {
+                return false;
+            }
+            try {
+                const result = window.flutter_inappwebview.callHandler('openImagePreview', src, alt || '');
+                if (result && typeof result.then === 'function') {
+                    result.then((opened) => {
+                        if (opened === false) openImageZoom(src);
+                    }).catch(() => openImageZoom(src));
+                }
+                return true;
+            } catch (error) {
+                console.warn('Native image preview unavailable, falling back to JS modal:', error);
+                return false;
+            }
+        }
+
+        function openImageZoom(src) {
+            if (!zoomModal || !zoomImg || !src) return;
+            if (zoomCloseTimer) clearTimeout(zoomCloseTimer);
+            zoomModal.hidden = false;
+            zoomModal.inert = false;
+            zoomModal.setAttribute('aria-hidden', 'false');
+            zoomImg.src = src;
+            zoomModal.classList.add('active');
+
+            // Reset zoom
+            currentZoom = 1;
+            pinchStartDistance = null;
+            pinchStartZoom = 1;
+            currentPanPos = { x: 0, y: 0 };
+            updateZoomTransform();
+        }
+
+        function closeImageZoom(event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            if (!zoomModal || !zoomImg) return;
+            zoomModal.classList.remove('active');
+            zoomModal.inert = true;
+            zoomModal.setAttribute('aria-hidden', 'true');
+            currentZoom = 1;
+            pinchStartDistance = null;
+            pinchStartZoom = 1;
+            currentPanPos = { x: 0, y: 0 };
+            updateZoomTransform();
+            if (zoomCloseTimer) clearTimeout(zoomCloseTimer);
+            zoomCloseTimer = setTimeout(() => {
+                zoomImg.src = '';
+                zoomModal.hidden = true;
+            }, 300);
+        }
+
+        function clampZoom(value) {
+            return Math.min(5, Math.max(1, Number(value) || 1));
+        }
+
+        function updateZoomTransform() {
+            currentZoom = clampZoom(currentZoom);
+
+            // Reset pan jika kembali ke zoom normal
+            if (currentZoom === 1) {
+                currentPanPos = { x: 0, y: 0 };
+            }
+
+            if (zoomImg) {
+                zoomImg.style.transform = `translate(${currentPanPos.x}px, ${currentPanPos.y}px) scale(${currentZoom})`;
+            }
+        }
+
+        // Hitung jarak 2 jari (untuk pinch)
+        function getDistance(touches) {
+            return Math.hypot(
+                touches[0].clientX - touches[1].clientX,
+                touches[0].clientY - touches[1].clientY
+            );
+        }
+
+        zoomModal.addEventListener('click', (e) => {
+            const target = e.target;
+            if (target && target.closest && target.closest('.zoom-close-btn, .zoom-exit-btn')) {
+                closeImageZoom(e);
+                return;
+            }
+            if (target === zoomImg) return;
+            if (currentZoom <= 1 && (target === zoomModal || (target && target.classList && target.classList.contains('image-zoom-container')))) {
+                closeImageZoom(e);
+            }
+        });
+
+        zoomModal.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 2) {
+                // Mulai Pinch-to-Zoom dengan ratio agar stabil di Android WebView.
+                e.preventDefault();
+                pinchStartDistance = getDistance(e.touches);
+                pinchStartZoom = currentZoom;
+            } else if (e.touches.length === 1 && currentZoom > 1) {
+                // Mulai Panning (geser-geser pas lagi dizoom)
+                lastPanPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }
+        }, { passive: false });
+
+        zoomModal.addEventListener('touchmove', (e) => {
+            e.preventDefault(); // Mencegah pull-to-refresh / scrolling browser
+            if (e.touches.length === 2) {
+                const currentDistance = getDistance(e.touches);
+                if (pinchStartDistance && pinchStartDistance > 0) {
+                    const ratio = currentDistance / pinchStartDistance;
+                    currentZoom = pinchStartZoom * ratio;
+                    updateZoomTransform();
+                }
+            } else if (e.touches.length === 1 && currentZoom > 1) {
+                // Lagi Panning
+                const deltaX = e.touches[0].clientX - lastPanPos.x;
+                const deltaY = e.touches[0].clientY - lastPanPos.y;
+
+                currentPanPos.x += deltaX;
+                currentPanPos.y += deltaY;
+
+                lastPanPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                updateZoomTransform();
+            }
+        }, { passive: false });
+
+        zoomModal.addEventListener('touchend', (e) => {
+            const target = e.target;
+            if (target && target.closest && target.closest('.zoom-close-btn, .zoom-exit-btn')) {
+                closeImageZoom(e);
+                return;
+            }
+            if (e.touches.length < 2) {
+                pinchStartDistance = null;
+                pinchStartZoom = currentZoom;
+            }
+            if (target === zoomImg || (target && target.closest && target.closest('#zoomImageObj'))) {
+                return;
+            }
+            if (e.touches.length === 0 && currentZoom <= 1 && (target === zoomModal || (target && target.classList && target.classList.contains('image-zoom-container')))) {
+                closeImageZoom(e);
+            }
+        }, { passive: false });
+
+        function tryOpenImageZoom(target) {
+            const img = findZoomableExamImage(target);
+            if (!img) return false;
+
+            const src = img.currentSrc || img.getAttribute('src') || img.src;
+            if (!src) return false;
+            const alt = img.getAttribute('alt') || img.getAttribute('aria-label') || 'Gambar soal';
+
+            if (openNativeImagePreview(src, alt)) {
+                return true;
+            }
+            openImageZoom(src);
+            return true;
+        }
+
+        // Klik desktop/fallback
+        document.body.addEventListener('click', function (e) {
+            if (zoomModal && zoomModal.classList.contains('active')) return;
+            if (tryOpenImageZoom(e.target)) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        });
+
+        // Tap mobile/WebView (beberapa WebView tidak konsisten memicu click untuk IMG)
+        document.body.addEventListener('touchend', function (e) {
+            if (zoomModal && zoomModal.classList.contains('active')) return;
+            if (e.touches.length > 0) return;
+            if (tryOpenImageZoom(e.target)) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }, { passive: false });
+
+        // Double Tap to zoom reset/in via JS (Optional, but good for UX)
+        zoomImg.addEventListener('touchend', function (e) {
+            const currentTime = new Date().getTime();
+            const tapLength = currentTime - lastTouchTapTime;
+            if (tapLength < 300 && tapLength > 0) {
+                if (currentZoom > 1) {
+                    currentZoom = 1;
+                    currentPanPos = { x: 0, y: 0 };
+                } else {
+                    currentZoom = 2.5;
+                }
+                updateZoomTransform();
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            lastTouchTapTime = currentTime;
+        }, { passive: false });
+
+        // Init connection status on load
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(updateConnectionStatus, 1000);
+        });
+    </script>
+
+</body>
+
+</html>

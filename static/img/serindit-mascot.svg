@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-labelledby="serindit-title serindit-desc">
+  <title id="serindit-title">Maskot Burung Serindit Melayu Riau — MAN 1 Rokan Hulu</title>
+  <desc id="serindit-desc">Ilustrasi vektor datar geometris burung Serindit Riau berwarna hijau madrasah dengan aksen kuning punggung dan merah leher, bertengger tenang di dahan berdaun.</desc>
+  <!-- Dahan & daun minimalis -->
+  <path d="M16 96 C42 91 78 91 104 96" fill="none" stroke="#0D2A1C" stroke-width="5" stroke-linecap="round"/>
+  <path d="M90 93 C96 82 108 81 112 89 C104 95 96 96 90 93 Z" fill="#1F6B3A"/>
+  <path d="M26 94 C19 85 10 86 8 94 C15 98 22 97 26 94 Z" fill="#1F6B3A"/>
+  <!-- Ekor pendek khas Serindit -->
+  <path d="M35 76 L20 92 L34 90 L44 82 Z" fill="#1F6B3A"/>
+  <path d="M31 80 L23 89 L32 88 Z" fill="#D92B21"/>
+  <!-- Kaki bertengger -->
+  <path d="M53 84 L51 94 M59 84 L57 94 M68 84 L67 94 M74 84 L73 94" stroke="#0D2A1C" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Tubuh utama bulat geometris -->
+  <path d="M36 64 C36 42 50 26 70 26 C85 26 94 37 94 52 C94 74 79 87 58 87 C44 87 36 78 36 64 Z" fill="#1F6B3A"/>
+  <!-- Mahkota & jambul halus -->
+  <path d="M62 27 C65 19 73 18 77 25 C72 26 67 26 62 27 Z" fill="#F6E016"/>
+  <!-- Dada merah khas Serindit Riau -->
+  <path d="M72 47 C82 47 89 54 88 65 C84 71 75 72 70 67 C66 61 67 51 72 47 Z" fill="#D92B21"/>
+  <!-- Sayap lipat dengan aksen kuning bahu -->
+  <path d="M40 60 C44 46 60 44 68 56 C64 72 52 79 41 75 C38 71 38 65 40 60 Z" fill="#0D2A1C"/>
+  <path d="M43 59 C47 48 59 47 65 56 C61 69 51 75 43 72 Z" fill="#1F6B3A"/>
+  <path d="M47 52 C53 47 61 48 64 54 C58 57 51 56 47 52 Z" fill="#F6E016"/>
+  <!-- Paruh lengkung kecil ramah -->
+  <path d="M91 40 C99 40 104 45 102 52 C98 49 94 48 90 48 Z" fill="#0D2A1C"/>
+  <path d="M90 47 C95 47 98 49 97 53 C93 53 90 51 90 47 Z" fill="#F6E016"/>
+  <!-- Mata ekspresif + kilau bersih -->
+  <circle cx="80" cy="40" r="4.8" fill="#0D2A1C"/>
+  <circle cx="81.6" cy="38.5" r="1.7" fill="#FFFFFF"/>
+  <!-- Aksen pipi tipis -->
+  <circle cx="85" cy="46.5" r="2.2" fill="#F6E016"/>
+</svg>

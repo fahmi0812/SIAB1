@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#F7F7F7">
+    <script>
+        try {
+            var savedTheme = localStorage.getItem('siab1_theme');
+            var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.dataset.theme = 'dark';
+                var themeMeta = document.querySelector('meta[name="theme-color"]');
+                if (themeMeta) themeMeta.setAttribute('content', '#0F1F10');
+            }
+        } catch (e) {}
+    </script>
+    <title>{% block title %}Admin{% endblock %} - SIAB1</title>
+    <link rel="icon" type="image/gif" href="/static/favicon.gif">
+
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/admin.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/responsive.css?v=20261127-ui6">
+
+    {% block head_extra %}{% endblock %}
+    {% block styles %}{% endblock %}
+</head>
+<body>
+    <div class="app-container">
+        {% include 'admin/_sidebar.html' %}
+
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    {% block modals %}{% endblock %}
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Core Scripts -->
+    <script src="/static/js/api.js?v=20261127-ui6"></script>
+    <script src="/static/js/auth.js?v=20261127-ui6"></script>
+    <script src="/static/js/modern-modals.js?v=20261127-ui6"></script>
+    <script src="/static/js/admin-core.js?v=20261127-ui6"></script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

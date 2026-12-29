@@ -1,0 +1,362 @@
+/**
+ * Responsive Design System
+ * Mobile-first approach with adaptive breakpoints
+ */
+
+@layer components {
+/* ============================================================================
+   BREAKPOINTS SYSTEM
+   ============================================================================ */
+
+:root {
+    /* Breakpoint values */
+    --breakpoint-xs: 320px;
+    /* Extra small phones */
+    --breakpoint-sm: 640px;
+    /* Small devices */
+    --breakpoint-md: 768px;
+    /* Medium devices (tablets) */
+    --breakpoint-lg: 1024px;
+    /* Large devices (desktop) */
+    --breakpoint-xl: 1280px;
+    /* Extra large screens */
+    --breakpoint-2xl: 1536px;
+    /* 2X large screens */
+
+    /* Container widths */
+    --container-sm: 640px;
+    --container-md: 768px;
+    --container-lg: 1024px;
+    --container-xl: 1280px;
+}
+
+/* ============================================================================
+   BASE & CONTAINER
+   ============================================================================ */
+
+/* Container */
+.container {
+    width: 100%;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Stats grid - single column on mobile */
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+/* ============================================================================
+   MOBILE-SPECIFIC STYLES (<= 768px)
+   ============================================================================ */
+
+@media (max-width: 768px) {
+    /* Touch-friendly buttons */
+    :where(.btn:not(.btn-sm, .btn-lg, .btn-icon, .btn-exit), button:not(.btn-sm, .btn-lg, .btn-icon, .btn-exit, .icon-btn, .zoom-close-btn, .nav-link, .sidebar-theme-toggle, .password-toggle, .toggle-password, .btn-theme-toggle, .dialog-close-btn, .nav-dialog-close, .modal-close, .alert-close, .monitor-action-btn, .fm-action-btn, .session-filter-btn), a.btn:not(.btn-sm, .btn-lg, .btn-icon, .btn-exit)) {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+        touch-action: manipulation;
+    }
+
+    /* Mobile navigation */
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        transform: translateX(-100%);
+        width: 280px;
+        height: 100vh;
+        transition: transform 0.3s ease;
+        z-index: 1000;
+    }
+
+    .sidebar.mobile-open {
+        transform: translateX(0);
+        border-right: 1px solid var(--border);
+    }
+
+    /* Mobile overlay */
+    .mobile-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--overlay-bg);
+        z-index: 999;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .mobile-overlay.active {
+        display: block;
+        opacity: 1;
+    }
+
+    html,
+    body {
+        max-inline-size: 100%;
+        overflow-x: clip;
+    }
+
+    .main-content {
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: clip;
+    }
+
+    /* Cards responsive */
+    .card {
+        margin-bottom: 1rem;
+        padding: 1rem;
+        border-radius: var(--radius-card, 20px);
+    }
+
+    /* Tables scroll horizontally on mobile */
+    .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        min-width: 600px;
+    }
+
+    /* Form inputs touch-friendly */
+    input,
+    textarea,
+    select {
+        font-size: 16px;
+        /* Prevents zoom on iOS */
+        padding: 0.75rem;
+    }
+
+    input:not([type="checkbox"], [type="radio"]),
+    select {
+        min-height: 44px;
+    }
+}
+
+/* ============================================================================
+   SMALL DEVICES (640px+)
+   ============================================================================ */
+
+@media (min-width: 640px) {
+    .container {
+        max-width: var(--container-sm);
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+
+    /* Stats grid - 2 columns */
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .card {
+        padding: 1.5rem;
+    }
+}
+
+/* ============================================================================
+   MEDIUM DEVICES - TABLETS (768px+)
+   ============================================================================ */
+
+@media (min-width: 768px) {
+    .container {
+        max-width: var(--container-md);
+    }
+
+    /* Stats grid - 3 columns */
+    .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    /* Tables can show more */
+    table {
+        min-width: auto;
+    }
+}
+
+@media (min-width: 769px) {
+    /* Sidebar visible and aligned with --sidebar-width */
+    .sidebar {
+        left: 0;
+        width: var(--sidebar-width);
+    }
+
+    .sidebar.collapsed {
+        width: 70px;
+    }
+
+    /* Adjust main content */
+    .app-container {
+        display: flex;
+    }
+
+    .main-content {
+        flex: 1;
+        min-width: 0;
+        margin-left: var(--sidebar-width);
+        padding: 2rem;
+    }
+
+    .sidebar.collapsed+.main-content {
+        margin-left: 70px;
+    }
+}
+
+/* ============================================================================
+   LARGE DEVICES - DESKTOP (1024px+)
+   ============================================================================ */
+
+@media (min-width: 1024px) {
+    .container {
+        max-width: var(--container-lg);
+    }
+
+    .main-content {
+        padding: 2.5rem;
+    }
+
+    /* Stats grid - 4 or 5 columns */
+    .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+
+    /* More comfortable spacing */
+    .card {
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Hover effects enabled */
+    .btn:hover,
+    .card:hover,
+    table tr:hover {
+        transition: background-color var(--dur-press, 120ms) var(--ease-press, ease),
+                    border-color var(--dur-press, 120ms) var(--ease-press, ease);
+    }
+}
+
+/* ============================================================================
+   EXTRA LARGE DEVICES (1280px+)
+   ============================================================================ */
+
+@media (min-width: 1280px) {
+    .container {
+        max-width: var(--container-xl);
+    }
+
+    .main-content {
+        padding: 3rem;
+    }
+}
+
+/* ============================================================================
+   PLATFORM-SPECIFIC FIXES
+   ============================================================================ */
+
+/* iOS Safari fixes */
+@supports (-webkit-touch-callout: none) {
+
+    /* iOS safe area */
+    body {
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Fix iOS input zoom */
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    textarea,
+    select {
+        font-size: 16px !important;
+    }
+
+    /* Smooth scrolling */
+    .table-container,
+    .modal-body {
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+/* Android Chrome fixes */
+@media screen and (-webkit-min-device-pixel-ratio: 0) {
+    select {
+        background-image: none;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+}
+
+/* Firefox mobile */
+@-moz-document url-prefix() {
+
+    input,
+    textarea,
+    select {
+        -moz-appearance: none;
+        appearance: none;
+    }
+}
+
+/* ============================================================================
+   PRINT STYLES
+   ============================================================================ */
+
+@media print {
+
+    .sidebar,
+    .theme-switcher-container,
+    .btn,
+    button {
+        display: none !important;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 0;
+    }
+
+    body {
+        background: #FFFFFF !important;
+        color: #0D2A1C !important;
+    }
+}
+
+/* ============================================================================
+   ACCESSIBILITY
+   ============================================================================ */
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+    :root {
+        --border-subtle: #0D2A1C;
+        --border: #0D2A1C;
+        --border-color: #0D2A1C;
+    }
+
+    :root[data-theme="dark"],
+    :root.dark,
+    html.dark,
+    body.dark {
+        --border-subtle: #FFFFFF;
+        --border: #FFFFFF;
+        --border-color: #FFFFFF;
+    }
+
+    .btn {
+        border: 2px solid currentColor;
+    }
+}
+}

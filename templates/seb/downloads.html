@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#F7F7F7">
+    <script>
+      try {
+        var savedTheme = localStorage.getItem('siab1_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+          document.documentElement.dataset.theme = 'dark';
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) themeMeta.setAttribute('content', '#0F1F10');
+        }
+      } catch (_) {}
+    </script>
+    <title>Setup Aplikasi Ujian - SIAB1</title>
+    <link rel="icon" type="image/gif" href="/static/favicon.gif">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/icons.css?v=20261127-ui6">
+    <style>
+        .download-container {
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4.5rem 1.5rem 2rem;
+        }
+
+        .download-card {
+            width: 100%;
+            max-width: 950px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 2.25rem;
+        }
+
+        .header-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding-bottom: 1.5rem;
+            margin-bottom: 1.75rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .header-section h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .header-section p {
+            color: var(--text-muted);
+            font-size: 0.9375rem;
+        }
+
+        .platform-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.5rem;
+        }
+
+        .platform-section {
+            background: var(--bg-raised);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            text-align: center;
+            transition: border-color var(--dur-press) var(--ease-press);
+        }
+
+        .platform-section:hover {
+            border-color: var(--action-primary);
+        }
+
+        .platform-icon {
+            font-size: 2.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .platform-icon .fa-android {
+            color: var(--status-green);
+        }
+
+        .platform-icon .fa-apple {
+            color: var(--text-secondary);
+        }
+
+        .platform-icon .fa-windows {
+            color: var(--status-teal);
+        }
+
+        .platform-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .platform-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .qr-wrapper {
+            background: var(--bg-surface);
+            padding: 1rem;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            display: inline-block;
+            margin: 0.25rem 0 1.5rem;
+        }
+
+        .qr-wrapper img {
+            display: block;
+            width: 200px;
+            height: 200px;
+        }
+
+        .desktop-config-illustration {
+            padding: 1.5rem 0;
+        }
+
+        .desktop-config-illustration i {
+            font-size: 4rem;
+            color: var(--cta-primary);
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            width: 100%;
+            min-height: 48px;
+            padding: 0.875rem 1.5rem;
+            background: var(--action-primary);
+            color: var(--on-action-primary);
+            border-width: 1px 1px 3px 1px;
+            border-style: solid;
+            border-color: var(--action-primary);
+            border-bottom-color: var(--tactile-edge-primary);
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: background-color var(--dur-press) var(--ease-press), border-color var(--dur-press) var(--ease-press), transform var(--dur-press) var(--ease-press);
+            margin-bottom: 1.5rem;
+        }
+
+        .download-btn:hover {
+            background: var(--action-primary-hover);
+            border-color: var(--action-primary-hover);
+            border-bottom-color: var(--tactile-edge-primary);
+            color: var(--on-action-primary);
+        }
+
+        .download-btn:active {
+            transform: translateY(2px);
+            border-bottom-color: var(--action-primary);
+        }
+
+        .instruction-list {
+            text-align: left;
+            margin-top: 0;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            list-style: none;
+            padding: 0;
+        }
+
+        .instruction-list li {
+            margin-bottom: 0.75rem;
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+
+        .instruction-list i {
+            color: var(--status-green);
+            margin-top: 0.2rem;
+            flex-shrink: 0;
+        }
+
+        .app-links {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .app-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-height: 44px;
+            padding: 0.5rem 1rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-control);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: background-color var(--dur-press) var(--ease-press), border-color var(--dur-press) var(--ease-press);
+        }
+
+        @media (max-width: 768px) {
+            .app-link {
+                min-height: 44px;
+            }
+        }
+
+        .app-link:hover {
+            background: var(--bg-surface-hover);
+            border-color: var(--cta-primary-border);
+            color: var(--text-primary);
+        }
+
+        .server-info {
+            margin-top: 1.75rem;
+            padding: 1rem;
+            background: var(--cta-primary-soft);
+            border: 1px solid var(--cta-primary-border);
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+
+        .server-info p {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin: 0;
+        }
+
+        .server-info code {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            padding: 0.2rem 0.5rem;
+            border-radius: var(--radius-sm);
+            color: var(--cta-primary-hover);
+            font-family: var(--font-mono);
+        }
+
+        @media (max-width: 768px) {
+            .platform-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .download-card {
+                padding: 1.5rem;
+            }
+
+            .qr-wrapper img {
+                width: 180px;
+                height: 180px;
+            }
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            color: var(--text-primary);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            min-height: 44px;
+            padding: 0.5rem 1rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-control);
+            border-radius: var(--radius-pill);
+            transition: background-color var(--dur-press) var(--ease-press), border-color var(--dur-press) var(--ease-press);
+            z-index: 100;
+        }
+
+        @media (max-width: 768px) {
+            .back-btn {
+                min-height: 44px;
+            }
+        }
+
+        .back-btn:hover {
+            background: var(--bg-surface-hover);
+            border-color: var(--cta-primary-border);
+            color: var(--cta-primary);
+        }
+    </style>
+</head>
+
+<body>
+    <a href="/student/" class="back-btn">
+        <i class="fas fa-arrow-left" aria-hidden="true"></i> Kembali ke Login
+    </a>
+
+    <main class="download-container">
+        <div class="download-card">
+            <!-- Header -->
+            <div class="header-section">
+                <span class="school-logo-badge">
+                    <img src="/static/img/logo-man1.jpeg" alt="Logo MAN 1 Rokan Hulu" width="32" height="32">
+                </span>
+                <div>
+                    <h1>Setup Aplikasi Ujian</h1>
+                    <p>Pilih metode konfigurasi sesuai perangkat Anda</p>
+                </div>
+            </div>
+
+            <div class="platform-grid">
+                <!-- Mobile Section (Android/iOS) -->
+                <div class="platform-section">
+                    <div class="platform-icon">
+                        <i class="fab fa-android" aria-hidden="true"></i>
+                        <span style="color: var(--text-muted); margin: 0 0.25rem;">/</span>
+                        <i class="fab fa-apple" aria-hidden="true"></i>
+                    </div>
+                    <h2 class="platform-title">Android &amp; iOS</h2>
+                    <p class="platform-subtitle">Scan QR menggunakan Exambro atau SEB</p>
+
+                    <div class="qr-wrapper">
+                        <img id="qr-code-image" src="/api/seb/qr-code?size=200" alt="QR Code Config">
+                    </div>
+
+                    <ul class="instruction-list">
+                        <li>
+                            <i class="fas fa-check-circle" aria-hidden="true"></i>
+                            <span>Buka aplikasi <strong>Exambro</strong> atau <strong>SEB</strong></span>
+                        </li>
+                        <li>
+                            <i class="fas fa-qrcode" aria-hidden="true"></i>
+                            <span>Pilih menu <strong>Scan QR</strong></span>
+                        </li>
+                        <li>
+                            <i class="fas fa-play" aria-hidden="true"></i>
+                            <span>Arahkan ke QR Code di atas untuk mulai</span>
+                        </li>
+                    </ul>
+
+                    <div class="app-links">
+                        <a href="https://play.google.com/store/apps/details?id=com.nicecode.secure.browser"
+                            target="_blank" rel="noopener noreferrer" class="app-link">
+                            <i class="fab fa-google-play" style="color: var(--status-green);" aria-hidden="true"></i>
+                            Exambro
+                        </a>
+                        <a href="https://apps.apple.com/app/safe-exam-browser/id1104085758" target="_blank"
+                            rel="noopener noreferrer" class="app-link">
+                            <i class="fab fa-app-store" style="color: var(--text-secondary);" aria-hidden="true"></i>
+                            SEB iOS
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Desktop Section (Windows/macOS) -->
+                <div class="platform-section">
+                    <div class="platform-icon">
+                        <i class="fab fa-windows" aria-hidden="true"></i>
+                        <span style="color: var(--text-muted); margin: 0 0.25rem;">/</span>
+                        <i class="fab fa-apple" aria-hidden="true"></i>
+                    </div>
+                    <h2 class="platform-title">Windows &amp; macOS</h2>
+                    <p class="platform-subtitle">Download file konfigurasi otomatis</p>
+
+                    <div class="desktop-config-illustration" aria-hidden="true">
+                        <i class="fas fa-file-download"></i>
+                    </div>
+
+                    <a href="/api/seb/download-config" class="download-btn" download>
+                        <i class="fas fa-download" aria-hidden="true"></i>
+                        Download Config (.seb)
+                    </a>
+
+                    <ul class="instruction-list">
+                        <li>
+                            <i class="fas fa-info-circle" aria-hidden="true"></i>
+                            <span>Wajib install <strong>Safe Exam Browser</strong> terlebih dahulu</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-file-import" aria-hidden="true"></i>
+                            <span>Download file <strong>.seb</strong> di atas</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-mouse-pointer" aria-hidden="true"></i>
+                            <span>Double-click file untuk mulai ujian</span>
+                        </li>
+                    </ul>
+
+                    <div class="app-links">
+                        <a href="https://safeexambrowser.org/download_en.html#Windows" target="_blank"
+                            rel="noopener noreferrer" class="app-link">
+                            <i class="fab fa-windows" style="color: var(--status-teal);" aria-hidden="true"></i>
+                            Windows
+                        </a>
+                        <a href="https://safeexambrowser.org/download_en.html#macOS" target="_blank"
+                            rel="noopener noreferrer" class="app-link">
+                            <i class="fab fa-apple" style="color: var(--text-secondary);" aria-hidden="true"></i>
+                            macOS
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Server Info -->
+            <div class="server-info">
+                <p>
+                    <i class="fas fa-server" style="margin-right: 0.5rem;" aria-hidden="true"></i>
+                    Server URL: <code id="server-url"></code>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Display current server URL
+        document.getElementById('server-url').textContent = window.location.origin;
+    </script>
+</body>
+
+</html>
