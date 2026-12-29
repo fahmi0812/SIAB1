@@ -135,6 +135,7 @@ def test_production_hardening_workflow_runs_blocking_checks() -> None:
     assert "python scripts/audit_declared_dependencies.py" in source
     assert "requirements.txt" in source
     assert "requirements.runtime.lock" in source
+    assert "cargo build --release --locked --manifest-path rust/siab1-irt-rs/Cargo.toml" in source
     assert "tests/test_p0_operational_hardening.py" in source
     assert "go test ./..." in source
     assert "go vet ./..." in source
