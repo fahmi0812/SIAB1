@@ -78,7 +78,7 @@ function showNotification(message, type = 'info') {
         </div>
     `;
     const hdr = document.querySelector('.exam-header, .student-header, .topbar, header');
-    const rootFs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const rootFs = (typeof getComputedStyle === 'function' && document.documentElement ? parseFloat(getComputedStyle(document.documentElement).fontSize) : 16) || 16;
     const hdrBottom = hdr ? Math.ceil(hdr.getBoundingClientRect().bottom + 12) : 0;
     const extraRem = window.innerWidth <= 480 ? 2.5 : 0.5;
     const topOffset = hdrBottom > 0
@@ -127,7 +127,7 @@ function showNotification(message, type = 'info') {
                 resizeObserver.disconnect();
                 return;
             }
-            const nextFs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+            const nextFs = (typeof getComputedStyle === 'function' && document.documentElement ? parseFloat(getComputedStyle(document.documentElement).fontSize) : 16) || 16;
             const nextBottom = Math.ceil(hdr.getBoundingClientRect().bottom + 12);
             notif.style.top = `${(Math.max(76, nextBottom) / nextFs + 0.5).toFixed(3)}rem`;
         });
