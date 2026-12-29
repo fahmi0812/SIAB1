@@ -112,6 +112,11 @@ google-services.json
 *service-account*.json
 *serviceaccount*.json
 id_rsa
+id_rsa.*
 id_ed25519
+*ed25519*
 *.dump
 *.dump.enc
+
+# Additional secret hygiene (pre-migration audit)
+!.env.*.example
