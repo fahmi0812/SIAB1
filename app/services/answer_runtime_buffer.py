@@ -25,7 +25,20 @@ from app.core.exam_runtime_state import (
     update_runtime_snapshot_answered_count,
 )
 from app.core.exam_session_helpers import merge_statement_answer_metadata
-from app.core.redis_pubsub import get_redis, update_session_answers
+from app.core.redis_pubsub import (
+    get_buffer_redis,
+    get_redis as _default_get_redis,
+    update_session_answers,
+)
+
+get_redis = _default_get_redis
+
+
+async def _get_runtime_buffer_redis() -> Any:
+    """Use dedicated noeviction+AOF Redis unless get_redis is monkeypatched in tests."""
+    if get_redis is not _default_get_redis:
+        return await get_redis()
+    return await get_buffer_redis()
 from app.database import async_session_write
 from app.models.question import Question
 from app.models.session import Answer, ExamSession
@@ -193,7 +206,7 @@ async def _write_answer_buffer(
     if not answers:
         return 0
 
-    redis = await get_redis()
+    redis = await _get_runtime_buffer_redis()
     answers_key = session_answers_key(session_id)
     dirty_key = session_dirty_questions_key(session_id)
     answered_count_key = session_answered_count_key(session_id)
@@ -517,7 +530,7 @@ async def flush_runtime_answer_buffer_for_session(db: AsyncSession, session_id: 
     """
     if not is_runtime_answer_buffer_enabled():
         return 0
-    redis = await get_redis()
+    redis = await _get_runtime_buffer_redis()
     dirty_count = await redis.scard(session_dirty_questions_key(session_id))
     if int(dirty_count or 0) <= 0:
         await _ack_processing_session(redis, session_id)
@@ -528,7 +541,7 @@ async def flush_runtime_answer_buffer_for_session(db: AsyncSession, session_id: 
 async def flush_runtime_answer_buffer_once(batch_size: int = DEFAULT_FLUSH_BATCH_SIZE) -> int:
     if not is_runtime_answer_buffer_enabled():
         return 0
-    redis = await get_redis()
+    redis = await _get_runtime_buffer_redis()
     token = datetime.now(timezone.utc).isoformat()
     acquired = await redis.set(PROCESS_LOCK_KEY, token, ex=PROCESS_LOCK_TTL_SECONDS, nx=True)
     if not acquired:

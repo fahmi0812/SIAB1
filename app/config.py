@@ -42,6 +42,8 @@ class Settings(BaseSettings):
 
     # Redis
     redis_url: str = "redis://localhost:6379/0"
+    redis_broker_url: Optional[str] = os.getenv("REDIS_BROKER_URL") or None
+    redis_buffer_url: Optional[str] = os.getenv("REDIS_BUFFER_URL") or None
     answer_sync_internal_service: bool = (
         os.getenv("ANSWER_SYNC_INTERNAL_SERVICE", "true").lower() == "true"
     )
@@ -285,6 +287,23 @@ class Settings(BaseSettings):
                 )
 
         return self
+
+
+    def effective_celery_broker_url(self) -> str:
+        """Return dedicated noeviction Redis URL for Celery broker/backend when configured."""
+        if self.redis_broker_url and self.redis_broker_url.strip():
+            return self.redis_broker_url.strip()
+        if self.redis_url.endswith("/0"):
+            return self.redis_url[:-2] + "/1"
+        return self.redis_url
+
+    def effective_redis_buffer_url(self) -> str:
+        """Return dedicated noeviction+AOF Redis URL for answer runtime buffer/queue."""
+        if self.redis_buffer_url and self.redis_buffer_url.strip():
+            return self.redis_buffer_url.strip()
+        if self.redis_broker_url and self.redis_broker_url.strip():
+            return self.redis_broker_url.strip()
+        return self.redis_url
 
 @lru_cache()
 def get_settings() -> Settings:

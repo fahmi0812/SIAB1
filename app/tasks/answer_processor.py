@@ -134,7 +134,7 @@ async def _async_process_answer_queue(
 
     import redis.asyncio as aioredis
 
-    redis_client = aioredis.from_url(settings.redis_url, decode_responses=True)
+    redis_client = aioredis.from_url(settings.effective_redis_buffer_url(), decode_responses=True)
     processed_count = 0
     lock_token: Optional[str] = None
     try:
