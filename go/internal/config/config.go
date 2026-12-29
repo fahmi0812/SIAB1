@@ -12,6 +12,7 @@ type Config struct {
 	JWTSecretKey             string
 	SecretKey                string
 	ExamPeakMode             bool
+	TrustedProxyCIDRs        []string
 	EnforceSXB               bool
 	CORSOrigins              []string
 	PythonUpstream           string
@@ -39,7 +40,8 @@ func Load() Config {
 		RedisURL:                 os.Getenv("REDIS_URL"),
 		JWTSecretKey:             os.Getenv("JWT_SECRET_KEY"),
 		SecretKey:                getenv("SECRET_KEY", os.Getenv("JWT_SECRET_KEY")),
-		ExamPeakMode:             truthy(getenv("EXAM_PEAK_MODE", "true")),
+		ExamPeakMode:             truthy(getenv("EXAM_PEAK_MODE", "false")),
+		TrustedProxyCIDRs:        splitCSV(getenv("TRUSTED_PROXY_CIDRS", "127.0.0.1/32,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16")),
 		EnforceSXB:               truthy(os.Getenv("ENFORCE_SXB")),
 		CORSOrigins:              splitCSV(getenv("CORS_ORIGINS", "http://localhost:3000,http://localhost:8000")),
 		PythonUpstream:           os.Getenv("PYTHON_UPSTREAM"),

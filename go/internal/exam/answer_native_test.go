@@ -180,7 +180,9 @@ func TestAnswerIdempotentAndInvalid(t *testing.T) {
 	repo := liveRepo()
 	tok := answerToken(t, 3, true)
 	body := `{"session_id":9,"question_id":11,"selected_option_id":21}`
-	if doAnswer(t, repo, tok, body).Code != 200 || doAnswer(t, repo, tok, body).Code != 200 {
+	firstResp := doAnswer(t, repo, tok, body)
+	secondResp := doAnswer(t, repo, tok, body)
+	if firstResp.Code != 200 || secondResp.Code != 200 {
 		t.Fatal("idempotent")
 	}
 	if doAnswer(t, repo, tok, `{"session_id":9,"question_id":99,"selected_option_id":21}`).Code != 404 {

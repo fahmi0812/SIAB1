@@ -95,5 +95,8 @@ func (d deps) runtimePolicy(w http.ResponseWriter, r *http.Request) {
 		"server_time":                       time.Now().UTC().Format(time.RFC3339),
 		"policy_version":                    "20260606-mobile-runtime-adaptive-v2",
 		"source":                            "server_runtime_policy",
+		"resource_mode":                     "normal",
+		"degrade_mode":                      false,
+		"expires_at":                        nil,
 	})
 }

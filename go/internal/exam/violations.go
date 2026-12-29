@@ -8,6 +8,9 @@ import (
 	"strings"
 	"time"
 
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
+
 	"siab1/internal/persistence"
 )
 
@@ -97,7 +100,7 @@ func buildViolationsPayload(rows []persistence.ViolationRow, examID int, from, t
 		typeName := strings.TrimPrefix(strings.ToLower(row.EventType), "violation_")
 		meta, exists := violationMetadata[typeName]
 		if !exists {
-			meta = violationMeta{strings.ReplaceAll(strings.Title(strings.ReplaceAll(typeName, "_", " ")), " ", " "), "medium", "lainnya", "Aktivitas tidak wajar terdeteksi."}
+			meta = violationMeta{cases.Title(language.Und).String(strings.ReplaceAll(typeName, "_", " ")), "medium", "lainnya", "Aktivitas tidak wajar terdeteksi."}
 		}
 		data := map[string]any{}
 		_ = json.Unmarshal(row.EventData, &data)
