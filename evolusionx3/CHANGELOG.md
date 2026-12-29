@@ -2,6 +2,13 @@
 
 Semua perubahan penting pada proyek SIAB1 dicatat di file ini dengan urutan terbaru di atas (format *Keep a Changelog*).
 
+## [ci-hardening] — 2026-12-29
+
+### Fixed
+- Refresh `requirements.runtime.lock` so production pins match declared PyJWT 2.15.1 and Pillow 13.0.0.
+- Record a time-bounded accept of CVE-2026-137940 until Pillow 13.1.0 is published, and audit declared requirement files against that acceptlist.
+- Build the Rust `irt_worker` binary in CI before pytest so the IRT bridge tests run against the compiled worker.
+
 ## [evolusionx3-ui6] — 2026-11-27
 
 ### Changed

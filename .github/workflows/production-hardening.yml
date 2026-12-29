@@ -18,7 +18,7 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       APP_ENV: test
       SECRET_KEY: ci-only-placeholder
@@ -43,8 +43,14 @@ jobs:
 
       - name: Audit declared dependencies
         run: |
-          python -m pip_audit --requirement requirements.txt
-          python -m pip_audit --requirement requirements.runtime.lock
+          python scripts/audit_declared_dependencies.py \
+            requirements.txt \
+            requirements.runtime.lock
+
+      - name: Build Rust IRT worker
+        run: |
+          rustup toolchain install 1.86.0 --profile minimal
+          cargo build --release --locked --manifest-path rust/siab1-irt-rs/Cargo.toml
 
       - name: Run hardening regression tests
         run: >-
