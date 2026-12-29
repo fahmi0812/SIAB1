@@ -1,5 +1,5 @@
 """
-Helpers to resolve client IP behind the trusted SafeLine/Nginx proxy chain.
+Helpers to resolve client IP behind the trusted Nginx reverse proxy chain.
 """
 from __future__ import annotations
 
@@ -51,10 +51,6 @@ def get_client_ip(request: Request) -> str:
         xff_ip = _normalize_ip(first_hop)
         if xff_ip:
             return xff_ip
-
-    cf_ip = _normalize_ip(request.headers.get("CF-Connecting-IP", ""))
-    if cf_ip:
-        return cf_ip
 
     peer_ip = request.client.host if request.client else ""
     socket_ip = _normalize_ip(peer_ip)

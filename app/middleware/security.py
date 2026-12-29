@@ -121,13 +121,13 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         # Still need 'unsafe-inline' for some legacy scripts, but tightened other rules
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
-            "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.youtube.com https://www.youtube-nocookie.com https://static.cloudflareinsights.com; "
+            "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.youtube.com https://www.youtube-nocookie.com; "
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; "
             "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; "
             "img-src 'self' data: https: blob:; "
             "frame-src 'self' https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://youtu.be blob:; "
             "media-src 'self' https: data: blob:; "
-            "connect-src 'self' wss: ws: https://*.googleapis.com https://cdn.jsdelivr.net https://timeapi.io https://cloudflareinsights.com; "
+            "connect-src 'self' wss: ws: https://*.googleapis.com https://cdn.jsdelivr.net https://timeapi.io; "
             "object-src 'none'; "
             "base-uri 'self'; "
             "form-action 'self'; "
