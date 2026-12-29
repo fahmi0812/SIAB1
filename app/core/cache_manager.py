@@ -56,7 +56,7 @@ class CacheManager:
                 key_parts.append(str(arg))
             else:
                 # For complex objects, use hash
-                key_parts.append(hashlib.md5(str(arg).encode()).hexdigest()[:8])
+                key_parts.append(hashlib.md5(str(arg).encode(), usedforsecurity=False).hexdigest()[:8])
 
         # Add keyword args (sorted for consistency)
         for k, v in sorted(kwargs.items()):

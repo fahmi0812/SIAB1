@@ -482,7 +482,7 @@ def _stable_shuffle_with_seed(items: List[Any], seed_str: str) -> List[Any]:
     if len(original_items) < 2:
         return original_items
 
-    seed = int(hashlib.md5(seed_str.encode()).hexdigest(), 16)
+    seed = int(hashlib.md5(seed_str.encode(), usedforsecurity=False).hexdigest(), 16)
     rng = random.Random(seed)
     shuffled_items = list(original_items)
     rng.shuffle(shuffled_items)
@@ -2111,7 +2111,7 @@ def _build_start_question_responses(
     if shuffle_questions:
         def get_question_hash(q_id: int) -> int:
             seed_str = f"{secret_key}_{user_id}_{exam_id}_question_{q_id}"
-            return int(hashlib.md5(seed_str.encode()).hexdigest(), 16)
+            return int(hashlib.md5(seed_str.encode(), usedforsecurity=False).hexdigest(), 16)
 
         questions_list.sort(key=lambda q: get_question_hash(q.id))
 

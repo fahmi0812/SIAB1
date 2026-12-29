@@ -67,7 +67,7 @@ class PerformanceMiddleware(BaseHTTPMiddleware):
         # Include auth token in cache key for user-specific data
         auth_header = request.headers.get("authorization", "")
         key = f"{url}:{auth_header}"
-        return hashlib.md5(key.encode()).hexdigest()
+        return hashlib.md5(key.encode(), usedforsecurity=False).hexdigest()
 
     def _get_from_cache(self, key: str):
         """Get from cache if not expired"""
