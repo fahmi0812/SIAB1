@@ -39,7 +39,7 @@ dependencies:
   connectivity_plus: ^5.0.2
 
   # QR Code Scanner
-  mobile_scanner: ^3.5.2
+  mobile_scanner: ^4.0.1
 
   # Screenshot Detection
   screenshot_callback: ^3.0.0
