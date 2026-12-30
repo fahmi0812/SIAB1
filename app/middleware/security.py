@@ -267,7 +267,31 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
     @staticmethod
     def _is_login_path(path: str) -> bool:
-        return path.startswith("/api/auth/login") or path.startswith("/api/auth/signin")
+        normalized = path.rstrip("/")
+        return (
+            normalized.startswith("/api/auth/login")
+            or normalized.startswith("/api/auth/signin")
+            or normalized in {
+                "/api/auth/student/signin",
+                "/api/auth/student/login",
+                "/api/auth/control/signin",
+                "/api/auth/control/login",
+                "/api/auth/admin/signin",
+                "/api/auth/admin/login",
+                "/api/auth/teacher/signin",
+                "/api/auth/teacher/login",
+                "/api/auth/pengawas/signin",
+                "/api/auth/pengawas/login",
+                "/api/student/auth/signin",
+                "/api/student/auth/login",
+                "/api/control/auth/signin",
+                "/api/control/auth/login",
+            }
+        )
+
+    @staticmethod
+    def _is_apk_bootstrap_path(path: str) -> bool:
+        return path.rstrip("/") == "/api/validate-apk-token"
 
     def _build_identifier(
         self,
@@ -289,17 +313,18 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         if access_cookie:
             return f"cookie:{self._token_fingerprint(access_cookie)}"
 
-        build_token = request.headers.get("X-Build-Token")
-        if build_token:
-            return f"build:{self._token_fingerprint(build_token)}"
-
-        # Login is unauthenticated; add UA fingerprint to reduce collision.
+        # Login is unauthenticated; key by username+IP BEFORE X-Build-Token so
+        # hundreds of students sharing one APK build + school NAT never collide.
         if self._is_login_path(request.url.path):
             if login_username:
                 return f"login:{client_ip}:{login_username}"
             user_agent = request.headers.get("user-agent", "")
             if user_agent:
                 return f"login:{client_ip}:{self._token_fingerprint(user_agent)}"
+
+        build_token = request.headers.get("X-Build-Token")
+        if build_token:
+            return f"build:{self._token_fingerprint(build_token)}"
 
         return f"ip:{client_ip}"
     
@@ -332,8 +357,8 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         # Check rate limit
         # Stricter limit for write operations
         if request.method in ["POST", "PUT", "DELETE", "PATCH"]:
-            if self._is_login_path(request.url.path):
-                # High burst for exam-day mass login traffic.
+            if self._is_login_path(request.url.path) or self._is_apk_bootstrap_path(request.url.path):
+                # High burst for exam-day mass login and APK startup validation traffic.
                 limit = self.login_write_requests
                 scope = "login"
             else:
