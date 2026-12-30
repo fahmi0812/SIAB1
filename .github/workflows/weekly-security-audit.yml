@@ -59,7 +59,7 @@ jobs:
             requirements.runtime.lock
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version: "1.27.5"
           cache-dependency-path: go/go.sum
