@@ -2,6 +2,11 @@
 
 Semua perubahan penting pada proyek SIAB1 dicatat di file ini dengan urutan terbaru di atas (format *Keep a Changelog*).
 
+## [ci-hardening] — 2026-12-30
+
+### Added
+- Add weekly Dependabot updates with a 7-day cooldown and a Monday security audit workflow for declared Python deps, pip-audit, govulncheck, cargo audit, and gitleaks.
+
 ## [ci-hardening] — 2026-12-29
 
 ### Fixed
