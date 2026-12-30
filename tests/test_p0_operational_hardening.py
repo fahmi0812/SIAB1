@@ -153,6 +153,39 @@ def test_production_hardening_workflow_runs_blocking_checks() -> None:
     assert 'check_endpoint "GET" "/" \'^(200|302)$\'' in smoke
 
 
+def test_dependabot_and_weekly_audit_cover_declared_ecosystems() -> None:
+    dependabot = (ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8")
+    weekly = (ROOT / ".github" / "workflows" / "weekly-security-audit.yml").read_text(
+        encoding="utf-8"
+    )
+
+    for ecosystem in (
+        "pip",
+        "gomod",
+        "cargo",
+        "gradle",
+        "pub",
+        "github-actions",
+        "docker",
+        "docker-compose",
+    ):
+        assert f"package-ecosystem: {ecosystem}" in dependabot
+    assert "timezone: Asia/Jakarta" in dependabot
+    assert "day: monday" in dependabot
+    assert "default-days: 7" in dependabot
+    assert "update-types:" in dependabot
+    assert "requirements.runtime.lock" in dependabot
+
+    assert 'cron: "0 0 * * 1"' in weekly
+    assert "workflow_dispatch:" in weekly
+    assert "python scripts/audit_declared_dependencies.py" in weekly
+    assert "python -m pip_audit" in weekly
+    assert "govulncheck" in weekly
+    assert "cargo-audit" in weekly
+    assert "audit --file rust/siab1-irt-rs/Cargo.lock" in weekly
+    assert "zricethezav/gitleaks/v8@v8.30.1" in weekly
+
+
 def test_production_defaults_protect_exam_peak_capacity() -> None:
     compose = yaml.safe_load((ROOT / "docker-compose.production.yml").read_text(encoding="utf-8"))
 

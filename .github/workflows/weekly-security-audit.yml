@@ -1,0 +1,88 @@
+name: Weekly security audit
+
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-security-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      APP_ENV: test
+      SECRET_KEY: ci-only-placeholder
+      JWT_SECRET_KEY: ci-only-jwt-placeholder
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'schedule' && 'main' || github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: python -m pip install --requirement requirements.txt
+
+      - name: Run pip-audit and print findings
+        run: |
+          set +e
+          status=0
+          for req in requirements.txt requirements.runtime.txt requirements.runtime.lock; do
+            echo "pip-audit ${req}"
+            python -m pip_audit --requirement "${req}" --desc --progress-spinner off
+            code=$?
+            if [ "${code}" -gt 1 ]; then
+              status="${code}"
+            fi
+          done
+          exit "${status}"
+
+      - name: Audit declared dependencies against the acceptlist
+        run: |
+          python scripts/audit_declared_dependencies.py \
+            requirements.txt \
+            requirements.runtime.txt \
+            requirements.runtime.lock
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.5"
+          cache-dependency-path: go/go.sum
+
+      - name: Run govulncheck on the Go hot-path
+        working-directory: go
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          "$(go env GOPATH)/bin/govulncheck" ./...
+
+      - name: Run cargo audit on the Rust IRT worker
+        env:
+          CARGO_AUDIT_VERSION: 0.23.0
+          CARGO_AUDIT_SHA256: 4f01c74ed84b2dffd0b1d37012a62cdf2a92c96e25bdf8eec7fcc0d4d3eb7811
+        run: |
+          name="cargo-audit-x86_64-unknown-linux-musl-v${CARGO_AUDIT_VERSION}"
+          url="https://github.com/rustsec/rustsec/releases/download/cargo-audit/v${CARGO_AUDIT_VERSION}/${name}.tgz"
+          curl -sSfL --proto "=https" --proto-redir "=https" -o "$RUNNER_TEMP/cargo-audit.tgz" "$url"
+          echo "$CARGO_AUDIT_SHA256 $RUNNER_TEMP/cargo-audit.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/cargo-audit.tgz" -C "$RUNNER_TEMP" "$name/cargo-audit"
+          "$RUNNER_TEMP/$name/cargo-audit" audit --file rust/siab1-irt-rs/Cargo.lock
+
+      - name: Scan repository for committed secrets
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.30.1
+          "$(go env GOPATH)/bin/gitleaks" git --redact --no-banner --config .gitleaks.toml .
