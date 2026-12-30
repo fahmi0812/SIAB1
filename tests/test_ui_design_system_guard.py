@@ -125,9 +125,9 @@ def test_tokens_css_defines_light_default_dark_forest_and_webview_fallback() -> 
     assert "#F7F7F7" in css
     assert "#FFFFFF" in css
     assert "#17592F" in css
-    assert "#0F1F10" in css
-    assert "#162A17" in css
-    assert "#6DC484" in css
+    assert "#0D1117" in css
+    assert "#161B22" in css
+    assert "#3FB950" in css
     assert "@supports not (color: light-dark(#fff, #000))" in css
     assert ':root[data-theme="dark"]' in css
     assert ".icon-moon" in css

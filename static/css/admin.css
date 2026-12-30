@@ -185,7 +185,7 @@ body {
 }
 
 html[data-theme="dark"] .nav-link.active::before {
-    background: rgba(6, 20, 10, 0.16);
+    background: rgba(13, 17, 23, 0.16);
 }
 
 .nav-link:focus-visible {

@@ -12,7 +12,7 @@
             if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
                 document.documentElement.dataset.theme = 'dark';
                 var themeMeta = document.querySelector('meta[name="theme-color"]');
-                if (themeMeta) themeMeta.setAttribute('content', '#0F1F10');
+                if (themeMeta) themeMeta.setAttribute('content', '#0D1117');
             }
         } catch (e) {}
     </script>
@@ -20,10 +20,10 @@
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
 
     <!-- Core CSS -->
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261230-darkslate2">
     <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261127-ui6">
     <link rel="stylesheet" href="/static/css/icons.css?v=20261127-ui6">
-    <link rel="stylesheet" href="/static/css/admin.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/admin.css?v=20261230-darkslate2">
     <link rel="stylesheet" href="/static/css/responsive.css?v=20261127-ui6">
 
     {% block head_extra %}{% endblock %}
@@ -46,7 +46,7 @@
     <script src="/static/js/api.js?v=20261127-ui6"></script>
     <script src="/static/js/auth.js?v=20261127-ui6"></script>
     <script src="/static/js/modern-modals.js?v=20261127-ui6"></script>
-    <script src="/static/js/admin-core.js?v=20261127-ui6"></script>
+    <script src="/static/js/admin-core.js?v=20261230-darkslate2"></script>
 
     {% block scripts %}{% endblock %}
 </body>

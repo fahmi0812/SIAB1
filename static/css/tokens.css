@@ -5,7 +5,7 @@
     /* ==========================================================
        SIAB1 Design Tokens — MAN 1 Rokan Hulu
        Light Default (#F7F7F7/#FFFFFF/#17592F/#F6E016)
-       + Dark Forest 1:1 (#0F1F10/#162A17/#6DC484)
+       + Deep Slate Dark (#0D1117/#161B22/#3FB950)
        Static tokens, flat hairline surfaces, system typography
        ========================================================== */
 
@@ -70,66 +70,66 @@
     --color-overlay-light: rgba(13, 42, 28, 0.55);
     --color-tactile-edge-light: #0D2A1C;
 
-    /* --- Color Primitives: Dark Forest (1:1 Opt-in Mode) --- */
-    --color-canvas-dark: #0F1F10;
-    --color-surface-dark: #162A17;
-    --color-surface-alt-dark: #1F3821;
-    --color-surface-hover-dark: #274329;
-    --color-border-dark: rgba(255, 255, 255, 0.18);
-    --color-border-strong-dark: #9AA39A;
-    --color-border-disabled-dark: #556657;
+    /* --- Color Primitives: Deep Slate / GitHub Dark (Opt-in Mode) --- */
+    --color-canvas-dark: #0D1117;
+    --color-surface-dark: #161B22;
+    --color-surface-alt-dark: #21262D;
+    --color-surface-hover-dark: #292E36;
+    --color-border-dark: #30363D;
+    --color-border-strong-dark: #6E7681;
+    --color-border-disabled-dark: #30363D;
 
-    --color-text-main-dark: #FFFFFF;
-    --color-text-muted-dark: #C4D2C5;
-    --color-text-subtle-dark: #C4D2C5;
-    --color-text-disabled-dark: #9FB0A1;
+    --color-text-main-dark: #E6EDF3;
+    --color-text-muted-dark: #9BA3AE;
+    --color-text-subtle-dark: #9BA3AE;
+    --color-text-disabled-dark: #6E7681;
 
-    --color-accent-dark: #6DC484;
-    --color-accent-bright-dark: #82D197;
-    --color-accent-hover-dark: #82D197;
-    --color-accent-soft-dark: rgba(109, 196, 132, 0.10);
-    --color-accent-border-dark: #0F1F10;
-    --color-on-accent-dark: #06140A;
+    --color-accent-dark: #3FB950;
+    --color-accent-bright-dark: #56D364;
+    --color-accent-hover-dark: #56D364;
+    --color-accent-soft-dark: rgba(63, 185, 80, 0.14);
+    --color-accent-border-dark: #0D1117;
+    --color-on-accent-dark: #0D1117;
 
-    --color-accent2-dark: #F6E016;
-    --color-on-accent2-dark: #0F1F10;
+    --color-accent2-dark: #D29922;
+    --color-on-accent2-dark: #0D1117;
 
-    --color-streak-bg-dark: #2A230D;
-    --color-streak-ink-dark: #FDE68A;
-    --color-streak-border-dark: #C8A83B;
+    --color-streak-bg-dark: #2D230E;
+    --color-streak-ink-dark: #F2CC60;
+    --color-streak-border-dark: #9E6A03;
 
-    --color-hadir-bg-dark: #17592F;
-    --color-hadir-ink-dark: #FFFFFF;
-    --color-telat-bg-dark: #2A230D;
-    --color-telat-ink-dark: #FDE68A;
-    --color-telat-border-dark: #D4AF37;
-    --color-izin-bg-dark: #1E4970;
-    --color-izin-ink-dark: #FFFFFF;
-    --color-sakit-bg-dark: #4A435C;
-    --color-sakit-ink-dark: #FFFFFF;
-    --color-alpa-bg-dark: #991B1B;
-    --color-alpa-ink-dark: #FFFFFF;
+    --color-hadir-bg-dark: #163B1C;
+    --color-hadir-ink-dark: #7EE787;
+    --color-telat-bg-dark: #2D230E;
+    --color-telat-ink-dark: #F2CC60;
+    --color-telat-border-dark: #9E6A03;
+    --color-izin-bg-dark: #132F4C;
+    --color-izin-ink-dark: #79C0FF;
+    --color-sakit-bg-dark: #2B223C;
+    --color-sakit-ink-dark: #D2A8FF;
+    --color-alpa-bg-dark: #490202;
+    --color-alpa-ink-dark: #FFA198;
 
-    --color-success-dark: #6DC484;
-    --color-success-soft-dark: #17592F;
-    --color-success-text-dark: #FFFFFF;
+    --color-success-dark: #3FB950;
+    --color-success-soft-dark: #163B1C;
+    --color-success-text-dark: #7EE787;
 
-    --color-warning-dark: #FDE68A;
-    --color-warning-soft-dark: #2A230D;
-    --color-warning-text-dark: #FDE68A;
+    --color-warning-dark: #D29922;
+    --color-warning-soft-dark: #2D230E;
+    --color-warning-text-dark: #F2CC60;
 
-    --color-danger-dark: #FFA8A0;
-    --color-danger-soft-dark: rgba(255, 168, 160, 0.12);
-    --color-danger-text-dark: #FFA8A0;
+    --color-danger-dark: #F85149;
+    --color-danger-soft-dark: rgba(248, 81, 73, 0.15);
+    --color-danger-text-dark: #FFA198;
 
-    --color-info-dark: #93C5FD;
-    --color-info-soft-dark: #1E4970;
-    --color-info-text-dark: #FFFFFF;
+    --color-info-dark: #58A6FF;
+    --color-info-soft-dark: #132F4C;
+    --color-info-text-dark: #79C0FF;
 
-    --color-telat-tint-dark: rgba(212, 175, 55, 0.14);
-    --color-izin-tint-dark: rgba(30, 73, 112, 0.28);
-    --color-overlay-dark: rgba(15, 31, 16, 0.72);
-    --color-tactile-edge-dark: #0F1F10;
+    --color-telat-tint-dark: rgba(210, 153, 34, 0.14);
+    --color-izin-tint-dark: rgba(56, 139, 253, 0.15);
+    --color-overlay-dark: rgba(1, 4, 9, 0.78);
+    --color-tactile-edge-dark: #0D1117;
 
     /* --- Default Viewport Color Scheme (Light Default) --- */
     color-scheme: light;
@@ -560,7 +560,7 @@
 }
 
 @layer components {
-  /* --- MAN 1 School Logo Badge (Light #FFFFFF / Dark #D8E2DC) --- */
+  /* --- MAN 1 School Logo Badge (Light #FFFFFF / Dark #E6EDF3) --- */
   .school-logo-badge {
     display: inline-flex;
     align-items: center;
@@ -584,7 +584,7 @@
   }
 
   html[data-theme="dark"] .school-logo-badge {
-    background-color: #D8E2DC;
+    background-color: #E6EDF3;
   }
 
   /* --- Pure-CSS Theme Toggle Icons --- */

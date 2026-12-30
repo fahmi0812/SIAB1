@@ -13,13 +13,13 @@
         if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
           document.documentElement.dataset.theme = 'dark';
           var themeMeta = document.querySelector('meta[name="theme-color"]');
-          if (themeMeta) themeMeta.setAttribute('content', '#0F1F10');
+          if (themeMeta) themeMeta.setAttribute('content', '#0D1117');
         }
       } catch (e) {}
     </script>
     <link rel="icon" type="image/gif" href="/static/favicon.gif">
     <title>Login - SIAB1</title>
-    <link rel="stylesheet" href="/static/css/tokens.css?v=20261127-ui6">
+    <link rel="stylesheet" href="/static/css/tokens.css?v=20261230-darkslate2">
     <link rel="stylesheet" href="/static/css/siab1-core.css?v=20261127-ui6">
     <link rel="stylesheet" href="/static/css/icons.css?v=20261127-ui6">
     <link rel="stylesheet" href="/static/css/admin-login.css?v=20261127-ui6">
@@ -123,7 +123,7 @@
                 toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
                 toggleBtn.title = isDark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap';
                 if (labelEl) labelEl.textContent = isDark ? 'Terang' : 'Gelap';
-                if (themeMeta) themeMeta.setAttribute('content', isDark ? '#0F1F10' : '#F7F7F7');
+                if (themeMeta) themeMeta.setAttribute('content', isDark ? '#0D1117' : '#F7F7F7');
             }
 
             syncThemeUI(document.documentElement.dataset.theme === 'dark');

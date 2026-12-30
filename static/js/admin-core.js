@@ -300,7 +300,7 @@ const AdminCore = {
 
         const themeMeta = document.querySelector('meta[name="theme-color"]');
         if (themeMeta) {
-            themeMeta.setAttribute('content', isDark ? '#0F1F10' : '#F7F7F7');
+            themeMeta.setAttribute('content', isDark ? '#0D1117' : '#F7F7F7');
         }
 
         const themeToggle = document.getElementById('sidebar-theme-toggle');

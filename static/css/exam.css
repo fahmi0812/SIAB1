@@ -1327,9 +1327,9 @@
     position: fixed;
     top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
     right: calc(env(safe-area-inset-right, 0px) + 0.75rem);
-    background: #162A17;
-    border: 1.5px solid #9AA39A;
-    color: #FFFFFF;
+    background: #161B22;
+    border: 1.5px solid #6E7681;
+    color: #E6EDF3;
     width: 52px;
     height: 52px;
     border-radius: 50%;
@@ -1352,9 +1352,9 @@
     min-height: 48px;
     padding: 0.75rem 1.25rem;
     border-radius: 999px;
-    border: 1.5px solid #9AA39A;
-    background: #162A17;
-    color: #FFFFFF;
+    border: 1.5px solid #6E7681;
+    background: #161B22;
+    color: #E6EDF3;
     font-weight: 700;
     z-index: 10052;
     cursor: pointer;
@@ -1367,9 +1367,9 @@
     bottom: calc(env(safe-area-inset-bottom, 0px) + 4.75rem);
     left: 50%;
     transform: translateX(-50%);
-    color: #FFFFFF;
-    background: #162A17;
-    border: 1px solid #9AA39A;
+    color: #E6EDF3;
+    background: #161B22;
+    border: 1px solid #6E7681;
     padding: 0.5rem 1rem;
     border-radius: var(--radius-pill);
     font-size: 0.8rem;
