@@ -612,7 +612,7 @@ services:
 
   # Prometheus - Metrics Collection
   prometheus:
-    image: prom/prometheus:v2.53.0
+    image: prom/prometheus:v3.17.0
     container_name: prometheus
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
