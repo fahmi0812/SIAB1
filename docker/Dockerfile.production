@@ -26,7 +26,7 @@ RUN python -m pip install --no-cache-dir --upgrade "pip>=26.0.1" \
         -r requirements.runtime.lock
 
 
-FROM rust:1.86-slim-bookworm AS rust-irt-builder
+FROM rust:1.100-slim-bookworm AS rust-irt-builder
 
 WORKDIR /build/siab1-irt-rs
 

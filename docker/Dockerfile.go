@@ -9,7 +9,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -mod=readonly -trimpath -buildvcs=false \
     -ldflags="-s -w -buildid= -X main.revision=${REVISION}" \
     -o /out/app ./cmd/${BIN}
 
-FROM alpine:3.20
+FROM alpine:3.25
 ARG REVISION=unknown
 LABEL org.opencontainers.image.revision="${REVISION}"
 WORKDIR /app
