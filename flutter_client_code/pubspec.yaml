@@ -36,7 +36,7 @@ dependencies:
   permission_handler: ^11.0.1
 
   # Connectivity
-  connectivity_plus: ^5.0.2
+  connectivity_plus: ^6.0.3
 
   # QR Code Scanner
   mobile_scanner: ^3.5.2
